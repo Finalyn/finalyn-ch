@@ -72,13 +72,12 @@ function build_article($slug, $title, $tag, $excerpt, $cover, $readMin, $dateIso
 <meta property="og:url" content="{$url}" />
 <meta property="og:image" content="{$ogImg}" />
 <meta name="theme-color" content="#FAF8F4" />
-<link rel="icon" type="image/png" href="/favicon.png" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="icon" type="image/png" href="/ia/favicon.png" />
+<link rel="icon" type="image/svg+xml" href="/ia/favicon.svg" />
+<link rel="apple-touch-icon" href="/ia/apple-touch-icon.png" />
 <script type="application/ld+json">{$jsonld}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preload" as="font" type="font/woff2" href="/ia/assets/fonts/inter-latin.woff2" crossorigin />
+<link rel="stylesheet" href="/ia/assets/fonts.css" />
 <link rel="stylesheet" href="../assets/service-page.css" />
 <link rel="stylesheet" href="../assets/blog.css" />
 </head>

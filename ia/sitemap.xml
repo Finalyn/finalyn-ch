@@ -5,7 +5,7 @@
   <!-- Home -->
   <url>
     <loc>https://finalyn.ch/ia/</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/" />
@@ -13,20 +13,8 @@
   </url>
 
   <!-- Réalisations (ancre home) -->
-  <url>
-    <loc>https://finalyn.ch/ia/#realisations</loc>
-    <lastmod>2026-05-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
 
   <!-- Index LLM (format llmstxt.org) -->
-  <url>
-    <loc>https://finalyn.ch/ia/llms.txt</loc>
-    <lastmod>2026-05-26</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
 
   <!-- Service pages -->
   <url>
@@ -79,72 +67,6 @@
   </url>
 
   <!-- Home section anchors -->
-  <url>
-    <loc>https://finalyn.ch/ia/#cas-usage</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#stack</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#calculateur</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#parcours</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#audit</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#services</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#pourquoi</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#securite</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#avis-ia</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#blog</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/#faq</loc>
-    <lastmod>2026-05-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
 
   <!-- Blog -->
   <url>
@@ -173,7 +95,7 @@
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -185,13 +107,13 @@
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/mistral-local-pme-suisse-rgpd.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/calcul-roi-agent-ia-pme.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -209,19 +131,19 @@
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/quest-ce-quun-agent-ia-definition-decideurs.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/comparatif-modeles-ia-2026-pme.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/microsoft-copilot-studio-pme-suisse-2026.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -234,7 +156,7 @@
   </url>
   <url>
     <loc>https://finalyn.ch/ia/blog/automatiser-emails-professionnels-pme-suisse.html</loc>
-    <lastmod>2026-05-19</lastmod>
+    <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -251,4 +173,22 @@
     <priority>0.8</priority>
   </url>
 
+  <url>
+    <loc>https://finalyn.ch/ia/solutions/automatiser-bexio-ia.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/ia/solutions/ia-batiment-immobilier.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/ia/solutions/prospection-b2b-ia.html</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

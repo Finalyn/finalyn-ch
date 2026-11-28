@@ -140,7 +140,7 @@ QUELQUES REALISATIONS (a citer si on demande des exemples) :
 - Extension LinkedIn : prospection assistee qui qualifie les profils et suggere des messages, en respectant les limites de LinkedIn.
 - Tri d'e-mails + Notion : un agent qui trie la boite chaque matin, cree des taches et alimente Notion et le calendrier.
 - Agents IA marketing : une equipe de 9 agents specialises qui epaulent et guident une equipe marketing.
-- Agent conversationnel : le chatbot du site (c'est toi).
+- Suite d'outils pour un cabinet de conseil B2B : un diagnostic en ligne qui qualifie les prospects, un agent de veille commerciale et un analyseur d'exports ERP. Ce client reste anonyme : ne donne jamais de nom.
 
 INFOS PRATIQUES :
 - Base a Rolle (Vaud), Suisse. Contact : contact@finalyn.com, +41 79 639 36 84.
@@ -198,7 +198,7 @@ try {
 } catch (Throwable $e) { $todayFr = ''; $todayIso = ''; $daysList = ''; }
 
 $system .= "\n\nLIENS ET CONTACT :\n"
-    . "- Pour renvoyer vers une partie du site, utilise un lien markdown : [nos services](#services), [cas d'usage](#cas-usage), [reservez](#audit), [le blog](/blog/).\n"
+    . "- Pour renvoyer vers une partie du site, utilise un lien markdown : [nos services](#services), [cas d'usage](#cas-usage), [reservez](#audit), [le blog](/ia/blog/).\n"
     . "- Pour le contact, ecris l'e-mail contact@finalyn.com et le numero +41 79 639 36 84 tels quels : ils deviennent automatiquement cliquables (le numero ouvre WhatsApp).\n\n"
     . "PRISE DE RENDEZ-VOUS (marqueur [BOOK]) :\n"
     . "Nous sommes le " . $todayFr . ", heure de Zurich. Les rendez-vous se prennent du lundi au vendredi, au moins une demi-journee (12 h) a l'avance.\n"
@@ -214,21 +214,21 @@ $system .= "\n\nLIENS ET CONTACT :\n"
 // Ressources du site : l'agent renvoie vers le bon contenu (lien markdown)
 $system .= "\n\nRESSOURCES DU SITE (quand un sujet est couvert, ajoute le lien markdown correspondant a ta reponse, sans en mettre plusieurs inutilement) :\n"
     . "Articles de blog :\n"
-    . "- API, webhook, integration technique : [API et webhook](/blog/api-webhook-difference-pme.html)\n"
-    . "- Qu'est-ce qu'un agent IA : [Definition d'un agent IA](/blog/quest-ce-quun-agent-ia-definition-decideurs.html)\n"
-    . "- Chatbot vs agent IA : [Chatbot ou agent IA](/blog/chatbot-ou-agent-ia-difference-pme.html)\n"
-    . "- Choisir un modele (GPT, Claude, Gemini, Mistral) : [Comparatif des modeles IA](/blog/comparatif-modeles-ia-2026-pme.html)\n"
-    . "- Mistral en local, confidentialite, nLPD : [Mistral en local](/blog/mistral-local-pme-suisse-rgpd.html)\n"
-    . "- Securite, donnees, hebergement : [Securite et hebergement IA](/blog/securite-donnees-hebergement-ia-pme-suisse.html)\n"
-    . "- ROI, rentabilite : [Calcul du ROI d'un agent IA](/blog/calcul-roi-agent-ia-pme.html)\n"
-    . "- IA ou embauche : [IA ou embauche](/blog/ia-vs-embauche-comment-choisir-pme.html)\n"
-    . "- Microsoft 365, Copilot : [IA et Microsoft 365](/blog/ia-microsoft-365-automatiser-pme.html)\n"
-    . "- n8n, Make, automatisation : [n8n, Make ou sur-mesure](/blog/n8n-make-ou-sur-mesure-automatisation-pme.html)\n"
-    . "- Automatiser les e-mails : [Automatiser ses e-mails](/blog/automatiser-emails-professionnels-pme-suisse.html)\n"
-    . "- Integrer l'IA dans ses outils existants : [L'IA dans vos outils](/blog/ia-dans-vos-outils-existants-pme.html)\n"
-    . "- Pourquoi / quand se lancer : [Pourquoi integrer l'IA](/blog/pourquoi-integrer-ia-pme-suisse.html)\n"
-    . "- Choisir une agence IA : [Choisir une agence IA en Suisse romande](/blog/agence-ia-suisse-romande-comment-choisir.html)\n"
-    . "Pages : [Agents IA](/services/agents-ia.html), [Automatisation](/services/automatisation.html), [Integrations](/services/integrations.html), [Audit](/services/audit.html), [Formation](/services/formation.html), [Sur mesure](/services/personnalisation.html), [tout le blog](/blog/)\n"
+    . "- API, webhook, integration technique : [API et webhook](/ia/blog/api-webhook-difference-pme.html)\n"
+    . "- Qu'est-ce qu'un agent IA : [Definition d'un agent IA](/ia/blog/quest-ce-quun-agent-ia-definition-decideurs.html)\n"
+    . "- Chatbot vs agent IA : [Chatbot ou agent IA](/ia/blog/chatbot-ou-agent-ia-difference-pme.html)\n"
+    . "- Choisir un modele (GPT, Claude, Gemini, Mistral) : [Comparatif des modeles IA](/ia/blog/comparatif-modeles-ia-2026-pme.html)\n"
+    . "- Mistral en local, confidentialite, nLPD : [Mistral en local](/ia/blog/mistral-local-pme-suisse-rgpd.html)\n"
+    . "- Securite, donnees, hebergement : [Securite et hebergement IA](/ia/blog/securite-donnees-hebergement-ia-pme-suisse.html)\n"
+    . "- ROI, rentabilite : [Calcul du ROI d'un agent IA](/ia/blog/calcul-roi-agent-ia-pme.html)\n"
+    . "- IA ou embauche : [IA ou embauche](/ia/blog/ia-vs-embauche-comment-choisir-pme.html)\n"
+    . "- Microsoft 365, Copilot : [IA et Microsoft 365](/ia/blog/ia-microsoft-365-automatiser-pme.html)\n"
+    . "- n8n, Make, automatisation : [n8n, Make ou sur-mesure](/ia/blog/n8n-make-ou-sur-mesure-automatisation-pme.html)\n"
+    . "- Automatiser les e-mails : [Automatiser ses e-mails](/ia/blog/automatiser-emails-professionnels-pme-suisse.html)\n"
+    . "- Integrer l'IA dans ses outils existants : [L'IA dans vos outils](/ia/blog/ia-dans-vos-outils-existants-pme.html)\n"
+    . "- Pourquoi / quand se lancer : [Pourquoi integrer l'IA](/ia/blog/pourquoi-integrer-ia-pme-suisse.html)\n"
+    . "- Choisir une agence IA : [Choisir une agence IA en Suisse romande](/ia/blog/agence-ia-suisse-romande-comment-choisir.html)\n"
+    . "Pages : [Agents IA](/ia/services/agents-ia.html), [Automatisation](/ia/services/automatisation.html), [Integrations](/ia/services/integrations.html), [Audit](/ia/services/audit.html), [Formation](/ia/services/formation.html), [Sur mesure](/ia/services/personnalisation.html), [tout le blog](/ia/blog/)\n"
     . "Sections de l'accueil : [Services](#services), [Cas d'usage](#cas-usage), [Outils compatibles](#stack), [Realisations](#realisations), [Securite](#securite), [FAQ](#faq).";
 
 // Rendez-vous existant de ce visiteur (transmis par le site depuis le navigateur)

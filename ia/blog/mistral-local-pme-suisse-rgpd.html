@@ -19,14 +19,14 @@
 <meta property="og:title" content="Mistral en local pour PME suisse · nLPD / RGPD · finalyn.ia" />
 <meta property="og:description" content="Comment déployer Mistral ou un modèle open-source en local chez une PME suisse pour garantir conformité nLPD/RGPD. Hardware nécessaire, setup avec Ollama, cas d'usage et limites concrètes." />
 <meta property="og:url" content="https://finalyn.ch/ia/blog/mistral-local-pme-suisse-rgpd.html" />
-<meta property="og:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=80" />
+<meta property="og:image" content="https://finalyn.ch/ia/blog/img/mistral-local-pme-suisse-rgpd-1200.jpg" />
 <meta property="article:published_time" content="2026-05-19T09:00:00+02:00" />
 <meta property="article:section" content="Technique" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Mistral en local pour PME suisse · nLPD / RGPD · finalyn.ia" />
 <meta name="twitter:description" content="Comment déployer Mistral ou un modèle open-source en local chez une PME suisse pour garantir conformité nLPD/RGPD. Hardware nécessaire, setup avec Ollama, cas d'usage et limites concrètes." />
-<meta name="twitter:image" content="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=80" />
+<meta name="twitter:image" content="https://finalyn.ch/ia/blog/img/mistral-local-pme-suisse-rgpd-1200.jpg" />
 
 <meta name="theme-color" content="#FAF8F4" />
 <link rel="icon" type="image/png" href="/ia/favicon.png" />
@@ -41,8 +41,8 @@
   "description": "Comment déployer Mistral ou un modèle open-source en local chez une PME suisse pour garantir conformité nLPD/RGPD. Hardware nécessaire, setup avec Ollama, cas d'usage et limites concrètes.",
   "url": "https://finalyn.ch/ia/blog/mistral-local-pme-suisse-rgpd.html",
   "datePublished": "2026-05-19",
-  "dateModified": "2026-05-19",
-  "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=80",
+  "dateModified": "2026-11-28",
+  "image": "https://finalyn.ch/ia/blog/img/mistral-local-pme-suisse-rgpd-1200.jpg",
   "author": {"@type": "Organization", "name": "finalyn.ia", "@id": "https://finalyn.ch/ia/#organization"},
   "publisher": {"@id": "https://finalyn.ch/ia/#organization"},
   "inLanguage": "fr-CH",
@@ -63,10 +63,8 @@
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="preconnect" href="https://images.unsplash.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preload" as="font" type="font/woff2" href="/ia/assets/fonts/inter-latin.woff2" crossorigin />
+<link rel="stylesheet" href="/ia/assets/fonts.css" />
 <link rel="stylesheet" href="../assets/service-page.css" />
 <link rel="stylesheet" href="../assets/blog.css" />
 </head>
@@ -95,7 +93,7 @@
 </section>
 
 <figure class="article-cover">
-  <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=80" alt="Serveurs et infrastructure réseau symbolisant le déploiement IA en local pour PME suisses" loading="eager" decoding="async" />
+  <img src="img/mistral-local-pme-suisse-rgpd-1200.webp" width="1200" height="675" alt="Serveurs et infrastructure réseau symbolisant le déploiement IA en local pour PME suisses" loading="eager" decoding="async" />
 </figure>
 
 <article class="article-body">
@@ -150,7 +148,7 @@ curl http://localhost:11434/api/generate -d '{
 <p>Soyons honnêtes : le local n'est pas la solution universelle.</p>
 <ul>
   <li><strong>Tâches très créatives (rédaction longue de qualité éditoriale)</strong> : GPT-4 et Claude restent encore devant pour le moment.</li>
-  <li><strong>Multimodal avancé (vision, audio)</strong> : les modèles open-source progressent vite mais sont encore en retard sur Claude 4.7 ou GPT-5 pour ces usages.</li>
+  <li><strong>Multimodal avancé (vision, audio)</strong> : les modèles open-source progressent vite mais sont encore en retard sur les meilleurs modèles cloud (Claude 5, GPT-6) pour ces usages.</li>
   <li><strong>Maintenance hardware</strong> : un serveur en local doit être surveillé, sauvegardé, mis à jour. C'est du travail récurrent, à intégrer dans le coût total.</li>
   <li><strong>Mise à jour des modèles</strong> : il faut suivre les sorties (Mistral, Llama, Qwen sortent des nouvelles versions tous les 2-3 mois) et tester les régressions avant de basculer.</li>
 </ul>
@@ -193,11 +191,11 @@ curl http://localhost:11434/api/generate -d '{
   <div class="blog-list" style="padding: 0;">
 
     <a href="comparatif-modeles-ia-2026-pme.html" class="blog-card">
-      <div class="blog-card-image" style="background-image: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1600&q=80');" aria-hidden="true"></div>
+      <div class="blog-card-image" style="background-image: url('img/comparatif-modeles-ia-2026-pme-640.webp');" aria-hidden="true"></div>
       <div class="blog-card-content">
         <span class="blog-card-tag">Tech</span>
-        <h2>Claude 4.7, GPT-5, Gemini 2.5, Mistral : quel modèle IA pour quelle PME en 2026 ?</h2>
-        <p>Claude 4.7 pour le raisonnement, GPT-5 pour l'écosystème Microsoft, Gemini 2.5 pour le multimodal, Mistral pour le local. Le bon choix dépend de votre PME.</p>
+        <h2>Claude 5, GPT-6, Gemini 4, Mistral : quel modèle IA pour quelle PME ?</h2>
+        <p>Claude 5 pour les agents, GPT-6 pour l'écosystème Microsoft, Gemini 4 pour le multimodal, Mistral pour la souveraineté et le local. Comparatif mis à jour en novembre 2026.</p>
         <div class="blog-card-meta">
           <span>19 mai 2026 · 8 min</span>
           <strong>Lire →</strong>
@@ -205,7 +203,7 @@ curl http://localhost:11434/api/generate -d '{
       </div>
     </a>
     <a href="intelligence-artificielle-pme-suisse-guide-2026.html" class="blog-card">
-      <div class="blog-card-image" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=80');" aria-hidden="true"></div>
+      <div class="blog-card-image" style="background-image: url('img/intelligence-artificielle-pme-suisse-guide-2026-640.webp');" aria-hidden="true"></div>
       <div class="blog-card-content">
         <span class="blog-card-tag">Stratégie</span>
         <h2>L'IA dans les PME suisses : guide pratique 2026</h2>
@@ -253,6 +251,9 @@ curl http://localhost:11434/api/generate -d '{
         <li><a href="../services/integrations.html">Intégrations</a></li>
         <li><a href="../services/audit.html">Audit</a></li>
         <li><a href="../services/personnalisation.html">Sur mesure</a></li>
+        <li><a href="../solutions/automatiser-bexio-ia.html">IA et bexio</a></li>
+        <li><a href="../solutions/ia-batiment-immobilier.html">IA pour le bâtiment</a></li>
+        <li><a href="../solutions/prospection-b2b-ia.html">Prospection B2B avec l'IA</a></li>
       </ul>
     </nav>
 
@@ -264,7 +265,6 @@ curl http://localhost:11434/api/generate -d '{
         <li><a href="../index.html#stack">Outils compatibles</a></li>
         <li><a href="../index.html#audit">Audit gratuit</a></li>
         <li><a href="../index.html#realisations">Réalisations</a></li>
-        <li><a href="../index.html#calculateur">Calculateur ROI</a></li>
         <li><a href="../index.html#securite">Sécurité &amp; données</a></li>
         <li><a href="../index.html#avis-ia">Avis IA</a></li>
         <li><a href="index.html">Blog</a></li>

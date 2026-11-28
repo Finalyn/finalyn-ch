@@ -384,3 +384,12 @@
   .blog-card p { display: none; }
   .blog-card-meta { padding-top: 0.35rem; font-size: 0.72rem; }
 }
+
+/* Bandeau "mis a jour" en tete d'article */
+.article-update {
+  font-size: 0.95rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--purple);
+  background: rgba(167, 139, 250, 0.08);
+  border-radius: 0 10px 10px 0;
+}

@@ -36,7 +36,13 @@ Sélection de projets livrés par finalyn.ia ces derniers mois. Détail complet 
 - Agents IA marketing: une équipe de 9 agents IA spécialisés (publicité, SEO, contenu, CRM, données, croissance) qui épaulent et guident une équipe marketing et lui font gagner un temps considérable, orchestrés par un coordinateur.
 - Extension LinkedIn, prospection assistée: une extension qui qualifie les profils consultés, suggère des messages d'accroche et synchronise le CRM, dans le respect des limites de LinkedIn et de la nLPD.
 - Tri d'e-mails et Notion: un agent qui trie la boîte de réception chaque matin, propose des réponses, crée les tâches dans Notion et ajoute les événements au calendrier.
-- Agent conversationnel finalyn.ia: le chatbot du site, qui qualifie les visiteurs 24/7 et les oriente vers l'audit gratuit.
+- Suite d'outils IA pour un cabinet de conseil B2B: un diagnostic en ligne qui qualifie les prospects et leur remet un rapport, un agent de veille qui repère les signaux commerciaux sur le web, et un analyseur d'exports ERP qui calcule les indicateurs clés et signale les anomalies. Hébergement suisse.
+
+## Solutions par besoin
+
+- [IA et bexio](https://finalyn.ch/ia/solutions/automatiser-bexio-ia.html): Connectez un agent IA à bexio : devis générés depuis un e-mail, factures saisies depuis un PDF, relances automatiques. Pour les PME de Suisse romande.
+- [IA pour le bâtiment](https://finalyn.ch/ia/solutions/ia-batiment-immobilier.html): Analyse de photos de chantier, rapports de visite, métrés, suivi de devis : ce que l'IA apporte aux entreprises du bâtiment et de l'immobilier en Suisse romande.
+- [Prospection B2B avec l'IA](https://finalyn.ch/ia/solutions/prospection-b2b-ia.html): Un agent de veille qui repère les signaux d'achat, qualifie les prospects et prépare le premier message. Prospection B2B assistée par IA, conforme nLPD.
 
 ## Services
 
@@ -67,7 +73,7 @@ Sélection de projets livrés par finalyn.ia ces derniers mois. Détail complet 
 ## Blog, technique et outils
 
 - [Mistral en local pour une PME suisse : déployer un agent IA sans envoyer ses données ailleurs](https://finalyn.ch/ia/blog/mistral-local-pme-suisse-rgpd.html): Pour les secteurs sensibles (santé, juridique, finance), comment faire tourner Mistral sur votre propre matériel sans aucun envoi externe.
-- [Claude 4.7, GPT-5, Gemini 2.5, Mistral : quel modèle IA pour quelle PME en 2026](https://finalyn.ch/ia/blog/comparatif-modeles-ia-2026-pme.html): Comparatif complet avec recommandations par cas d'usage : raisonnement, écosystème Microsoft, multimodal, déploiement local.
+- [Claude 5, GPT-6, Gemini 4, Mistral : quel modèle IA pour quelle PME](https://finalyn.ch/ia/blog/comparatif-modeles-ia-2026-pme.html): Comparatif complet avec recommandations par cas d'usage : raisonnement, écosystème Microsoft, multimodal, déploiement local.
 - [Microsoft Copilot Studio en 2026 : ce qui change pour les PME suisses équipées Microsoft 365](https://finalyn.ch/ia/blog/microsoft-copilot-studio-pme-suisse-2026.html): Comment Copilot Studio devient un véritable orchestrateur d'agents IA dans Microsoft 365, et ce que ça change pour les PME déjà équipées.
 
 ## Blog, sécurité et conformité
