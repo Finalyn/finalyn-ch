@@ -97,7 +97,6 @@ function build_article($slug, $title, $tag, $excerpt, $cover, $readMin, $dateIso
 
 <section class="article-hero">
   <p class="article-breadcrumb"><a href="../index.html">Accueil</a> / <a href="index.html">Blog</a> / {$T}</p>
-  <span class="article-tag">{$TAG}</span>
   <h1>{$T}</h1>
   <div class="article-meta"><time datetime="{$dateIso}">{$dateFr}</time><span>{$readMin} min de lecture</span></div>
 </section>
