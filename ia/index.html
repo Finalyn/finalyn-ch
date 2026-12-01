@@ -5019,6 +5019,15 @@
     font-weight: 400;
   }
 
+  .lede-note {
+    margin-top: 0.7rem;
+    max-width: 580px;
+    font-size: 1rem;
+    line-height: 1.55;
+    font-style: italic;
+    color: var(--muted);
+  }
+
   .bullets {
     list-style: none;
     margin-top: 1.25rem;
@@ -7194,6 +7203,15 @@
     }
     .team-strip li:last-child { border-bottom: 1px solid var(--line); }
   }
+
+  /* Hero : sur un écran peu haut, le bloc grandit au lieu de faire passer le titre sous le menu */
+  @media (min-width: 861px) {
+    .hero { height: auto; min-height: 100vh; }
+    .left { height: auto; min-height: 100vh; padding-top: 6.5rem; }
+  }
+
+  /* Les éléments décoratifs qui dépassent du bord (étiquettes de la photo, bulles, bande de logos) ne créent plus de défilement horizontal */
+  html { overflow-x: hidden; overflow-x: clip; }
 </style>
 </head>
 <body>
@@ -7242,8 +7260,12 @@
     </h1>
 
     <p class="lede">
-      Nous formons vos équipes, conseillons votre direction et concevons
-      les systèmes intelligents qui éliminent les tâches répétitives.
+      Formations et accompagnement IA sur mesure pour entreprises,
+      indépendants et particuliers.
+    </p>
+    <p class="lede-note">
+      Vous dirigez une école, un EMS, une agence événementielle, un cabinet ou un commerce&nbsp;?
+      Nous adaptons nos formations et nos outils à votre activité.
     </p>
 
     <ul class="bullets">
@@ -7345,12 +7367,12 @@
   <button type="button" class="float-chip" style="--x: 3%;  --y: 4%;  --r: -3deg;" data-prompt="Former mon équipe à utiliser l'IA dans Microsoft 365"><span class="chip-full">Former mon équipe à utiliser l'IA dans Microsoft 365</span><span class="chip-short">Former mon équipe</span></button>
   <button type="button" class="float-chip" style="--x: 60%; --y: 2%;  --r: 2deg;" data-prompt="Trier mes mails Outlook par priorité chaque matin"><span class="chip-full">Trier mes mails Outlook par priorité chaque matin</span><span class="chip-short">Trier mes mails</span></button>
   <button type="button" class="float-chip" style="--x: 26%; --y: 14%; --r: -1deg;" data-prompt="Savoir par où commencer avec l'IA"><span class="chip-full">Savoir par où commencer avec l'IA</span><span class="chip-short">Par où commencer</span></button>
-  <button type="button" class="float-chip" style="--x: 78%; --y: 14%; --r: 3deg;" data-prompt="Rédiger une charte d'usage de l'IA pour mon école"><span class="chip-full">Rédiger une charte d'usage de l'IA pour mon école</span><span class="chip-short">Charte IA pour mon école</span></button>
+  <button type="button" class="float-chip" style="--x: 78%; --y: 14%; --r: 3deg;" data-prompt="Former mes enseignants à l'IA"><span class="chip-full">Former mes enseignants à l'IA</span><span class="chip-short">Former mes enseignants</span></button>
   <button type="button" class="float-chip" style="--x: 6%;  --y: 26%; --r: 1deg;" data-prompt="Former une seule personne, en tête-à-tête"><span class="chip-full">Former une seule personne, en tête-à-tête</span><span class="chip-short">Formation individuelle</span></button>
   <button type="button" class="float-chip" style="--x: 70%; --y: 26%; --r: -2deg;" data-prompt="Répondre aux clients sur WhatsApp 24h/24"><span class="chip-full">Répondre aux clients sur WhatsApp 24h/24</span><span class="chip-short">Support WhatsApp 24/7</span></button>
 
   <button type="button" class="float-chip" style="--x: 4%;  --y: 70%; --r: 2deg;" data-prompt="Choisir entre Copilot, ChatGPT et Claude"><span class="chip-full">Choisir entre Copilot, ChatGPT et Claude</span><span class="chip-short">Quel outil choisir</span></button>
-  <button type="button" class="float-chip" style="--x: 64%; --y: 70%; --r: -3deg;" data-prompt="Former mes enseignants à l'IA"><span class="chip-full">Former mes enseignants à l'IA</span><span class="chip-short">Former mes enseignants</span></button>
+  <button type="button" class="float-chip" style="--x: 64%; --y: 70%; --r: -3deg;" data-prompt="Rédiger une charte d'usage de l'IA pour mon école"><span class="chip-full">Rédiger une charte d'usage de l'IA pour mon école</span><span class="chip-short">Charte IA pour mon école</span></button>
   <button type="button" class="float-chip" style="--x: 22%; --y: 82%; --r: 1deg;" data-prompt="Importer mes factures PDF directement dans ma compta"><span class="chip-full">Importer mes factures PDF directement dans ma compta</span><span class="chip-short">Importer factures PDF</span></button>
   <button type="button" class="float-chip" style="--x: 58%; --y: 84%; --r: -1deg;" data-prompt="Encadrer l'usage de l'IA dans mon entreprise"><span class="chip-full">Encadrer l'usage de l'IA dans mon entreprise</span><span class="chip-short">Encadrer l'usage de l'IA</span></button>
   <button type="button" class="float-chip" style="--x: 4%;  --y: 92%; --r: 3deg;" data-prompt="Résumer mes réunions en compte-rendu envoyé"><span class="chip-full">Résumer mes réunions en compte-rendu envoyé</span><span class="chip-short">Résumés de réunions</span></button>
