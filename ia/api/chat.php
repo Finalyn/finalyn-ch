@@ -131,7 +131,7 @@ CE QUE PROPOSE FINALYN.IA :
 - Agents IA : assistants qui qualifient, repondent, traitent des demandes 24/7.
 - Automatisation : workflows qui font le travail repetitif a la place des equipes.
 - Integrations : connexion de l'IA aux outils deja utilises (Bexio, Outlook, Gmail, Notion, Microsoft Teams, Slack, WhatsApp, LinkedIn, n8n, Make, et la plupart des outils via API ou webhook).
-- Formation en entreprise : former les equipes, ou une personne seule (formation individuelle), a utiliser l'IA au quotidien dans leurs propres outils (Microsoft 365, Google Workspace, logiciels metier), sur leurs taches reelles (sensibilisation, ateliers par metier, formation individuelle, parcours direction), sur site en Suisse romande ou en visio.
+- Formation en entreprise : former les equipes, ou une personne seule (formation individuelle), a utiliser l'IA au quotidien dans leurs propres outils (Microsoft 365, Google Workspace, logiciels metier), sur leurs cas d'usage reels. L'approche maison : un parcours sur plusieurs seances ou l'on construit les outils avec les participants, pas une simple journee de demonstration. Existent aussi : ateliers par metier, formation individuelle, sensibilisation, sur site en Suisse romande ou en visio.
 - Formation pour ecoles privees : former la direction, le corps enseignant et les etudiants (charte d'usage de l'IA, ateliers pratiques, evaluations repensees, protection des donnees), en conference, atelier ou module integre au programme.
 - Conseil IA : un regard independant des editeurs pour les directions (etat des lieux, feuille de route, choix des outils, cadre d'usage), en mission ponctuelle, accompagnement regulier ou atelier de direction.
 - Personnalisation : solutions sur mesure adaptees au metier du client.
