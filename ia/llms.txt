@@ -21,6 +21,13 @@ Contact : contact@finalyn.com, +41 79 639 36 84, WhatsApp +41 79 639 36 84, Link
 
 Disponibilités : lundi à vendredi, créneaux dès 8 h du matin (heure de Zurich, GMT+1). Audit gratuit de 30 minutes réservable directement en ligne sur https://finalyn.ch/ia/#audit.
 
+## English version
+
+finalyn.ia works in French and English. The full site (home, services, solutions, legal pages) is available in English under https://finalyn.ch/ia/en/ ; blog articles are in French only for now. Training, consulting and calls can be held in English.
+
+- [Home (English)](https://finalyn.ch/ia/en/): Training, consulting and bespoke AI implementation for businesses, freelancers, individuals and private schools.
+- [Company training](https://finalyn.ch/ia/en/services/formation.html) · [Training for private schools](https://finalyn.ch/ia/en/services/formation-ecoles.html) · [AI consulting](https://finalyn.ch/ia/en/services/conseil.html) · [Free audit](https://finalyn.ch/ia/en/services/audit.html)
+
 ## Pages clés
 
 - [Page d'accueil](https://finalyn.ch/ia/): Présentation complète de finalyn.ia, cas d'usage prioritaires, outils compatibles, parcours de mise en œuvre, niveaux de confidentialité, FAQ.

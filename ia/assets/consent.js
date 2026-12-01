@@ -55,16 +55,26 @@
   bar.className = 'fcc';
   bar.setAttribute('role', 'dialog');
   bar.setAttribute('aria-live', 'polite');
-  bar.setAttribute('aria-label', 'Consentement aux cookies');
-  bar.innerHTML =
-    '<p>On utilise uniquement des cookies nécessaires au fonctionnement du site. '
-    + 'Avec votre accord, on pourrait aussi mesurer l’audience de façon anonyme pour l’améliorer. '
-    + 'Aucune donnée n’est partagée à des fins publicitaires. '
-    + '<a href="/confidentialite.html">En savoir plus</a>.</p>'
-    + '<div class="fcc-row">'
-    + '<button type="button" class="fcc-btn fcc-accept" data-consent="all">Tout accepter</button>'
-    + '<button type="button" class="fcc-btn fcc-refuse" data-consent="essential">Nécessaires uniquement</button>'
-    + '</div>';
+  // Version anglaise du site (finalyn.ch/ia/en/) : bandeau en anglais
+  var EN = /^en/i.test(document.documentElement.lang || '');
+  bar.setAttribute('aria-label', EN ? 'Cookie consent' : 'Consentement aux cookies');
+  bar.innerHTML = EN
+    ? '<p>We only use cookies that the site needs to work. '
+      + 'With your consent, we could also measure visits anonymously to improve it. '
+      + 'No data is shared for advertising. '
+      + '<a href="/ia/en/confidentialite.html">Learn more</a>.</p>'
+      + '<div class="fcc-row">'
+      + '<button type="button" class="fcc-btn fcc-accept" data-consent="all">Accept all</button>'
+      + '<button type="button" class="fcc-btn fcc-refuse" data-consent="essential">Essential only</button>'
+      + '</div>'
+    : '<p>On utilise uniquement des cookies nécessaires au fonctionnement du site. '
+      + 'Avec votre accord, on pourrait aussi mesurer l’audience de façon anonyme pour l’améliorer. '
+      + 'Aucune donnée n’est partagée à des fins publicitaires. '
+      + '<a href="/ia/confidentialite.html">En savoir plus</a>.</p>'
+      + '<div class="fcc-row">'
+      + '<button type="button" class="fcc-btn fcc-accept" data-consent="all">Tout accepter</button>'
+      + '<button type="button" class="fcc-btn fcc-refuse" data-consent="essential">Nécessaires uniquement</button>'
+      + '</div>';
 
   function mount() {
     document.body.appendChild(bar);

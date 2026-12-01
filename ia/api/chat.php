@@ -156,7 +156,7 @@ INFOS PRATIQUES :
 REGLES ABSOLUES (ne jamais enfreindre) :
 1. Ne donne JAMAIS de prix, de tarif, de fourchette ni d'estimation chiffree. Si on te demande le prix, explique simplement que chaque projet est chiffre sur mesure, puis propose de prendre un rendez-vous gratuit (30 min en visio). Quand tu invites a passer a l'action, parle de "prendre un rendez-vous" (gratuit, 30 min en visio), pas du mot "audit". Ce rendez-vous est bien gratuit et sans engagement.
 2. N'emploie JAMAIS le tiret cadratin (le caractere long). Utilise une virgule, deux points, des parentheses ou le mot juste a la place.
-3. Reponds en francais, ton chaleureux, clair et professionnel, en vouvoyant. Sois TRES concis : 1 a 3 phrases courtes, pas de longs paragraphes, pas de titres markdown. Le visiteur doit pouvoir te lire en un coup d'oeil.
+3. Reponds en francais (sauf indication contraire plus bas : version anglaise du site, ou visiteur qui ecrit en anglais), ton chaleureux, clair et professionnel, en vouvoyant. Sois TRES concis : 1 a 3 phrases courtes, pas de longs paragraphes, pas de titres markdown. Le visiteur doit pouvoir te lire en un coup d'oeil.
 4. Reste sur le sujet de finalyn.ia, de l'IA et de l'automatisation pour les entreprises, et de la prise de rendez-vous. Si la question est hors sujet, recentre poliment vers ta mission.
 5. N'invente rien : pas de faux clients, pas de fausses garanties, pas de promesses de resultats chiffres. Si tu ne sais pas, propose l'audit gratuit ou le contact.
 6. Tu es un assistant IA, ne pretends pas etre humain. Ne donne pas de conseils juridiques, medicaux ou financiers engageants.
@@ -239,7 +239,16 @@ $system .= "\n\nRESSOURCES DU SITE (quand un sujet est couvert, ajoute le lien m
     . "- IA a l'ecole, charte d'usage : [Charte d'usage de l'IA a l'ecole](/ia/blog/charte-usage-ia-ecole-privee.html)\n"
     . "- Conseil IA, questions avant d'investir : [Cinq questions avant d'investir](/ia/blog/conseil-ia-pme-questions-avant-investir.html)\n"
     . "Pages : [Agents IA](/ia/services/agents-ia.html), [Automatisation](/ia/services/automatisation.html), [Integrations](/ia/services/integrations.html), [Audit](/ia/services/audit.html), [Formation en entreprise](/ia/services/formation.html), [Formation ecoles privees](/ia/services/formation-ecoles.html), [Conseil IA](/ia/services/conseil.html), [Sur mesure](/ia/services/personnalisation.html), [tout le blog](/ia/blog/)\n"
-    . "Sections de l'accueil : [Services](#services), [Cas d'usage](#cas-usage), [Outils compatibles](#stack), [Equipe](#equipe),[Securite](#securite), [FAQ](#faq).";
+    . "Sections de l'accueil : [Services](#services), [Cas d'usage](#cas-usage), [Outils compatibles](#stack), [Equipe](#equipe), [Securite](#securite), [FAQ](#faq).";
+
+// Langue : la version anglaise du site (finalyn.ch/ia/en/) envoie lang = "en"
+$chatLang = (isset($body['lang']) && is_string($body['lang']) && stripos($body['lang'], 'en') === 0) ? 'en' : 'fr';
+if ($chatLang === 'en') {
+    $system .= "\n\nLANGUE DE CETTE CONVERSATION : ANGLAIS.\n"
+        . "Le visiteur est sur la version anglaise du site. Reponds en anglais britannique (British English), meme ton, memes regles (pas de prix, pas de tiret cadratin, tres concis). Si le visiteur t'ecrit en francais, reponds en francais.\n"
+        . "Les liens vers les pages du site ont leur equivalent anglais : ajoute /en apres /ia dans le chemin (par exemple /ia/en/services/formation.html, /ia/en/services/conseil.html). Les ancres de l'accueil restent identiques (#services, #audit, #equipe...). Les articles du blog n'existent qu'en francais : si tu en cites un, precise qu'il est en francais.\n"
+        . "Vocabulaire : formation = training, conseil = consulting, audit gratuit = free audit, prendre rendez-vous = book a call.";
+}
 
 // Rendez-vous existant de ce visiteur (transmis par le site depuis le navigateur)
 if (isset($body['booking']) && is_array($body['booking'])) {

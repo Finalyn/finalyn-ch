@@ -27,33 +27,36 @@ $company   = finalyn_field($body, 'company', 120);
 $date      = finalyn_field($body, 'date', 10);
 $time      = finalyn_field($body, 'time', 5);
 $message   = finalyn_field($body, 'message', 500);
+// Langue de la page d'où vient la réservation : 'en' pour finalyn.ch/ia/en/, sinon français
+$lang      = (stripos(finalyn_field($body, 'lang', 10), 'en') === 0) ? 'en' : 'fr';
+function finalyn_t($fr, $en) { global $lang; return $lang === 'en' ? $en : $fr; }
 
 // Validation
 if ($firstname === '' || $lastname === '' || $email === '' || $company === '' || $date === '' || $time === '') {
-    finalyn_die(400, 'Merci de remplir tous les champs.');
+    finalyn_die(400, finalyn_t('Merci de remplir tous les champs.', 'Please fill in all the fields.'));
 }
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) finalyn_die(400, 'Adresse e-mail invalide.');
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) finalyn_die(400, 'Date invalide.');
-if (!preg_match('/^\d{2}:\d{2}$/', $time)) finalyn_die(400, 'Heure invalide.');
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) finalyn_die(400, finalyn_t('Adresse e-mail invalide.', 'Invalid e-mail address.'));
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) finalyn_die(400, finalyn_t('Date invalide.', 'Invalid date.'));
+if (!preg_match('/^\d{2}:\d{2}$/', $time)) finalyn_die(400, finalyn_t('Heure invalide.', 'Invalid time.'));
 
 // Date dans le futur et jour ouvre (lundi-vendredi)
 $ts = strtotime($date . ' ' . $time . ':00');
-if ($ts === false) finalyn_die(400, 'Creneau invalide.');
-if ($ts < time() + 12 * 3600) finalyn_die(400, "Les rendez-vous se reservent au moins une demi-journee a l'avance (12 h). Merci de choisir un creneau un peu plus tard.");
+if ($ts === false) finalyn_die(400, finalyn_t('Creneau invalide.', 'Invalid slot.'));
+if ($ts < time() + 12 * 3600) finalyn_die(400, finalyn_t("Les rendez-vous se reservent au moins une demi-journee a l'avance (12 h). Merci de choisir un creneau un peu plus tard.", 'Calls must be booked at least half a day (12 hours) in advance. Please choose a later slot.'));
 $weekday = (int)date('N', strtotime($date)); // 1=lundi .. 7=dimanche
-if ($weekday >= 6) finalyn_die(400, 'Les audits ont lieu du lundi au vendredi.');
+if ($weekday >= 6) finalyn_die(400, finalyn_t('Les audits ont lieu du lundi au vendredi.', 'Audits take place Monday to Friday.'));
 
 $pdo = finalyn_db();
 
 // Date bloquee par l'admin ?
 $chk = $pdo->prepare('SELECT 1 FROM blocked_dates WHERE slot_date = ?');
 $chk->execute([$date]);
-if ($chk->fetchColumn()) finalyn_die(409, 'Ce jour n\'est plus disponible. Merci d\'en choisir un autre.');
+if ($chk->fetchColumn()) finalyn_die(409, finalyn_t('Ce jour n\'est plus disponible. Merci d\'en choisir un autre.', 'This day is no longer available. Please choose another one.'));
 
 // Creneau deja pris ?
 $dup = $pdo->prepare("SELECT 1 FROM bookings WHERE slot_date = ? AND slot_time = ? AND status != 'cancelled'");
 $dup->execute([$date, $time]);
-if ($dup->fetchColumn()) finalyn_die(409, 'Ce creneau vient d\'etre reserve. Merci d\'en choisir un autre.');
+if ($dup->fetchColumn()) finalyn_die(409, finalyn_t('Ce creneau vient d\'etre reserve. Merci d\'en choisir un autre.', 'This slot has just been booked. Please choose another one.'));
 
 $now = gmdate('Y-m-d H:i:s');
 $token = bin2hex(random_bytes(16));
@@ -85,6 +88,7 @@ if ($team !== '') {
         . 'E-mail     : ' . $email . "\n"
         . 'Entreprise : ' . $company . "\n"
         . 'Creneau    : ' . $dateFr . ' a ' . $time . " (heure de Zurich)\n";
+    if ($lang === 'en') { $tBody .= "Langue     : anglais (réservé depuis la version anglaise du site)\n"; }
     if ($message !== '') { $tBody .= "\nMessage    : " . $message . "\n"; }
     $tBody .= "\nAjouter au calendrier : " . $icsUrl . "\n";
 
@@ -122,7 +126,37 @@ $cBtns = [
     ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
     ['label' => 'Annuler ou décaler', 'url' => $cancelUrl, 'primary' => false],
 ];
-$cHtml = finalyn_email_html('Votre rendez-vous est confirmé', $cPar, $cBtns);
-finalyn_send_mail($email, 'Votre rendez-vous est confirmé · finalyn.ia', $cBody, $from, $organizer, $ics, $cHtml);
+$cTitle   = 'Votre rendez-vous est confirmé';
+$cSubject = 'Votre rendez-vous est confirmé · finalyn.ia';
+
+// Version anglaise de la confirmation, pour une réservation faite depuis finalyn.ch/ia/en/
+if ($lang === 'en') {
+    $dateEn = date('j F Y', $dts);
+    $cBody = "Hello " . $firstname . ",\n\n"
+        . "Your call with finalyn.ia is confirmed.\n\n"
+        . "Date: " . $dateEn . " at " . $time . " (Zurich time)\n"
+        . "Format: video call, about 30 minutes\n\n"
+        . "To add it to your calendar, use the link below: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.\n"
+        . "Add to calendar: " . $icsUrl
+        . "\n\nWe will send you the joining link shortly before the call.\n"
+        . "Need to cancel or reschedule? One click here: " . $cancelUrl . "\n\n"
+        . "Speak soon,\n"
+        . "The finalyn.ia team\n"
+        . "+41 79 639 36 84";
+    $cPar = '<p style="margin:0 0 14px;">Hello ' . htmlspecialchars($firstname) . ',</p>'
+        . '<p style="margin:0 0 14px;">Your <strong>call</strong> with finalyn.ia is confirmed.</p>'
+        . '<p style="margin:0 0 14px;background:#F4F0E9;border-radius:10px;padding:14px 16px;">'
+        . '<strong>Date</strong>: ' . htmlspecialchars($dateEn . ' at ' . $time) . ' (Zurich time)<br>'
+        . '<strong>Format</strong>: video call, about 30 minutes</p>'
+        . '<p style="margin:0 0 6px;">Click <strong>Add to calendar</strong>: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice. We will send you the joining link shortly before the call.</p>';
+    $cBtns = [
+        ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => true],
+        ['label' => 'Cancel or reschedule', 'url' => $cancelUrl, 'primary' => false],
+    ];
+    $cTitle   = 'Your call is confirmed';
+    $cSubject = 'Your call is confirmed · finalyn.ia';
+}
+$cHtml = finalyn_email_html($cTitle, $cPar, $cBtns);
+finalyn_send_mail($email, $cSubject, $cBody, $from, $organizer, $ics, $cHtml);
 
 echo json_encode(['ok' => true, 'date' => $date, 'time' => $time, 'cancel' => $cancelUrl], JSON_UNESCAPED_UNICODE);

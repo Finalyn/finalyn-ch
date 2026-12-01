@@ -769,3 +769,24 @@ body::before {
   .quiz { padding: 1.4rem 1.25rem 1.5rem; }
   .quiz-choices { grid-template-columns: 1fr; }
 }
+
+/* ===== Lien de langue FR / EN dans la barre de navigation ===== */
+.nav-links { margin-left: auto; }
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1.6rem;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.lang-switch:hover { color: var(--purple); }
+.lang-switch:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; border-radius: 2px; }
+@media (max-width: 860px) {
+  .lang-switch { margin-left: auto; padding-left: 0; border-left: none; }
+}

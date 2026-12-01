@@ -1,6 +1,10 @@
 /* Questionnaire des pages de service : quelques questions, une recommandation, puis le rendez-vous.
    Le résumé est gardé dans sessionStorage et joint à la réservation faite sur la page d'accueil. */
 (function () {
+  var EN = /^en/i.test(document.documentElement.lang || '');
+  var T = EN
+    ? { modifier: '← Change my answers', precedente: '← Previous question', sep: ': ', intro: 'Questionnaire (', reco: ' ; Recommendation: ' }
+    : { modifier: '← Modifier mes réponses', precedente: '← Question précédente', sep: ' : ', intro: 'Questionnaire (', reco: ' ; Recommandation : ' };
   var forms = document.querySelectorAll('form[data-quiz]');
   Array.prototype.forEach.call(forms, function (form) {
     var panels = Array.prototype.slice.call(form.querySelectorAll('fieldset.quiz-panel'));
@@ -19,17 +23,17 @@
       panels.forEach(function (p, k) { p.hidden = done || k !== i; });
       result.hidden = !done;
       back.hidden = i === 0;
-      back.textContent = done ? '\u2190 Modifier mes réponses' : '\u2190 Question précédente';
+      back.textContent = done ? T.modifier : T.precedente;
       stepLine.style.visibility = done ? 'hidden' : 'visible';
       num.textContent = Math.min(i + 1, panels.length);
       bar.style.width = (done ? 100 : ((i + 1) / panels.length) * 100) + '%';
       if (done) {
-        var parts = panels.map(function (p) { return p.getAttribute('data-label') + ' : ' + answers[p.getAttribute('data-key')]; });
+        var parts = panels.map(function (p) { return p.getAttribute('data-label') + T.sep + answers[p.getAttribute('data-key')]; });
         form.querySelector('[data-quiz-title]').textContent = reco.titre;
         form.querySelector('[data-quiz-text]').textContent = reco.texte;
         form.querySelector('[data-quiz-recap]').textContent = parts.join(' \u00b7 ');
         try {
-          sessionStorage.setItem('finalyn-besoin', ('Questionnaire (' + form.getAttribute('data-page') + '). ' + parts.join(' ; ') + ' ; Recommandation : ' + reco.titre).slice(0, 480));
+          sessionStorage.setItem('finalyn-besoin', (T.intro + form.getAttribute('data-page') + '). ' + parts.join(' ; ') + T.reco + reco.titre).slice(0, 480));
         } catch (e) {}
       }
       if (focus) {

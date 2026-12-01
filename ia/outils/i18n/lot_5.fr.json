@@ -1,0 +1,1117 @@
+[
+ {
+  "n": 973,
+  "type": "html",
+  "fr": "<strong>À votre rythme</strong> : Des séances courtes, espacées, pour appliquer entre deux rendez-vous."
+ },
+ {
+  "n": 974,
+  "type": "html",
+  "fr": "<strong>Sur vos priorités</strong> : On commence par la tâche qui vous prend le plus de temps, pas par un programme standard."
+ },
+ {
+  "n": 975,
+  "type": "html",
+  "fr": "<strong>En toute discrétion</strong> : Vous posez toutes vos questions, y compris celles qu'on n'ose pas poser en groupe."
+ },
+ {
+  "n": 976,
+  "type": "html",
+  "fr": "Ce qu'inclut une formation"
+ },
+ {
+  "n": 977,
+  "type": "html",
+  "fr": "<strong>Diagnostic des usages</strong> : On repère, métier par métier, où l'IA fait gagner le plus de temps chez vous."
+ },
+ {
+  "n": 978,
+  "type": "html",
+  "fr": "<strong>Mise en place dans vos outils</strong> : Comptes, espaces de travail et réglages de l'IA dans vos logiciels, adaptés à votre activité et à la nLPD."
+ },
+ {
+  "n": 979,
+  "type": "html",
+  "fr": "<strong>Sessions par équipe ou individuelles</strong> : Commercial, admin, support, direction : chacun s'entraîne sur ses propres tâches."
+ },
+ {
+  "n": 980,
+  "type": "html",
+  "fr": "<strong>Bibliothèque de prompts</strong> : Vos équipes repartent avec des prompts prêts à l'emploi, classés par poste."
+ },
+ {
+  "n": 981,
+  "type": "html",
+  "fr": "<strong>Intégration dans vos logiciels</strong> : On vous montre comment utiliser l'IA directement dans vos outils du quotidien."
+ },
+ {
+  "n": 982,
+  "type": "html",
+  "fr": "<strong>Bonnes pratiques & sécurité</strong> : Ce qu'on peut partager ou non, comment vérifier, comment garder le contrôle."
+ },
+ {
+  "n": 983,
+  "type": "html",
+  "fr": "<strong>Support après la formation</strong> : Un canal de questions pour ancrer les réflexes dans la durée."
+ },
+ {
+  "n": 984,
+  "type": "html",
+  "fr": "Exemples de ce que vos équipes sauront faire"
+ },
+ {
+  "n": 985,
+  "type": "html",
+  "fr": "Rédiger 3× plus vite"
+ },
+ {
+  "n": 986,
+  "type": "html",
+  "fr": "E-mails, offres, comptes-rendus, posts : vos équipes produisent des premiers jets impeccables en quelques secondes, dans votre ton."
+ },
+ {
+  "n": 987,
+  "type": "html",
+  "fr": "Analyser un document"
+ },
+ {
+  "n": 988,
+  "type": "html",
+  "fr": "Résumer un contrat, extraire les points clés d'un PDF de 40 pages, comparer deux versions, en langage simple."
+ },
+ {
+  "n": 989,
+  "type": "html",
+  "fr": "Préparer un rendez-vous"
+ },
+ {
+  "n": 990,
+  "type": "html",
+  "fr": "Briefer un client, structurer un argumentaire, anticiper les objections à partir de vos notes."
+ },
+ {
+  "n": 991,
+  "type": "html",
+  "fr": "Traduire & relire"
+ },
+ {
+  "n": 992,
+  "type": "html",
+  "fr": "Passer du FR à l'EN/DE avec le bon registre, corriger et harmoniser tous vos documents."
+ },
+ {
+  "n": 993,
+  "type": "html",
+  "fr": "Trier & prioriser"
+ },
+ {
+  "n": 994,
+  "type": "html",
+  "fr": "Faire le tri dans une boîte mail, une liste de tâches, un tableau, et savoir quoi traiter en premier."
+ },
+ {
+  "n": 995,
+  "type": "html",
+  "fr": "Créer des modèles réutilisables"
+ },
+ {
+  "n": 996,
+  "type": "html",
+  "fr": "Transformer une tâche répétitive en prompt ou en mini-outil que toute l'équipe réutilise."
+ },
+ {
+  "n": 997,
+  "type": "html",
+  "fr": "Comment se déroule la formation"
+ },
+ {
+  "n": 998,
+  "type": "html",
+  "fr": "<strong>Audit gratuit (30 min)</strong>On comprend votre métier, vos outils et le niveau de vos équipes. Vous repartez avec un plan clair."
+ },
+ {
+  "n": 999,
+  "type": "html",
+  "fr": "<strong>Préparation (1 sem)</strong>On configure l'IA dans vos outils et on prépare les exercices à partir de vos vrais cas."
+ },
+ {
+  "n": 1000,
+  "type": "html",
+  "fr": "<strong>Séances de construction</strong>Plusieurs séances, en équipe ou en individuel, sur site ou en visio. À chaque fois, un cas d'usage réel et un outil construit ensemble."
+ },
+ {
+  "n": 1001,
+  "type": "html",
+  "fr": "<strong>Vos outils en main</strong>Les assistants, modèles et automatisations construits pendant la formation, documentés pour être repris et adaptés."
+ },
+ {
+  "n": 1002,
+  "type": "html",
+  "fr": "<strong>Suivi à 30 jours</strong>On revient mesurer l'adoption, lever les blocages et aller plus loin."
+ },
+ {
+  "n": 1003,
+  "type": "html",
+  "fr": "Qui souhaitez-vous former ?"
+ },
+ {
+  "n": 1004,
+  "type": "html",
+  "fr": "Une équipe"
+ },
+ {
+  "n": 1005,
+  "type": "html",
+  "fr": "Plusieurs séances par équipe : on part de vos cas d'usage et on construit les outils ensemble."
+ },
+ {
+  "n": 1006,
+  "type": "html",
+  "fr": "Une seule personne"
+ },
+ {
+  "n": 1007,
+  "type": "html",
+  "fr": "Des séances en tête-à-tête, sur son poste, ses dossiers et ses outils."
+ },
+ {
+  "n": 1008,
+  "type": "html",
+  "fr": "Session direction"
+ },
+ {
+  "n": 1009,
+  "type": "html",
+  "fr": "Une session courte pour décider où investir, fixer le cadre d'usage et piloter l'adoption."
+ },
+ {
+  "n": 1010,
+  "type": "html",
+  "fr": "Toute l'entreprise"
+ },
+ {
+  "n": 1011,
+  "type": "html",
+  "fr": "Sensibilisation"
+ },
+ {
+  "n": 1012,
+  "type": "html",
+  "fr": "Une session courte pour tous : ce que l'IA sait faire, ses limites et les règles à poser."
+ },
+ {
+  "n": 1013,
+  "type": "html",
+  "fr": "Niveau"
+ },
+ {
+  "n": 1014,
+  "type": "html",
+  "fr": "Où en sont-ils avec l'IA ?"
+ },
+ {
+  "n": 1015,
+  "type": "html",
+  "fr": "Ils débutent"
+ },
+ {
+  "n": 1016,
+  "type": "html",
+  "fr": "Quelques essais"
+ },
+ {
+  "n": 1017,
+  "type": "html",
+  "fr": "Un usage régulier à structurer"
+ },
+ {
+  "n": 1018,
+  "type": "html",
+  "fr": "Questions sur la formation"
+ },
+ {
+  "n": 1019,
+  "type": "html",
+  "fr": "À qui s'adresse la formation ?"
+ },
+ {
+  "n": 1020,
+  "type": "html",
+  "fr": "Aux équipes de PME, aux indépendants et aux personnes seules qui veulent vraiment utiliser l'IA au quotidien : direction, commercial, administratif, support, marketing. Aucun prérequis technique, on part de vos tâches réelles, pas de théorie."
+ },
+ {
+  "n": 1021,
+  "type": "html",
+  "fr": "Vous formez sur quels outils ?"
+ },
+ {
+  "n": 1022,
+  "type": "html",
+  "fr": "Sur les vôtres. Copilot si vous travaillez dans Microsoft 365, Gemini dans Google Workspace, Claude ou ChatGPT selon vos usages, et l'IA intégrée à vos logiciels métier quand elle existe. On ne vous fait pas changer d'outil : on forme sur ce que vos équipes utilisent déjà."
+ },
+ {
+  "n": 1023,
+  "type": "html",
+  "fr": "Proposez-vous des formations individuelles ?"
+ },
+ {
+  "n": 1024,
+  "type": "html",
+  "fr": "Oui. Pour un dirigeant, un indépendant ou un collaborateur clé, nous proposons des séances en tête-à-tête, sur son poste, ses dossiers et ses outils, au rythme qui lui convient. C'est souvent le format le plus rapide pour une personne qui veut avancer seule."
+ },
+ {
+  "n": 1025,
+  "type": "html",
+  "fr": "Comment se déroule une formation ?"
+ },
+ {
+  "n": 1026,
+  "type": "html",
+  "fr": "Sur plusieurs séances étalées sur quelques semaines, sur site en Suisse romande ou en visio. À chaque séance, on part d'un cas d'usage réel de votre activité et on construit l'outil ensemble. Pour un besoin plus simple, une demi-journée ou une journée suffit."
+ },
+ {
+  "n": 1027,
+  "type": "html",
+  "fr": "En combien de temps les équipes deviennent-elles autonomes ?"
+ },
+ {
+  "n": 1028,
+  "type": "html",
+  "fr": "Dès la première session, chaque participant repart avec des cas applicables immédiatement à son poste. L'autonomie sur les usages clés se construit en quelques semaines, consolidée par le suivi à 30 jours."
+ },
+ {
+  "n": 1029,
+  "type": "html",
+  "fr": "Formez-vous aussi les écoles ?"
+ },
+ {
+  "n": 1030,
+  "type": "html",
+  "fr": "Oui. Nous avons un programme dédié aux écoles privées, pour la direction, le corps enseignant et les étudiants : charte d'usage, ateliers pratiques et évaluations repensées. Il est décrit sur la page Formation pour écoles privées."
+ },
+ {
+  "n": 1031,
+  "type": "html",
+  "fr": "Direction, corps enseignant et étudiants : un cadre clair et des usages concrets."
+ },
+ {
+  "n": 1032,
+  "type": "html",
+  "fr": "Un regard indépendant pour décider où investir, avant de former ou de construire."
+ },
+ {
+  "n": 1033,
+  "type": "html",
+  "fr": "Discutons de la montée en IA de vos équipes."
+ },
+ {
+  "n": 1034,
+  "type": "html",
+  "fr": "Un audit gratuit pour savoir par quels postes commencer chez vous, en équipe ou en individuel."
+ },
+ {
+  "n": 1035,
+  "type": "html",
+  "fr": "Formation à l'IA pour les équipes d'une PME ou pour une personne seule, dans leurs outils du quotidien (Microsoft 365, Google Workspace, logiciels métier). Un parcours sur plusieurs séances, bâti sur vos cas d'usage réels, où l'on construit les outils ensemble. Sur site en Suisse romande ou en visio."
+ },
+ {
+  "n": 1036,
+  "type": "html",
+  "fr": "Formation professionnelle à l'intelligence artificielle"
+ },
+ {
+  "n": 1037,
+  "type": "html",
+  "fr": "Entreprises, PME et indépendants"
+ },
+ {
+  "n": 1038,
+  "type": "html",
+  "fr": "Intégrations API et connecteurs sur mesure · finalyn.ia"
+ },
+ {
+  "n": 1039,
+  "type": "html",
+  "fr": "Connexion sécurisée de vos systèmes existants (CRM, comptabilité, e-commerce, RH) via APIs officielles, webhooks et synchronisations bidirectionnelles. finalyn.ia, agence IA en Suisse romande."
+ },
+ {
+  "n": 1040,
+  "type": "html",
+  "fr": "Intégrations <span class=\"accent\">et connecteurs</span> sur mesure."
+ },
+ {
+  "n": 1041,
+  "type": "html",
+  "fr": "Faire dialoguer vos systèmes existants, sans les remplacer. Connexion sécurisée via APIs officielles, webhooks et synchronisations bidirectionnelles temps réel."
+ },
+ {
+  "n": 1042,
+  "type": "html",
+  "fr": "Personne consultant des tableaux de bord sur un ordinateur portable"
+ },
+ {
+  "n": 1043,
+  "type": "html",
+  "fr": "APIs officielles"
+ },
+ {
+  "n": 1044,
+  "type": "html",
+  "fr": "Webhooks"
+ },
+ {
+  "n": 1045,
+  "type": "html",
+  "fr": "Temps réel"
+ },
+ {
+  "n": 1046,
+  "type": "html",
+  "fr": "Pourquoi intégrer plutôt que remplacer ?"
+ },
+ {
+  "n": 1047,
+  "type": "html",
+  "fr": "Vos outils actuels font le travail. Vos équipes les connaissent. Tout changer pour aller chez un fournisseur unique, c'est cher, long, et ça crée un nouveau lock-in."
+ },
+ {
+  "n": 1048,
+  "type": "html",
+  "fr": "Mieux : on connecte ce qui existe. Vos données circulent en temps réel entre votre CRM, votre comptabilité, votre site e-commerce et vos outils internes. Pas de double saisie, pas de désynchronisation, pas de rupture pour vos équipes."
+ },
+ {
+  "n": 1049,
+  "type": "html",
+  "fr": "Écran affichant un tableau de bord avec des graphiques"
+ },
+ {
+  "n": 1050,
+  "type": "html",
+  "fr": "Ce qu'inclut une mission d'intégration"
+ },
+ {
+  "n": 1051,
+  "type": "html",
+  "fr": "<strong>Audit des systèmes</strong> : Cartographie de vos outils, leurs APIs, leurs limites, leurs zones de chevauchement."
+ },
+ {
+  "n": 1052,
+  "type": "html",
+  "fr": "<strong>Architecture</strong> : Choix entre synchronisation directe, hub central, ou plateforme d'orchestration."
+ },
+ {
+  "n": 1053,
+  "type": "html",
+  "fr": "<strong>Connexion sécurisée</strong> : Authentification OAuth 2.0, gestion des secrets dans votre vault, principe du moindre privilège."
+ },
+ {
+  "n": 1054,
+  "type": "html",
+  "fr": "<strong>Mappage de données</strong> : Transformation et normalisation des données entre systèmes (champs, formats, encodages)."
+ },
+ {
+  "n": 1055,
+  "type": "html",
+  "fr": "<strong>Synchronisation bidirectionnelle</strong> : Quand A change, B est mis à jour et vice-versa, sans boucle infinie ni conflit."
+ },
+ {
+  "n": 1056,
+  "type": "html",
+  "fr": "<strong>Gestion d'erreurs robuste</strong> : Retry, dead-letter queue, alertes, log complet pour audit."
+ },
+ {
+  "n": 1057,
+  "type": "html",
+  "fr": "<strong>Documentation et passation</strong> : Vos équipes techniques (si vous en avez) peuvent reprendre la main."
+ },
+ {
+  "n": 1058,
+  "type": "html",
+  "fr": "Faire dialoguer vos systèmes existants, <span>sans les remplacer</span>."
+ },
+ {
+  "n": 1059,
+  "type": "html",
+  "fr": "Exemples d'intégrations"
+ },
+ {
+  "n": 1060,
+  "type": "html",
+  "fr": "CRM ↔ ERP"
+ },
+ {
+  "n": 1061,
+  "type": "html",
+  "fr": "Synchronisation HubSpot ↔ Bexio : nouveau deal gagné dans HubSpot crée la facture dans Bexio, paiement reçu dans Bexio met à jour le statut dans HubSpot."
+ },
+ {
+  "n": 1062,
+  "type": "html",
+  "fr": "E-commerce ↔ comptabilité"
+ },
+ {
+  "n": 1063,
+  "type": "html",
+  "fr": "Shopify / WooCommerce → écritures automatiques dans QuickBooks ou Xero avec TVA correcte par produit."
+ },
+ {
+  "n": 1064,
+  "type": "html",
+  "fr": "Planning ↔ notifications"
+ },
+ {
+  "n": 1065,
+  "type": "html",
+  "fr": "Outlook Calendar → SMS Twilio aux clients 24h et 2h avant le RDV."
+ },
+ {
+  "n": 1066,
+  "type": "html",
+  "fr": "Stripe ↔ CRM ↔ mail"
+ },
+ {
+  "n": 1067,
+  "type": "html",
+  "fr": "Paiement Stripe → enregistrement dans HubSpot → envoi de la facture par mail + ajout du client à une séquence d'onboarding."
+ },
+ {
+  "n": 1068,
+  "type": "html",
+  "fr": "Forms ↔ multiples destinations"
+ },
+ {
+  "n": 1069,
+  "type": "html",
+  "fr": "Typeform rempli → contact ajouté à Mailchimp + ligne dans Airtable + notification Slack au commercial assigné."
+ },
+ {
+  "n": 1070,
+  "type": "html",
+  "fr": "Custom API ↔ outils standards"
+ },
+ {
+  "n": 1071,
+  "type": "html",
+  "fr": "Votre logiciel métier maison ↔ Microsoft 365 / Google Workspace : synchronisation des contacts, calendriers, fichiers."
+ },
+ {
+  "n": 1072,
+  "type": "html",
+  "fr": "<strong>Audit gratuit</strong>On identifie quels systèmes vous voulez connecter et pourquoi."
+ },
+ {
+  "n": 1073,
+  "type": "html",
+  "fr": "<strong>Specification</strong>Diagramme de flux, événements déclencheurs, transformations, gestion d'erreurs."
+ },
+ {
+  "n": 1074,
+  "type": "html",
+  "fr": "<strong>Développement</strong>Mise en place dans n8n/Make ou en code custom selon la complexité."
+ },
+ {
+  "n": 1075,
+  "type": "html",
+  "fr": "<strong>Tests et bascule</strong>Période de double-écriture pour vérifier la cohérence, puis bascule."
+ },
+ {
+  "n": 1076,
+  "type": "html",
+  "fr": "<strong>Monitoring continu</strong>Dashboard de santé, alertes en cas d'anomalie, maintenance des connecteurs."
+ },
+ {
+  "n": 1077,
+  "type": "html",
+  "fr": "Outil à relier"
+ },
+ {
+  "n": 1078,
+  "type": "html",
+  "fr": "Quels outils voulez-vous relier ?"
+ },
+ {
+  "n": 1079,
+  "type": "html",
+  "fr": "Mon CRM"
+ },
+ {
+  "n": 1080,
+  "type": "html",
+  "fr": "Une intégration CRM"
+ },
+ {
+  "n": 1081,
+  "type": "html",
+  "fr": "Vos contacts, vos offres et vos échanges se mettent à jour d'un outil à l'autre."
+ },
+ {
+  "n": 1082,
+  "type": "html",
+  "fr": "Ma comptabilité"
+ },
+ {
+  "n": 1083,
+  "type": "html",
+  "fr": "Une intégration comptable"
+ },
+ {
+  "n": 1084,
+  "type": "html",
+  "fr": "Devis, factures et paiements circulent entre votre comptabilité et vos autres outils."
+ },
+ {
+  "n": 1085,
+  "type": "html",
+  "fr": "Mes e-mails et mon agenda"
+ },
+ {
+  "n": 1086,
+  "type": "html",
+  "fr": "Une intégration messagerie et agenda"
+ },
+ {
+  "n": 1087,
+  "type": "html",
+  "fr": "Les e-mails et les rendez-vous alimentent directement vos autres logiciels."
+ },
+ {
+  "n": 1088,
+  "type": "html",
+  "fr": "Un connecteur sur mesure"
+ },
+ {
+  "n": 1089,
+  "type": "html",
+  "fr": "On relie votre logiciel métier au reste, par son API ou par ses exports."
+ },
+ {
+  "n": 1090,
+  "type": "html",
+  "fr": "Aujourd'hui"
+ },
+ {
+  "n": 1091,
+  "type": "html",
+  "fr": "Comment faites-vous aujourd'hui ?"
+ },
+ {
+  "n": 1092,
+  "type": "html",
+  "fr": "Je ressaisis à la main"
+ },
+ {
+  "n": 1093,
+  "type": "html",
+  "fr": "J'exporte et j'importe des fichiers"
+ },
+ {
+  "n": 1094,
+  "type": "html",
+  "fr": "Rien n'est relié"
+ },
+ {
+  "n": 1095,
+  "type": "html",
+  "fr": "Nombre d'outils"
+ },
+ {
+  "n": 1096,
+  "type": "html",
+  "fr": "Combien d'outils sont concernés ?"
+ },
+ {
+  "n": 1097,
+  "type": "html",
+  "fr": "2"
+ },
+ {
+  "n": 1098,
+  "type": "html",
+  "fr": "3 à 5"
+ },
+ {
+  "n": 1099,
+  "type": "html",
+  "fr": "Plus de 5"
+ },
+ {
+  "n": 1100,
+  "type": "html",
+  "fr": "Questions sur les intégrations"
+ },
+ {
+  "n": 1101,
+  "type": "html",
+  "fr": "Mes outils n'ont pas tous des APIs documentées. Vous faites comment ?"
+ },
+ {
+  "n": 1102,
+  "type": "html",
+  "fr": "Plusieurs options selon le cas : reverse-engineering de l'API privée (légalement, comme outils tiers le font), automation via interface (Selenium / Playwright) en dernier recours, ou intégration via fichier (CSV/Excel exportés). Si c'est vraiment fermé, on vous le dit."
+ },
+ {
+  "n": 1103,
+  "type": "html",
+  "fr": "Comment est défini le budget d'une intégration ?"
+ },
+ {
+  "n": 1104,
+  "type": "html",
+  "fr": "Le budget est chiffré sur mesure selon le nombre de systèmes à relier et le type de synchronisation (unidirectionnelle ou bidirectionnelle). Tout est défini après l'audit gratuit, avant développement, sans surprise."
+ },
+ {
+  "n": 1105,
+  "type": "html",
+  "fr": "Vos intégrations restent-elles à moi si on arrête de travailler ensemble ?"
+ },
+ {
+  "n": 1106,
+  "type": "html",
+  "fr": "Oui. Le code source, les workflows n8n/Make, la documentation : tout vous appartient. Si on utilise un compte mutualisé pour un service, on vous le transfère ou on le sépare. Pas de lock-in."
+ },
+ {
+  "n": 1107,
+  "type": "html",
+  "fr": "Conformité nLPD / RGPD ?"
+ },
+ {
+  "n": 1108,
+  "type": "html",
+  "fr": "Oui. Les données qui transitent restent dans votre périmètre (vos outils, votre cloud privé, votre n8n self-hosted). Pour les services tiers nécessaires, on choisit des fournisseurs européens ou suisses avec DPA signé."
+ },
+ {
+  "n": 1109,
+  "type": "html",
+  "fr": "Vos systèmes méritent de se parler."
+ },
+ {
+  "n": 1110,
+  "type": "html",
+  "fr": "Audit gratuit pour cartographier vos outils et identifier les intégrations qui changeront vraiment votre quotidien."
+ },
+ {
+  "n": 1111,
+  "type": "html",
+  "fr": "Solutions IA sur mesure pour votre métier · finalyn.ia"
+ },
+ {
+  "n": 1112,
+  "type": "html",
+  "fr": "Solutions IA conçues exclusivement pour votre activité : pas de templates sectoriels, pas de produits packagés. Intégration profonde dans votre métier, votre ton et votre culture d'entreprise."
+ },
+ {
+  "n": 1113,
+  "type": "html",
+  "fr": "Sur mesure <span class=\"accent\">pour votre métier</span> , pas l'inverse."
+ },
+ {
+  "n": 1114,
+  "type": "html",
+  "fr": "Pas de templates sectoriels, pas de produits packagés. Chaque solution est conçue exclusivement pour votre activité, votre ton et votre culture."
+ },
+ {
+  "n": 1115,
+  "type": "html",
+  "fr": "Deux personnes travaillant ensemble sur du code devant un écran"
+ },
+ {
+  "n": 1116,
+  "type": "html",
+  "fr": "Votre métier"
+ },
+ {
+  "n": 1117,
+  "type": "html",
+  "fr": "Votre ton"
+ },
+ {
+  "n": 1118,
+  "type": "html",
+  "fr": "Votre culture"
+ },
+ {
+  "n": 1119,
+  "type": "html",
+  "fr": "Pourquoi le sur mesure ?"
+ },
+ {
+  "n": 1120,
+  "type": "html",
+  "fr": "Une PME suisse n'a pas les mêmes besoins qu'une multinationale américaine. Un cabinet juridique n'a pas les mêmes contraintes qu'une boulangerie. Un artisan ne parle pas comme un consultant en stratégie."
+ },
+ {
+  "n": 1121,
+  "type": "html",
+  "fr": "Les solutions « plug and play » ignorent ces nuances. Elles forcent à entrer dans un moule qui n'est pas le vôtre. Le résultat : un agent IA qui répond à côté, des automatisations qui cassent quand un cas particulier arrive, des équipes qui finissent par ne plus s'en servir."
+ },
+ {
+  "n": 1122,
+  "type": "html",
+  "fr": "Notre approche : on prend le temps de comprendre votre métier avant de coder une seule ligne. La technique vient après."
+ },
+ {
+  "n": 1123,
+  "type": "html",
+  "fr": "Équipe au travail sur ses ordinateurs dans un bureau lumineux"
+ },
+ {
+  "n": 1124,
+  "type": "html",
+  "fr": "Ce que signifie « sur mesure » chez finalyn.ia"
+ },
+ {
+  "n": 1125,
+  "type": "html",
+  "fr": "<strong>Immersion dans votre activité</strong> : On observe, on questionne, on comprend votre métier avant de proposer quoi que ce soit."
+ },
+ {
+  "n": 1126,
+  "type": "html",
+  "fr": "<strong>Vocabulaire spécifique</strong> : L'agent IA parle comme votre équipe, pas comme un manuel générique. Vos termes techniques, vos formules, votre niveau de formalité."
+ },
+ {
+  "n": 1127,
+  "type": "html",
+  "fr": "<strong>Données vraiment vôtres</strong> : L'IA est nourrie de VOS documents, VOS exemples, VOS cas concrets, pas d'une base générique."
+ },
+ {
+  "n": 1128,
+  "type": "html",
+  "fr": "<strong>Règles métier intégrées</strong> : Vos process internes, vos critères de décision, vos exceptions, tout est codé dans la logique de l'agent."
+ },
+ {
+  "n": 1129,
+  "type": "html",
+  "fr": "<strong>Pas de lock-in</strong> : Code, prompts, workflows : tout vous appartient. Vous pouvez reprendre la main ou changer de prestataire."
+ },
+ {
+  "n": 1130,
+  "type": "html",
+  "fr": "<strong>Évolution continue</strong> : Au fil des mois, l'agent s'affine sur la base de votre usage réel. Pas figé."
+ },
+ {
+  "n": 1131,
+  "type": "html",
+  "fr": "<strong>Conformité à vos contraintes</strong> : Réglementaires (nLPD, RGPD, secret professionnel), sectorielles (santé, finance, juridique), opérationnelles."
+ },
+ {
+  "n": 1132,
+  "type": "html",
+  "fr": "Pas de templates sectoriels, <span>pas de produits packagés</span>."
+ },
+ {
+  "n": 1133,
+  "type": "html",
+  "fr": "Exemples de personnalisation poussée"
+ },
+ {
+  "n": 1134,
+  "type": "html",
+  "fr": "Cabinet juridique romand"
+ },
+ {
+  "n": 1135,
+  "type": "html",
+  "fr": "Agent qui rédige des projets de courriers selon vos formules et votre niveau de formalité, en respectant vos confidentialités."
+ },
+ {
+  "n": 1136,
+  "type": "html",
+  "fr": "Artisan du bâtiment"
+ },
+ {
+  "n": 1137,
+  "type": "html",
+  "fr": "Génération de devis adaptés aux normes suisses (RF1, normes SIA) à partir d'une description en langage naturel."
+ },
+ {
+  "n": 1138,
+  "type": "html",
+  "fr": "Cabinet médical"
+ },
+ {
+  "n": 1139,
+  "type": "html",
+  "fr": "Synthèse de dossiers patients respectant le secret médical, exécutée localement (modèles open-source en self-hosted)."
+ },
+ {
+  "n": 1140,
+  "type": "html",
+  "fr": "Régie immobilière"
+ },
+ {
+  "n": 1141,
+  "type": "html",
+  "fr": "Tri des demandes locataires, classification par urgence/type, pré-rédaction de réponses dans votre style."
+ },
+ {
+  "n": 1142,
+  "type": "html",
+  "fr": "PME industrielle"
+ },
+ {
+  "n": 1143,
+  "type": "html",
+  "fr": "Connexion entre votre ERP métier (logiciel maison) et Microsoft 365 pour des reportings automatisés."
+ },
+ {
+  "n": 1144,
+  "type": "html",
+  "fr": "Indépendant créatif"
+ },
+ {
+  "n": 1145,
+  "type": "html",
+  "fr": "Agent personnel qui apprend vos préférences de devis, vos clients récurrents, votre style de communication."
+ },
+ {
+  "n": 1146,
+  "type": "html",
+  "fr": "Comment se passe une mission sur mesure"
+ },
+ {
+  "n": 1147,
+  "type": "html",
+  "fr": "<strong>Audit immersif</strong>Au-delà de l'audit standard de 30 min, on prend le temps de comprendre votre métier en profondeur (1-2 sessions)."
+ },
+ {
+  "n": 1148,
+  "type": "html",
+  "fr": "<strong>Co-conception</strong>On dessine la solution avec vous, vous validez chaque hypothèse métier avant le code."
+ },
+ {
+  "n": 1149,
+  "type": "html",
+  "fr": "<strong>Développement itératif</strong>Vous testez à chaque étape, on ajuste. Pas de tunnel de 3 mois sans visibilité."
+ },
+ {
+  "n": 1150,
+  "type": "html",
+  "fr": "<strong>Mise en production accompagnée</strong>Formation des équipes, documentation adaptée à votre vocabulaire, transfert de compétences."
+ },
+ {
+  "n": 1151,
+  "type": "html",
+  "fr": "<strong>Évolution dans le temps</strong>L'agent grandit avec votre activité. On reste votre partenaire IA à long terme si vous le souhaitez."
+ },
+ {
+  "n": 1152,
+  "type": "html",
+  "fr": "Besoin"
+ },
+ {
+  "n": 1153,
+  "type": "html",
+  "fr": "Quel est votre besoin ?"
+ },
+ {
+  "n": 1154,
+  "type": "html",
+  "fr": "Un outil qui n'existe pas encore"
+ },
+ {
+  "n": 1155,
+  "type": "html",
+  "fr": "Un développement sur mesure"
+ },
+ {
+  "n": 1156,
+  "type": "html",
+  "fr": "On conçoit la solution autour de votre métier, de l'idée à la mise en service."
+ },
+ {
+  "n": 1157,
+  "type": "html",
+  "fr": "Adapter un outil existant"
+ },
+ {
+  "n": 1158,
+  "type": "html",
+  "fr": "Une adaptation de l'existant"
+ },
+ {
+  "n": 1159,
+  "type": "html",
+  "fr": "On part de ce que vous avez et on y ajoute l'IA là où elle sert."
+ },
+ {
+  "n": 1160,
+  "type": "html",
+  "fr": "Tester une idée avec un prototype"
+ },
+ {
+  "n": 1161,
+  "type": "html",
+  "fr": "Un prototype"
+ },
+ {
+  "n": 1162,
+  "type": "html",
+  "fr": "Une première version à essayer en conditions réelles avant d'aller plus loin."
+ },
+ {
+  "n": 1163,
+  "type": "html",
+  "fr": "Un audit gratuit pour cadrer"
+ },
+ {
+  "n": 1164,
+  "type": "html",
+  "fr": "On commence par 30 minutes pour comprendre votre besoin et voir ce qui est faisable."
+ },
+ {
+  "n": 1165,
+  "type": "html",
+  "fr": "Données"
+ },
+ {
+  "n": 1166,
+  "type": "html",
+  "fr": "Vos données sont-elles sensibles ?"
+ },
+ {
+  "n": 1167,
+  "type": "html",
+  "fr": "Oui, elles doivent rester chez nous"
+ },
+ {
+  "n": 1168,
+  "type": "html",
+  "fr": "Un hébergement en Suisse ou dans l'UE suffit"
+ },
+ {
+  "n": 1169,
+  "type": "html",
+  "fr": "Pas de contrainte particulière"
+ },
+ {
+  "n": 1170,
+  "type": "html",
+  "fr": "Questions sur le sur mesure"
+ },
+ {
+  "n": 1171,
+  "type": "html",
+  "fr": "Le sur mesure, c'est forcément plus cher ?"
+ },
+ {
+  "n": 1172,
+  "type": "html",
+  "fr": "Plus qu'une licence SaaS générique, oui. Moins qu'un produit qui ne convient pas et que vous abandonnerez dans 6 mois, certainement. On chiffre en valeur récupérée (heures économisées × taux horaire) pour que la décision soit basée sur le ROI réel."
+ },
+ {
+  "n": 1173,
+  "type": "html",
+  "fr": "Combien de temps pour comprendre mon métier ?"
+ },
+ {
+  "n": 1174,
+  "type": "html",
+  "fr": "Pour des métiers standard (PME tertiaire), 1-2 sessions suffisent. Pour des secteurs ultra-spécialisés (médical, juridique, technique), prévoir 3-5 sessions d'immersion avant le développement. C'est cet investissement initial qui fait la différence sur le résultat final."
+ },
+ {
+  "n": 1175,
+  "type": "html",
+  "fr": "Vais-je dépendre de vous à vie ?"
+ },
+ {
+  "n": 1176,
+  "type": "html",
+  "fr": "Non. Tout vous appartient : code, prompts, workflows, documentation. Vous pouvez nous quitter à tout moment et continuer en interne ou changer de prestataire. On ne fait pas de magie noire, la documentation rend tout reproductible."
+ },
+ {
+  "n": 1177,
+  "type": "html",
+  "fr": "Et si mon métier évolue ?"
+ },
+ {
+  "n": 1178,
+  "type": "html",
+  "fr": "C'est prévu. On code en modules pour que les évolutions soient localisées (un changement de règle métier ne force pas une refonte complète). En option, on reste votre partenaire IA récurrent pour adapter au fil de l'eau."
+ },
+ {
+  "n": 1179,
+  "type": "html",
+  "fr": "Votre métier mérite une IA conçue pour lui."
+ },
+ {
+  "n": 1180,
+  "type": "html",
+  "fr": "Audit gratuit pour comprendre votre activité et identifier l'approche qui collera vraiment à votre contexte."
+ },
+ {
+  "n": 1181,
+  "type": "html",
+  "fr": "Automatiser bexio avec l'IA : devis, factures, relances · finalyn.ia"
+ },
+ {
+  "n": 1182,
+  "type": "html",
+  "fr": "Connectez un agent IA à bexio : devis générés depuis un e-mail, factures saisies depuis un PDF, relances automatiques. Pour les PME de Suisse romande."
+ },
+ {
+  "n": 1183,
+  "type": "html",
+  "fr": "Automatiser <span class=\"accent\">bexio</span> avec l'IA."
+ },
+ {
+  "n": 1184,
+  "type": "html",
+  "fr": "bexio gère vos offres, vos factures et vos contacts. Un agent IA s'occupe de ce qui vous prend encore du temps autour : lire les demandes, saisir, relancer, préparer. Sans changer de logiciel."
+ },
+ {
+  "n": 1185,
+  "type": "html",
+  "fr": "Voir nos réalisations →"
+ },
+ {
+  "n": 1186,
+  "type": "html",
+  "fr": "Ce que l'IA change quand on utilise bexio"
+ },
+ {
+  "n": 1187,
+  "type": "html",
+  "fr": "bexio est l'un des logiciels de gestion les plus répandus dans les PME suisses. Il fait très bien son travail, mais il attend qu'on le remplisse : quelqu'un doit lire l'e-mail du client, créer le contact, rédiger l'offre, saisir la facture fournisseur, penser à relancer."
+ },
+ {
+  "n": 1188,
+  "type": "html",
+  "fr": "Un agent IA branché sur bexio prend en charge ce travail de saisie et de suivi. Il lit une demande rédigée en langage courant, comprend ce qu'il faut en faire et prépare le document dans bexio. Vous gardez la main : rien ne part sans votre validation tant que vous ne l'avez pas décidé."
+ },
+ {
+  "n": 1189,
+  "type": "html",
+  "fr": "Ce qu'on peut automatiser"
+ },
+ {
+  "n": 1190,
+  "type": "html",
+  "fr": "<strong>Offres et devis</strong> : À partir d'un e-mail ou d'un formulaire, l'agent prépare l'offre dans bexio avec les bons articles et le bon contact."
+ },
+ {
+  "n": 1191,
+  "type": "html",
+  "fr": "<strong>Factures fournisseurs</strong> : L'agent lit le PDF ou la photo, extrait les montants, la TVA et l'échéance, puis prépare l'écriture."
+ },
+ {
+  "n": 1192,
+  "type": "html",
+  "fr": "<strong>Relances d'impayés</strong> : Suivi des échéances et relances rédigées selon l'historique du client, sur un ton que vous choisissez."
+ },
+ {
+  "n": 1193,
+  "type": "html",
+  "fr": "<strong>Contacts et CRM</strong> : Création et mise à jour des fiches depuis vos e-mails, sans doublons."
+ },
+ {
+  "n": 1194,
+  "type": "html",
+  "fr": "<strong>Synchronisation</strong> : bexio relié à votre boutique en ligne, à votre agenda, à Microsoft 365 ou à votre outil métier."
+ },
+ {
+  "n": 1195,
+  "type": "html",
+  "fr": "<strong>Questions à vos données</strong> : « Quels clients n'ont pas commandé depuis six mois ? » : l'agent va chercher la réponse dans bexio."
+ }
+]

@@ -11,6 +11,9 @@
 <meta name="author" content="finalyn.ia" />
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
 <link rel="canonical" href="https://finalyn.ch/ia/" />
+<link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/" />
+<link rel="alternate" hreflang="en" href="https://finalyn.ch/ia/en/" />
+<link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/" />
 
 <!-- Geo targeting (Rolle, Vaud, Suisse romande) -->
 <meta name="geo.region" content="CH-VD" />
@@ -18,9 +21,6 @@
 <meta name="geo.position" content="46.4593;6.3380" />
 <meta name="ICBM" content="46.4593, 6.3380" />
 
-<!-- Hreflang -->
-<link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/" />
-<link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/" />
 
 <!-- Open Graph -->
 <meta property="og:type" content="website" />
@@ -7212,6 +7212,25 @@
 
   /* Les éléments décoratifs qui dépassent du bord (étiquettes de la photo, bulles, bande de logos) ne créent plus de défilement horizontal */
   html { overflow-x: hidden; overflow-x: clip; }
+
+  /* Lien de langue FR / EN dans la barre de navigation */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 1.1rem;
+    border-left: 1px solid var(--line);
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color .25s ease;
+  }
+  .lang-switch:hover { color: var(--purple); }
+  .lang-switch:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; border-radius: 2px; }
+  @media (max-width: 860px) {
+    .lang-switch { margin-left: auto; margin-right: 1.1rem; padding-left: 0; border-left: none; }
+  }
 </style>
 </head>
 <body>
@@ -7226,6 +7245,7 @@
     <a href="blog/index.html">Blog</a>
     <a href="#audit">Audit gratuit</a>
   </nav>
+  <a class="lang-switch" href="/ia/en/" hreflang="en" lang="en" aria-label="English version">EN</a>
   <div class="menu-wrap" id="menuWrap">
     <button class="menu-trigger" id="menuTrigger" aria-expanded="false" aria-controls="menuPanel">
       <span>Menu</span>
@@ -8691,7 +8711,8 @@
             company: companyInput.value.trim(),
             date: ymd(selectedDay),
             time: selectedSlot,
-            message: (function () { try { return sessionStorage.getItem('finalyn-besoin') || ''; } catch (e) { return ''; } })()
+            message: (function () { try { return sessionStorage.getItem('finalyn-besoin') || ''; } catch (e) { return ''; } })(),
+            lang: document.documentElement.lang
           })
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; });
@@ -9253,7 +9274,7 @@
       if (text.length > MAX_INPUT) text = text.slice(0, MAX_INPUT);
       var olds = chat.querySelectorAll('.uc-choices'); for (var i = 0; i < olds.length; i++) olds[i].remove();
       appendUser(text); history.push({ role: 'user', content: text }); input.value = ''; setBusy(true); showTyping();
-      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conv: convKey, messages: history.slice(-MAX_HISTORY) }) })
+      fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conv: convKey, messages: history.slice(-MAX_HISTORY), lang: document.documentElement.lang }) })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, data: d }; }); })
         .then(function (r) {
           removeTyping();
@@ -9590,7 +9611,7 @@
       fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conv: convKey, messages: history.slice(-MAX_HISTORY), booking: finalynGetBooking() })
+        body: JSON.stringify({ conv: convKey, messages: history.slice(-MAX_HISTORY), booking: finalynGetBooking(), lang: document.documentElement.lang })
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           return { ok: res.ok, data: data };
