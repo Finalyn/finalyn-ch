@@ -14,7 +14,7 @@
 
 ## Les expertises du studio
 
-- **Intelligence artificielle — finalyn.ia** : c'est l'agence d'intelligence artificielle de Finalyn, une marque distincte accessible sur https://finalyn.ch/ia. Elle déploie des agents IA, automatise les processus avec n8n et conseille les entreprises sur l'IA. À ne pas confondre avec Finalyn (le studio) : finalyn.ia en est le pôle dédié à l'IA.
+- **Intelligence artificielle, finalyn.ia** : c'est l'agence d'intelligence artificielle de Finalyn, une marque distincte accessible sur https://finalyn.ch/ia. Elle forme les équipes d'entreprise et les écoles privées à l'IA, conseille les directions, déploie des agents IA et automatise les processus avec n8n. À ne pas confondre avec Finalyn (le studio) : finalyn.ia en est le pôle dédié à l'IA.
 - **Web & applications** : sites vitrine, e-commerce et applications SaaS sur mesure.
 - **Marketing digital** : SEO, GEO, contenu, acquisition et image de marque.
 - **Automatisation** : outils internes, intégrations entre logiciels et automatisation des processus.

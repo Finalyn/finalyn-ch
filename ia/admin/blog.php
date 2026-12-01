@@ -86,10 +86,11 @@ function build_article($slug, $title, $tag, $excerpt, $cover, $readMin, $dateIso
 <nav class="nav">
   <a href="../index.html" class="brand">finalyn<span class="ia">.ia</span></a>
   <nav class="nav-links" aria-label="Navigation principale">
+    <a href="../services/formation.html">Formation</a>
+    <a href="../services/conseil.html">Conseil</a>
     <a href="../index.html#services">Services</a>
-    <a href="../index.html#cas-usage">Cas d'usage</a>
-    <a href="../index.html#stack">Outils</a>
     <a href="index.html">Blog</a>
+    <a href="../index.html#equipe">Équipe</a>
     <a href="../index.html#audit">Audit gratuit</a>
   </nav>
 </nav>

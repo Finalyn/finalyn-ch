@@ -76,14 +76,16 @@
 <nav class="nav">
   <a href="../index.html" class="brand">finalyn<span class="ia">.ia</span></a>
   <nav class="nav-links" aria-label="Navigation principale">
+    <a href="formation.html">Formation</a>
+    <a href="conseil.html">Conseil</a>
     <a href="../index.html#services">Services</a>
-    <a href="../index.html#cas-usage">Cas d'usage</a>
-    <a href="../index.html#stack">Outils</a>
+    <a href="../index.html#equipe">Équipe</a>
     <a href="../index.html#audit">Audit gratuit</a>
   </nav>
 </nav>
 
-<section class="svc-hero">
+<section class="svc-hero svc-hero--media">
+  <div class="svc-hero__text">
   <span class="svc-eyebrow">Notre approche</span>
   <h1>Sur mesure <span class="accent">pour votre métier</span> , pas l'inverse.</h1>
   <p class="lede">Pas de templates sectoriels, pas de produits packagés. Chaque solution est conçue exclusivement pour votre activité, votre ton et votre culture.</p>
@@ -94,13 +96,23 @@
     </a>
     <a href="../index.html#cas-usage" class="btn-secondary">Voir les cas d'usage →</a>
   </div>
+  </div>
+  <figure class="svc-hero__media">
+    <img src="../assets/photos/surmesure-hero-1280.webp" srcset="../assets/photos/surmesure-hero-720.webp 720w, ../assets/photos/surmesure-hero-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Deux personnes travaillant ensemble sur du code devant un écran" width="1280" height="720" fetchpriority="high" decoding="async" />
+    <figcaption class="svc-hero__chips" aria-hidden="true"><span>Votre métier</span><span>Votre ton</span><span>Votre culture</span></figcaption>
+  </figure>
 </section>
 
-<section class="svc-section">
+<section class="svc-section svc-split">
+  <div class="svc-split__text">
   <h2>Pourquoi le sur mesure ?</h2>
       <p>Une PME suisse n'a pas les mêmes besoins qu'une multinationale américaine. Un cabinet juridique n'a pas les mêmes contraintes qu'une boulangerie. Un artisan ne parle pas comme un consultant en stratégie.</p>
       <p>Les solutions « plug and play » ignorent ces nuances. Elles forcent à entrer dans un moule qui n'est pas le vôtre. Le résultat : un agent IA qui répond à côté, des automatisations qui cassent quand un cas particulier arrive, des équipes qui finissent par ne plus s'en servir.</p>
       <p>Notre approche : on prend le temps de comprendre votre métier avant de coder une seule ligne. La technique vient après.</p>
+  </div>
+  <figure class="svc-split__media">
+    <img src="../assets/photos/surmesure-equipe-1280.webp" srcset="../assets/photos/surmesure-equipe-720.webp 720w, ../assets/photos/surmesure-equipe-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Équipe au travail sur ses ordinateurs dans un bureau lumineux" width="1280" height="720" loading="lazy" decoding="async" />
+  </figure>
 </section>
 
 <section class="svc-section">
@@ -114,6 +126,10 @@
         <li><strong>Évolution continue</strong> : Au fil des mois, l'agent s'affine sur la base de votre usage réel. Pas figé.</li>
         <li><strong>Conformité à vos contraintes</strong> : Réglementaires (nLPD, RGPD, secret professionnel), sectorielles (santé, finance, juridique), opérationnelles.</li>
   </ul>
+</section>
+
+<section class="svc-band">
+  <p>Pas de templates sectoriels, <span>pas de produits packagés</span>.</p>
 </section>
 
 <section class="svc-section">
@@ -137,6 +153,57 @@
         <li><strong>Mise en production accompagnée</strong>Formation des équipes, documentation adaptée à votre vocabulaire, transfert de compétences.</li>
         <li><strong>Évolution dans le temps</strong>L'agent grandit avec votre activité. On reste votre partenaire IA à long terme si vous le souhaitez.</li>
   </ol>
+</section>
+
+<section class="svc-section svc-quiz" id="questionnaire">
+  <h2>Votre besoin en <span class="accent">3 questions</span></h2>
+  <p class="svc-quiz__sub">Une minute pour préciser ce qu'il vous faut. Vos réponses accompagnent votre demande de rendez-vous.</p>
+  <form class="quiz" data-quiz data-page="Sur mesure" novalidate aria-label="Questionnaire pour préciser votre besoin">
+    <div class="quiz-top">
+      <p class="quiz-step" aria-live="polite">Question <span data-quiz-num>1</span> sur 3</p>
+      <div class="quiz-bar" aria-hidden="true"><span data-quiz-bar></span></div>
+    </div>
+
+    <fieldset class="quiz-panel" data-key="besoin" data-label="Besoin">
+      <legend tabindex="-1">Quel est votre besoin ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Un outil qui n'existe pas encore" data-reco="Un développement sur mesure" data-reco-text="On conçoit la solution autour de votre métier, de l'idée à la mise en service." aria-pressed="false">Un outil qui n'existe pas encore</button>
+        <button type="button" data-value="Adapter un outil existant" data-reco="Une adaptation de l'existant" data-reco-text="On part de ce que vous avez et on y ajoute l'IA là où elle sert." aria-pressed="false">Adapter un outil existant</button>
+        <button type="button" data-value="Tester une idée avec un prototype" data-reco="Un prototype" data-reco-text="Une première version à essayer en conditions réelles avant d'aller plus loin." aria-pressed="false">Tester une idée avec un prototype</button>
+        <button type="button" data-value="Je ne sais pas encore" data-reco="Un audit gratuit pour cadrer" data-reco-text="On commence par 30 minutes pour comprendre votre besoin et voir ce qui est faisable." aria-pressed="false">Je ne sais pas encore</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="donnees" data-label="Données" hidden>
+      <legend tabindex="-1">Vos données sont-elles sensibles ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Oui, elles doivent rester chez nous" aria-pressed="false">Oui, elles doivent rester chez nous</button>
+        <button type="button" data-value="Un hébergement en Suisse ou dans l'UE suffit" aria-pressed="false">Un hébergement en Suisse ou dans l'UE suffit</button>
+        <button type="button" data-value="Pas de contrainte particulière" aria-pressed="false">Pas de contrainte particulière</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="echeance" data-label="Échéance" hidden>
+      <legend tabindex="-1">Quand souhaitez-vous avancer ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Dès que possible" aria-pressed="false">Dès que possible</button>
+        <button type="button" data-value="Dans les 3 mois" aria-pressed="false">Dans les 3 mois</button>
+        <button type="button" data-value="Je me renseigne" aria-pressed="false">Je me renseigne</button>
+      </div>
+    </fieldset>
+
+    <div class="quiz-panel quiz-result" data-quiz-result hidden>
+      <span class="quiz-reco">Notre recommandation</span>
+      <h3 tabindex="-1" data-quiz-title></h3>
+      <p data-quiz-text></p>
+      <p class="quiz-recap" data-quiz-recap></p>
+      <div class="quiz-actions">
+        <a href="../index.html#audit" class="btn-primary">Prendre rendez-vous</a>
+      </div>
+    </div>
+
+    <button type="button" class="quiz-back" data-quiz-back hidden>← Question précédente</button>
+  </form>
 </section>
 
 <section class="svc-section svc-faq">
@@ -163,7 +230,7 @@
       <a href="https://finalyn.ch" target="_blank" rel="noopener" class="footer-logo" aria-label="Finalyn, site du groupe">
         <img src="../logo-finalyn.webp" alt="" width="120" height="32" />
       </a>
-      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous implémentons, optimisons et concevons des systèmes IA sur mesure : agents IA, automatisations, intégrations.</p>
+      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous formons, conseillons et implémentons : formations IA pour entreprises et écoles privées, conseil, agents IA, automatisations et intégrations.</p>
       <div class="footer-contacts">
         <a href="mailto:contact@finalyn.com" class="footer-mail">contact@finalyn.com</a>
         <a href="tel:+41796393684" class="footer-mail">+41 79 639 36 84</a>
@@ -189,6 +256,9 @@
         <li><a href="automatisation.html">Workflows</a></li>
         <li><a href="integrations.html">Intégrations</a></li>
         <li><a href="audit.html">Audit</a></li>
+        <li><a href="formation.html">Formation en entreprise</a></li>
+        <li><a href="formation-ecoles.html">Formation écoles privées</a></li>
+        <li><a href="conseil.html">Conseil IA</a></li>
         <li><a href="personnalisation.html">Sur mesure</a></li>
         <li><a href="../solutions/automatiser-bexio-ia.html">IA et bexio</a></li>
         <li><a href="../solutions/ia-batiment-immobilier.html">IA pour le bâtiment</a></li>
@@ -204,8 +274,8 @@
         <li><a href="../index.html#stack">Outils compatibles</a></li>
         <li><a href="../index.html#audit">Audit gratuit</a></li>
         <li><a href="../index.html#realisations">Réalisations</a></li>
+        <li><a href="../index.html#equipe">Équipe</a></li>
         <li><a href="../index.html#securite">Sécurité &amp; données</a></li>
-        <li><a href="../index.html#avis-ia">Avis IA</a></li>
         <li><a href="../blog/index.html">Blog</a></li>
         <li><a href="../index.html#faq">FAQ</a></li>
       </ul>
@@ -234,6 +304,7 @@
  </div>
 </footer>
 
+<script src="../assets/quiz.js" defer></script>
 <script src="/ia/assets/consent.js" defer></script>
 </body>
 </html>

@@ -76,17 +76,19 @@
 <nav class="nav">
   <a href="../index.html" class="brand">finalyn<span class="ia">.ia</span></a>
   <nav class="nav-links" aria-label="Navigation principale">
+    <a href="formation.html">Formation</a>
+    <a href="conseil.html">Conseil</a>
     <a href="../index.html#services">Services</a>
-    <a href="../index.html#cas-usage">Cas d'usage</a>
-    <a href="../index.html#stack">Outils</a>
+    <a href="../index.html#equipe">Équipe</a>
     <a href="../index.html#audit">Audit gratuit</a>
   </nav>
 </nav>
 
-<section class="svc-hero">
+<section class="svc-hero svc-hero--media">
+  <div class="svc-hero__text">
   <span class="svc-eyebrow">Service</span>
   <h1>Automatisation <span class="accent">de vos processus</span> métier.</h1>
-  <p class="lede">Vos outils enfin synchronisés. Vos tâches répétitives, exécutées automatiquement, jour et nuit. Sans toucher à votre stack actuelle.</p>
+  <p class="lede">Vos outils enfin synchronisés. Vos tâches répétitives, exécutées automatiquement, jour et nuit. Sans changer vos outils actuels.</p>
   <div class="cta-row">
     <a href="../index.html#audit" class="btn-primary">
       Réserver l'audit gratuit
@@ -94,12 +96,22 @@
     </a>
     <a href="../index.html#cas-usage" class="btn-secondary">Voir les cas d'usage →</a>
   </div>
+  </div>
+  <figure class="svc-hero__media">
+    <img src="../assets/photos/workflows-hero-1280.webp" srcset="../assets/photos/workflows-hero-720.webp 720w, ../assets/photos/workflows-hero-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Deux personnes organisant un processus avec des notes adhésives sur une paroi vitrée" width="1280" height="720" fetchpriority="high" decoding="async" />
+    <figcaption class="svc-hero__chips" aria-hidden="true"><span>Vos outils synchronisés</span><span>Jour et nuit</span><span>Sans changer de logiciel</span></figcaption>
+  </figure>
 </section>
 
-<section class="svc-section">
+<section class="svc-section svc-split">
+  <div class="svc-split__text">
   <h2>Qu'est-ce que l'automatisation de processus ?</h2>
       <p>L'automatisation, c'est faire dialoguer vos outils pour que les données circulent sans intervention manuelle : une facture entrante dans votre boîte mail arrive automatiquement dans votre comptabilité, un nouveau lead remplit votre CRM puis déclenche une notification Slack, un rendez-vous pris sur Calendly se synchronise dans Outlook et envoie un SMS de rappel.</p>
       <p>Concrètement, on utilise des plateformes comme n8n, Make ou Zapier pour orchestrer ces flux. Le tout est versionné, monitoré et documenté pour que vous restiez en contrôle.</p>
+  </div>
+  <figure class="svc-split__media">
+    <img src="../assets/photos/workflows-schema-1280.webp" srcset="../assets/photos/workflows-schema-720.webp 720w, ../assets/photos/workflows-schema-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Main dessinant le schéma d'un processus sur un tableau blanc" width="1280" height="720" loading="lazy" decoding="async" />
+  </figure>
 </section>
 
 <section class="svc-section">
@@ -113,6 +125,10 @@
         <li><strong>Monitoring et documentation</strong> : Dashboard d'activité, logs, doc claire pour vos équipes.</li>
         <li><strong>Maintenance</strong> : Adaptation aux changements d'API, ajout de nouveaux scénarios au fil de l'eau.</li>
   </ul>
+</section>
+
+<section class="svc-band">
+  <p>Vos tâches répétitives, exécutées automatiquement, <span>jour et nuit</span>.</p>
 </section>
 
 <section class="svc-section">
@@ -136,6 +152,58 @@
         <li><strong>Mise en production</strong>Bascule progressive, formation, documentation.</li>
         <li><strong>Suivi continu</strong>Adaptation aux évolutions de vos outils, ajout de nouveaux workflows.</li>
   </ol>
+</section>
+
+<section class="svc-section svc-quiz" id="questionnaire">
+  <h2>Votre besoin en <span class="accent">3 questions</span></h2>
+  <p class="svc-quiz__sub">Une minute pour préciser ce qu'il vous faut. Vos réponses accompagnent votre demande de rendez-vous.</p>
+  <form class="quiz" data-quiz data-page="Workflows" novalidate aria-label="Questionnaire pour préciser votre besoin">
+    <div class="quiz-top">
+      <p class="quiz-step" aria-live="polite">Question <span data-quiz-num>1</span> sur 3</p>
+      <div class="quiz-bar" aria-hidden="true"><span data-quiz-bar></span></div>
+    </div>
+
+    <fieldset class="quiz-panel" data-key="sujet" data-label="À automatiser">
+      <legend tabindex="-1">Que voulez-vous automatiser ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="La saisie entre deux logiciels" data-reco="Un workflow de synchronisation" data-reco-text="Les données passent d'un outil à l'autre sans ressaisie." aria-pressed="false">La saisie entre deux logiciels</button>
+        <button type="button" data-value="Les relances et les rappels" data-reco="Un workflow de relance" data-reco-text="Les relances partent au bon moment, avec le bon message, sans y penser." aria-pressed="false">Les relances et les rappels</button>
+        <button type="button" data-value="Les rapports et les tableaux" data-reco="Un workflow de reporting" data-reco-text="Vos chiffres sont rassemblés et envoyés automatiquement, à la fréquence choisie." aria-pressed="false">Les rapports et les tableaux</button>
+        <button type="button" data-value="Autre chose" data-reco="Un workflow sur mesure" data-reco-text="On décrit ensemble les étapes actuelles, puis on automatise celles qui peuvent l'être." aria-pressed="false">Autre chose</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="frequence" data-label="Fréquence" hidden>
+      <legend tabindex="-1">À quelle fréquence revient-elle ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Tous les jours" aria-pressed="false">Tous les jours</button>
+        <button type="button" data-value="Plusieurs fois par semaine" aria-pressed="false">Plusieurs fois par semaine</button>
+        <button type="button" data-value="De temps en temps" aria-pressed="false">De temps en temps</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="outils" data-label="Outils" hidden>
+      <legend tabindex="-1">Quels outils utilisez-vous au quotidien ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Microsoft 365" aria-pressed="false">Microsoft 365</button>
+        <button type="button" data-value="Google Workspace" aria-pressed="false">Google Workspace</button>
+        <button type="button" data-value="Un logiciel métier" aria-pressed="false">Un logiciel métier</button>
+        <button type="button" data-value="Un peu de tout" aria-pressed="false">Un peu de tout</button>
+      </div>
+    </fieldset>
+
+    <div class="quiz-panel quiz-result" data-quiz-result hidden>
+      <span class="quiz-reco">Notre recommandation</span>
+      <h3 tabindex="-1" data-quiz-title></h3>
+      <p data-quiz-text></p>
+      <p class="quiz-recap" data-quiz-recap></p>
+      <div class="quiz-actions">
+        <a href="../index.html#audit" class="btn-primary">Prendre rendez-vous</a>
+      </div>
+    </div>
+
+    <button type="button" class="quiz-back" data-quiz-back hidden>← Question précédente</button>
+  </form>
 </section>
 
 <section class="svc-section svc-faq">
@@ -162,7 +230,7 @@
       <a href="https://finalyn.ch" target="_blank" rel="noopener" class="footer-logo" aria-label="Finalyn, site du groupe">
         <img src="../logo-finalyn.webp" alt="" width="120" height="32" />
       </a>
-      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous implémentons, optimisons et concevons des systèmes IA sur mesure : agents IA, automatisations, intégrations.</p>
+      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous formons, conseillons et implémentons : formations IA pour entreprises et écoles privées, conseil, agents IA, automatisations et intégrations.</p>
       <div class="footer-contacts">
         <a href="mailto:contact@finalyn.com" class="footer-mail">contact@finalyn.com</a>
         <a href="tel:+41796393684" class="footer-mail">+41 79 639 36 84</a>
@@ -188,6 +256,9 @@
         <li><a href="automatisation.html">Workflows</a></li>
         <li><a href="integrations.html">Intégrations</a></li>
         <li><a href="audit.html">Audit</a></li>
+        <li><a href="formation.html">Formation en entreprise</a></li>
+        <li><a href="formation-ecoles.html">Formation écoles privées</a></li>
+        <li><a href="conseil.html">Conseil IA</a></li>
         <li><a href="personnalisation.html">Sur mesure</a></li>
         <li><a href="../solutions/automatiser-bexio-ia.html">IA et bexio</a></li>
         <li><a href="../solutions/ia-batiment-immobilier.html">IA pour le bâtiment</a></li>
@@ -203,8 +274,8 @@
         <li><a href="../index.html#stack">Outils compatibles</a></li>
         <li><a href="../index.html#audit">Audit gratuit</a></li>
         <li><a href="../index.html#realisations">Réalisations</a></li>
+        <li><a href="../index.html#equipe">Équipe</a></li>
         <li><a href="../index.html#securite">Sécurité &amp; données</a></li>
-        <li><a href="../index.html#avis-ia">Avis IA</a></li>
         <li><a href="../blog/index.html">Blog</a></li>
         <li><a href="../index.html#faq">FAQ</a></li>
       </ul>
@@ -233,6 +304,7 @@
  </div>
 </footer>
 
+<script src="../assets/quiz.js" defer></script>
 <script src="/ia/assets/consent.js" defer></script>
 </body>
 </html>

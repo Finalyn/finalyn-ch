@@ -76,14 +76,16 @@
 <nav class="nav">
   <a href="../index.html" class="brand">finalyn<span class="ia">.ia</span></a>
   <nav class="nav-links" aria-label="Navigation principale">
+    <a href="formation.html">Formation</a>
+    <a href="conseil.html">Conseil</a>
     <a href="../index.html#services">Services</a>
-    <a href="../index.html#cas-usage">Cas d'usage</a>
-    <a href="../index.html#stack">Outils</a>
+    <a href="../index.html#equipe">Équipe</a>
     <a href="../index.html#audit">Audit gratuit</a>
   </nav>
 </nav>
 
-<section class="svc-hero">
+<section class="svc-hero svc-hero--media">
+  <div class="svc-hero__text">
   <span class="svc-eyebrow">Offre</span>
   <h1>Audit <span class="accent">gratuit</span> · 30 minutes en visio.</h1>
   <p class="lede">Diagnostic complet de vos processus pour identifier les leviers IA à plus forte valeur, sans engagement, ni de notre côté, ni du vôtre. Roadmap personnalisée livrée sous 24 h.</p>
@@ -94,12 +96,22 @@
     </a>
     <a href="../index.html#cas-usage" class="btn-secondary">Voir les cas d'usage →</a>
   </div>
+  </div>
+  <figure class="svc-hero__media">
+    <img src="../assets/photos/audit-hero-1280.webp" srcset="../assets/photos/audit-hero-720.webp 720w, ../assets/photos/audit-hero-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Personne souriante saluant son interlocuteur pendant un appel en visio sur un ordinateur portable" width="1280" height="720" fetchpriority="high" decoding="async" />
+    <figcaption class="svc-hero__chips" aria-hidden="true"><span>30 minutes</span><span>En visio</span><span>Sans engagement</span></figcaption>
+  </figure>
 </section>
 
-<section class="svc-section">
+<section class="svc-section svc-split">
+  <div class="svc-split__text">
   <h2>À quoi sert l'audit gratuit ?</h2>
       <p>L'audit n'est pas un appel commercial déguisé. C'est une vraie session de travail : on regarde concrètement vos processus, on identifie où l'IA peut apporter de la valeur, et on chiffre.</p>
       <p>Vous repartez avec une vision claire, même si vous décidez de ne pas avancer avec nous. C'est notre meilleure carte de visite : on préfère vous dire « ce n'est pas pour vous maintenant » que vous vendre quelque chose d'inadapté.</p>
+  </div>
+  <figure class="svc-split__media">
+    <img src="../assets/photos/audit-visio-1280.webp" srcset="../assets/photos/audit-visio-720.webp 720w, ../assets/photos/audit-visio-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 560px" alt="Ordinateur portable affichant une visioconférence, posé à côté d'une plante" width="1280" height="720" loading="lazy" decoding="async" />
+  </figure>
 </section>
 
 <section class="svc-section">
@@ -112,6 +124,10 @@
         <li><strong>Roadmap personnalisée</strong> : document de 4-6 pages livré sous 24 h, avec ordre de priorité, prérequis et prochaines étapes.</li>
         <li><strong>Pas de relance commerciale</strong> : Si vous ne donnez pas suite, on n'insiste pas. Vous reviendrez quand vous serez prêt.</li>
   </ul>
+</section>
+
+<section class="svc-band">
+  <p>30 minutes, sans engagement, <span>et une roadmap livrée sous 24 h</span>.</p>
 </section>
 
 <section class="svc-section">
@@ -134,6 +150,59 @@
         <li><strong>On se voit 30 minutes</strong>Diagnostic en direct, identification des leviers, échange ouvert.</li>
         <li><strong>Roadmap sous 24 heures</strong>Document personnalisé dans votre boîte mail, à conserver et partager en interne.</li>
   </ol>
+</section>
+
+<section class="svc-section svc-quiz" id="questionnaire">
+  <h2>Votre besoin en <span class="accent">3 questions</span></h2>
+  <p class="svc-quiz__sub">Une minute pour préciser ce qu'il vous faut. Vos réponses accompagnent votre demande de rendez-vous.</p>
+  <form class="quiz" data-quiz data-page="Audit gratuit" novalidate aria-label="Questionnaire pour préciser votre besoin">
+    <div class="quiz-top">
+      <p class="quiz-step" aria-live="polite">Question <span data-quiz-num>1</span> sur 3</p>
+      <div class="quiz-bar" aria-hidden="true"><span data-quiz-bar></span></div>
+    </div>
+
+    <fieldset class="quiz-panel" data-key="objectif" data-label="Objectif">
+      <legend tabindex="-1">Qu'attendez-vous d'abord de l'IA ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Gagner du temps" data-reco="Un audit centré sur vos tâches répétitives" data-reco-text="On repère celles qui prennent le plus de temps et ce qui peut être automatisé." aria-pressed="false">Gagner du temps</button>
+        <button type="button" data-value="Mieux répondre aux clients" data-reco="Un audit centré sur la relation client" data-reco-text="On regarde vos demandes entrantes et la façon d'y répondre plus vite." aria-pressed="false">Mieux répondre aux clients</button>
+        <button type="button" data-value="Y voir clair" data-reco="Un audit de découverte" data-reco-text="On fait le tour de votre activité pour repérer où l'IA vaut vraiment la peine." aria-pressed="false">Y voir clair</button>
+        <button type="button" data-value="Former mes équipes" data-reco="Un audit des usages" data-reco-text="On regarde ce que vos équipes font déjà avec l'IA et par où commencer la formation." aria-pressed="false">Former mes équipes</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="taille" data-label="Taille" hidden>
+      <legend tabindex="-1">Combien de personnes dans l'entreprise ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Juste moi" aria-pressed="false">Juste moi</button>
+        <button type="button" data-value="2 à 10" aria-pressed="false">2 à 10</button>
+        <button type="button" data-value="11 à 50" aria-pressed="false">11 à 50</button>
+        <button type="button" data-value="Plus de 50" aria-pressed="false">Plus de 50</button>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-panel" data-key="outils" data-label="Outils" hidden>
+      <legend tabindex="-1">Quels outils utilisez-vous au quotidien ?</legend>
+      <div class="quiz-choices">
+        <button type="button" data-value="Microsoft 365" aria-pressed="false">Microsoft 365</button>
+        <button type="button" data-value="Google Workspace" aria-pressed="false">Google Workspace</button>
+        <button type="button" data-value="Un logiciel métier" aria-pressed="false">Un logiciel métier</button>
+        <button type="button" data-value="Un peu de tout" aria-pressed="false">Un peu de tout</button>
+      </div>
+    </fieldset>
+
+    <div class="quiz-panel quiz-result" data-quiz-result hidden>
+      <span class="quiz-reco">Notre recommandation</span>
+      <h3 tabindex="-1" data-quiz-title></h3>
+      <p data-quiz-text></p>
+      <p class="quiz-recap" data-quiz-recap></p>
+      <div class="quiz-actions">
+        <a href="../index.html#audit" class="btn-primary">Prendre rendez-vous</a>
+      </div>
+    </div>
+
+    <button type="button" class="quiz-back" data-quiz-back hidden>← Question précédente</button>
+  </form>
 </section>
 
 <section class="svc-section svc-faq">
@@ -160,7 +229,7 @@
       <a href="https://finalyn.ch" target="_blank" rel="noopener" class="footer-logo" aria-label="Finalyn, site du groupe">
         <img src="../logo-finalyn.webp" alt="" width="120" height="32" />
       </a>
-      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous implémentons, optimisons et concevons des systèmes IA sur mesure : agents IA, automatisations, intégrations.</p>
+      <p class="footer-tag">Agence IA basée à Rolle, active dans toute la Suisse romande. Nous formons, conseillons et implémentons : formations IA pour entreprises et écoles privées, conseil, agents IA, automatisations et intégrations.</p>
       <div class="footer-contacts">
         <a href="mailto:contact@finalyn.com" class="footer-mail">contact@finalyn.com</a>
         <a href="tel:+41796393684" class="footer-mail">+41 79 639 36 84</a>
@@ -186,6 +255,9 @@
         <li><a href="automatisation.html">Workflows</a></li>
         <li><a href="integrations.html">Intégrations</a></li>
         <li><a href="audit.html">Audit</a></li>
+        <li><a href="formation.html">Formation en entreprise</a></li>
+        <li><a href="formation-ecoles.html">Formation écoles privées</a></li>
+        <li><a href="conseil.html">Conseil IA</a></li>
         <li><a href="personnalisation.html">Sur mesure</a></li>
         <li><a href="../solutions/automatiser-bexio-ia.html">IA et bexio</a></li>
         <li><a href="../solutions/ia-batiment-immobilier.html">IA pour le bâtiment</a></li>
@@ -201,8 +273,8 @@
         <li><a href="../index.html#stack">Outils compatibles</a></li>
         <li><a href="../index.html#audit">Audit gratuit</a></li>
         <li><a href="../index.html#realisations">Réalisations</a></li>
+        <li><a href="../index.html#equipe">Équipe</a></li>
         <li><a href="../index.html#securite">Sécurité &amp; données</a></li>
-        <li><a href="../index.html#avis-ia">Avis IA</a></li>
         <li><a href="../blog/index.html">Blog</a></li>
         <li><a href="../index.html#faq">FAQ</a></li>
       </ul>
@@ -231,6 +303,7 @@
  </div>
 </footer>
 
+<script src="../assets/quiz.js" defer></script>
 <script src="/ia/assets/consent.js" defer></script>
 </body>
 </html>
