@@ -313,6 +313,8 @@ if (isset($data['content']) && is_array($data['content'])) {
 // Règle éditoriale du site : jamais de tiret cadratin ni demi-cadratin, même si le modèle en écrit un (fréquent en anglais)
 $reply = preg_replace('/^[ \t]*[\x{2014}\x{2013}][ \t]*/mu', '- ', $reply);
 $reply = preg_replace('/(?<=\d)\x{2013}(?=\d)/u', '-', $reply);
+// « **Titre** — explication » devient « **Titre** : explication » (deux-points sans espace avant en anglais)
+$reply = preg_replace('/(\*\*[^*\n]+\*\*)[ \t]*[\x{2014}\x{2013}][ \t]*/u', $chatLang === 'en' ? '$1: ' : '$1 : ', $reply);
 $reply = preg_replace('/\s*[\x{2014}\x{2013}]\s*/u', ', ', $reply);
 $reply = preg_replace('/,\s*([,.;:!?])/u', '$1', $reply);
 $reply = trim($reply);
