@@ -64,15 +64,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/services/formation.html" />
   </url>
   <url>
-    <loc>https://finalyn.ch/ia/services/formation-ecoles.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/services/formation-ecoles.html" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/ia/en/services/formation-ecoles.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/services/formation-ecoles.html" />
-  </url>
-  <url>
     <loc>https://finalyn.ch/ia/services/conseil.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -222,12 +213,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://finalyn.ch/ia/blog/charte-usage-ia-ecole-privee.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://finalyn.ch/ia/blog/conseil-ia-pme-questions-avant-investir.html</loc>
     <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -325,15 +310,6 @@
     <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/services/conseil.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/ia/en/services/conseil.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/services/conseil.html" />
-  </url>
-  <url>
-    <loc>https://finalyn.ch/ia/en/services/formation-ecoles.html</loc>
-    <lastmod>2026-12-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/ia/services/formation-ecoles.html" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/ia/en/services/formation-ecoles.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/ia/services/formation-ecoles.html" />
   </url>
   <url>
     <loc>https://finalyn.ch/ia/en/services/formation.html</loc>

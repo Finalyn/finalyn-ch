@@ -29,6 +29,12 @@ RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+(.+/)?index\.html[\s?] [NC]
 RewriteRule ^(.+/)?index\.html$ /%1 [R=301,L]
 
+# --- 2c) Offre « écoles privées » retirée pour l'instant (décembre 2026) : redirection TEMPORAIRE (302)
+#     Pour la remettre : restaurer les pages depuis Git et supprimer ces trois lignes.
+RewriteRule ^ia/services/formation-ecoles\.html$ /ia/services/formation.html [R=302,L]
+RewriteRule ^ia/en/services/formation-ecoles\.html$ /ia/en/services/formation.html [R=302,L]
+RewriteRule ^ia/blog/charte-usage-ia-ecole-privee\.html$ /ia/blog/ [R=302,L]
+
 # --- 3) Redirections 301 des anciennes URLs (ex-site React) ---
 #     Préserve le SEO des pages déjà indexées et évite les 404.
 

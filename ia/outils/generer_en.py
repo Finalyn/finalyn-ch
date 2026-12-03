@@ -19,10 +19,7 @@ BASE = 'https://finalyn.ch/ia/'
 TRADUITES = set(PAGES)
 
 # Corrections ponctuelles, prioritaires sur les fichiers de traduction (clé : texte français normalisé)
-SURCHARGES = {
-    "Guides pratiques sur la formation, le conseil et l'intégration de l'IA dans une PME ou une école suisse.":
-        "Practical guides on training, consulting and AI integration for Swiss SMEs and schools. Our articles are in French for now.",
-}
+SURCHARGES = {}
 # Textes dont la traduction est gérée à part (bascule de langue)
 IGNORES_MANQUANTS = {'EN', 'FR', 'English version', 'Version française'}
 
@@ -101,6 +98,10 @@ def charger_traductions():
         else:
             html[norm(x['fr'])] = en[x['n']]
     html.update(SURCHARGES)
+    # corrections et nouveaux textes traduits après coup (clé : texte français normalisé)
+    sup = D / 'surcharges.json'
+    if sup.exists():
+        html.update({norm(k): v for k, v in json.load(open(sup, encoding='utf-8')).items()})
     return html, js
 
 
@@ -254,7 +255,7 @@ def traduire_page(f, html_map, js_map, manquants):
         out, k = re.subn(r'(<span>[A-Z]</span>){7}', lambda m: jours, out)
         assert k == 1, k
         # mots qui défilent dans le titre « Bring AI into your … »
-        out, k = re.subn(r'var words = \[[^\]]*\];', "var words = [\n      'business',\n      'school',\n      'team',\n      'workflow',\n      'startup',\n      'company',\n      'SME',\n      'agency',\n      'studio',\n      'practice'\n    ];", out)
+        out, k = re.subn(r'var words = \[[^\]]*\];', "var words = [\n      'business',\n      'team',\n      'workflow',\n      'startup',\n      'company',\n      'SME',\n      'agency',\n      'studio',\n      'practice'\n    ];", out)
         assert k == 1
     return out
 
