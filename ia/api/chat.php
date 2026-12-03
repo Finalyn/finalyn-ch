@@ -244,7 +244,7 @@ $system .= "\n\nRESSOURCES DU SITE (quand un sujet est couvert, ajoute le lien m
 $chatLang = (isset($body['lang']) && is_string($body['lang']) && stripos($body['lang'], 'en') === 0) ? 'en' : 'fr';
 if ($chatLang === 'en') {
     $system .= "\n\nLANGUE DE CETTE CONVERSATION : ANGLAIS.\n"
-        . "Le visiteur est sur la version anglaise du site. Reponds en anglais britannique (British English), meme ton, memes regles (pas de prix, pas de tiret cadratin, tres concis). Si le visiteur t'ecrit en francais, reponds en francais.\n"
+        . "Le visiteur est sur la version anglaise du site. Reponds en anglais britannique (British English), meme ton, memes regles (pas de prix, tres concis, et JAMAIS de tiret cadratin ni demi-cadratin, meme si l'anglais en utilise souvent : virgule, deux-points ou parentheses a la place). Si le visiteur t'ecrit en francais, reponds en francais.\n"
         . "Les liens vers les pages du site ont leur equivalent anglais : ajoute /en apres /ia dans le chemin (par exemple /ia/en/services/formation.html, /ia/en/services/conseil.html). Les ancres de l'accueil restent identiques (#services, #audit, #equipe...). Les articles du blog n'existent qu'en francais : si tu en cites un, precise qu'il est en francais.\n"
         . "Vocabulaire : formation = training, conseil = consulting, audit gratuit = free audit, prendre rendez-vous = book a call.";
 }
@@ -310,6 +310,11 @@ if (isset($data['content']) && is_array($data['content'])) {
         }
     }
 }
+// Règle éditoriale du site : jamais de tiret cadratin ni demi-cadratin, même si le modèle en écrit un (fréquent en anglais)
+$reply = preg_replace('/^[ \t]*[\x{2014}\x{2013}][ \t]*/mu', '- ', $reply);
+$reply = preg_replace('/(?<=\d)\x{2013}(?=\d)/u', '-', $reply);
+$reply = preg_replace('/\s*[\x{2014}\x{2013}]\s*/u', ', ', $reply);
+$reply = preg_replace('/,\s*([,.;:!?])/u', '$1', $reply);
 $reply = trim($reply);
 if ($reply === '') {
     finalyn_fail(502, "Je n'ai pas de reponse pour le moment. Reservez l'audit gratuit et on en parle.");
