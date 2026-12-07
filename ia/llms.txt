@@ -138,7 +138,6 @@ finalyn.ia ne pratique pas de tarif catalogue. Chaque projet est chiffré sur me
 
 - **Jack Guisolan**, fondateur de Finalyn, formateur et consultant IA. Dessinateur en bâtiment de formation (certificat fédéral de capacité), il est passé au logiciel puis à l'IA. Il conçoit les agents IA et les automatisations de finalyn.ia, forme les équipes et conseille les directions. Profil : https://www.linkedin.com/in/jackguisolan/ · Parcours : https://finalyn.ch/ia/#equipe
 - **Tania Monla**, Business Developer. Elle développe les partenariats de finalyn.ia et accompagne les entreprises dans leurs premiers échanges. Profil : https://www.linkedin.com/in/tania-monla-0a82266a/
-- **Mario Percuoco**, consultant en intégration IA, médiamaticien de formation (CFC). Il intègre l'IA dans les outils existants des clients et suit les projets jusqu'à leur mise en service.
 
 ## Identité et positionnement
 
