@@ -66,7 +66,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title><?= htmlspecialchars($title) ?> · finalyn.ia</title>
+<title><?= htmlspecialchars($title) ?> · Finalyn</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/png" href="/favicon.png" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -88,10 +88,10 @@ header('Content-Type: text/html; charset=UTF-8');
 </head>
 <body>
   <div class="card">
-    <div class="brand">finalyn<span class="ia">.ia</span></div>
+    <div class="brand">Finalyn</div>
     <h1><?= htmlspecialchars($title) ?></h1>
     <p><?= htmlspecialchars($msg) ?></p>
-    <a class="btn" href="https://finalyn.ch/ia/#audit">Reprendre un rendez-vous</a>
+    <a class="btn" href="https://finalyn.ch/#rdv">Reprendre un rendez-vous</a>
   </div>
 </body>
 </html>

@@ -3,6 +3,7 @@
 require __DIR__ . '/guard.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/settings.php';
+require __DIR__ . '/agendas.php';
 
 finalyn_json_out();
 header('Cache-Control: public, max-age=60');
@@ -31,12 +32,36 @@ try {
     $stmt->execute([$today]);
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) { $taken[$r['slot_date']][] = $r['slot_time']; }
 
-    // Un jour dont tous les creneaux sont pris est considere comme complet
-    foreach ($taken as $d => $times) {
-        if (count(array_unique($times)) >= $slotCount) { $blocked[$d] = true; }
-    }
 } catch (Throwable $e) {
     error_log('finalyn availability: ' . $e->getMessage());
+}
+
+// Agendas relies de l'equipe (admin > Calendrier > Agendas relies) : une heure n'est proposee
+// que si toutes les personnes reliees sont libres sur toute la duree du rendez-vous.
+try {
+    $tzZ = new DateTimeZone(FINALYN_AGENDA_TZ);
+    $jour = new DateTimeImmutable('today', $tzZ);
+    $limite = $jour->modify('+190 days'); // le calendrier public va jusqu'a six mois
+    $occ = finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp());
+    if ($occ['plages']) {
+        for (; $jour < $limite; $jour = $jour->modify('+1 day')) {
+            if (!in_array((int)$jour->format('N'), $avail['days'], true)) continue;
+            $ds = $jour->format('Y-m-d');
+            foreach ($avail['slots'] as $h) {
+                $c = finalyn_creneau_ts($ds, $h, $avail['duration']);
+                if ($c && !finalyn_creneau_libre($occ['plages'], $c[0], $c[1])) $taken[$ds][] = $h;
+            }
+        }
+    }
+} catch (Throwable $e) {
+    error_log('finalyn availability (agendas): ' . $e->getMessage());
+}
+
+// Un jour dont tous les creneaux sont pris est considere comme complet
+$slotCount = max(1, count($avail['slots']));
+foreach ($taken as $d => $times) {
+    $taken[$d] = array_values(array_unique($times));
+    if (count($taken[$d]) >= $slotCount) { $blocked[$d] = true; }
 }
 
 echo json_encode([

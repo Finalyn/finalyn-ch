@@ -1,6 +1,15 @@
 <?php
 require __DIR__ . '/boot.php';
 
+// Décembre 2026 : le site de finalyn.ch est GÉNÉRÉ à part (dossier hero-alpes, outils/generer_pages.py)
+// puis publié à la racine. Cet éditeur écrivait des articles dans l'ancien site (/ia/blog), qui n'existe plus :
+// il est coupé pour ne pas créer de pages que personne ne verrait. Le code reste en dessous, inutilisé.
+admin_header('blog', 'Blog');
+echo '<div class="adm-block card"><p>Les articles du blog sont maintenant ajoutés avec le générateur du site, '
+   . 'puis publiés avec le reste du site. Cet ancien éditeur écrivait dans l\'ancien site : il est désactivé.</p></div>';
+admin_footer();
+exit;
+
 $ROOT     = realpath(__DIR__ . '/..');
 $BLOG_DIR = $ROOT . '/blog';
 $BLOG_IDX = $BLOG_DIR . '/index.html';

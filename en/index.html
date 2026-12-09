@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en" data-fond="eiger">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalyn · AI training, consulting and implementation</title>
+<meta name="description" content="Finalyn trains your teams, advises you and puts AI to work in your tools, to save time every day.">
+<link rel="canonical" href="https://finalyn.ch/en/">
+<link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/">
+<link rel="alternate" hreflang="en" href="https://finalyn.ch/en/">
+<link rel="alternate" hreflang="x-default" href="https://finalyn.ch/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:site_name" content="Finalyn">
+<meta property="og:title" content="Finalyn · AI training, consulting and implementation">
+<meta property="og:description" content="Finalyn trains your teams, advises you and puts AI to work in your tools, to save time every day.">
+<meta property="og:url" content="https://finalyn.ch/en/">
+<meta property="og:image" content="https://finalyn.ch/og-cover.jpg">
+<script>
+  /* Fond de test : index.html?fond=jaman (la Dent de Jaman et le Léman, au-dessus de Montreux) */
+  var q = new URLSearchParams(location.search);
+  if (q.get('fond') === 'jaman') {
+    document.documentElement.setAttribute('data-fond', 'jaman');
+  }
+</script>
+<link rel="preload" as="image" href="../assets/alpes-eiger-2000.webp"
+      imagesrcset="../assets/alpes-eiger-1200.webp 1200w, ../assets/alpes-eiger-2000.webp 2000w, ../assets/alpes-eiger-3000.webp 3000w"
+      imagesizes="100vw" fetchpriority="high">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  :root {
+    --alps-top: 18%;
+    --alps-pos: 62% 0;
+    --alps-mask: url('../assets/alpes-eiger-1200.webp');
+  }
+
+  /* ---------- Cadre du héros ---------- */
+  .hero {
+    position: relative;
+    margin: var(--frame);
+    height: calc(100svh - 2 * var(--frame));
+    min-height: 640px;
+    max-height: 1120px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+    isolation: isolate;
+  }
+
+  /* ---------- Les Alpes détourées ---------- */
+  .hero-alps {
+    position: absolute;
+    inset: var(--alps-top) 0 0 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero-alps img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--alps-pos);
+  }
+  /* Un léger dégradé d'opacité sur l'Eiger (demande de Jack du 9 déc.) : le sommet est un peu
+     estompé, l'image redevient pleine vers le bas, comme une brume légère. */
+  [data-fond="eiger"] .hero-alps img {
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, .78) 26%, #000 52%);
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, .78) 26%, #000 52%);
+  }
+  /* Assombrit le bas de la prairie pour lire le texte blanc,
+     uniquement là où il y a de l'image (le blanc reste blanc). */
+  .hero-alps::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top,
+      rgba(20, 15, 6, .62) 0%,
+      rgba(20, 15, 6, .34) 14%,
+      rgba(20, 15, 6, 0) 34%);
+    -webkit-mask: var(--alps-mask) var(--alps-pos) / cover no-repeat;
+            mask: var(--alps-mask) var(--alps-pos) / cover no-repeat;
+  }
+
+  /* ---------- Navigation ---------- */
+  .hero-nav {
+    position: absolute;
+    z-index: 5;
+    top: clamp(14px, 2.4vh, 24px);
+    left: var(--pad);
+    right: var(--pad);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: clamp(20px, 2.4vw, 36px);
+  }
+  /* ---------- Texte ---------- */
+  .hero-copy {
+    position: absolute;
+    z-index: 3;
+    left: var(--pad);
+    top: clamp(112px, 19vh, 210px);
+    max-width: min(960px, 64vw);
+  }
+  .hero-title {
+    font-size: clamp(38px, 4.4vw, 78px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -.035em;
+  }
+  .hero-title .line { display: block; white-space: nowrap; }
+  .hero-title .muted { color: var(--muted); }
+  .hero-lede {
+    margin-top: clamp(16px, 2.6vh, 28px);
+    max-width: 27em;
+    font-size: clamp(15px, 1.2vw, 19px);
+    line-height: 1.5;
+    color: var(--text);
+  }
+  /* ---------- Bouton de rendez-vous + l'équipe ---------- */
+  /* Pilule noire simple, avec l'animation du « Glossy Slider Call Button » de Cue (cue172) :
+     au survol la pastille blanche s'étire, la flèche en points sort à droite,
+     le téléphone entre par la gauche et le texte s'efface. */
+  .hero-cta { margin-top: clamp(22px, 3.6vh, 38px); }
+  /* Chiffres de confiance (ceux déjà publiés sur finalyn.ch/ia), dans le blanc en bas à gauche,
+     seulement quand la place le permet. */
+  .hero-chiffres {
+    display: none;
+    list-style: none;
+    margin-top: clamp(30px, 5vh, 56px);
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: 30px;
+  }
+  .hero-chiffres li { max-width: 10.5em; font-size: 13.5px; line-height: 1.35; color: var(--text); }
+  .hero-chiffres strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: clamp(26px, 2vw, 32px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  .hero-chiffres small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+  @media (min-width: 1280px) and (min-height: 860px) and (min-aspect-ratio: 3/2) {
+    .hero-chiffres { display: grid; }
+  }
+  /* tablette et téléphone : les chiffres aussi, sur une ligne sous les visages, en plus petit et sans
+     cadre (demande de Jack du 9 déc.) ; seul un très léger halo blanc autour des lettres les garde
+     lisibles là où ils passent sur la montagne. */
+  @media (max-width: 980px) {
+    .hero-chiffres {
+      display: grid;
+      width: fit-content;
+      margin-top: 22px;
+      column-gap: 22px;
+      text-shadow: 0 0 10px rgba(255, 255, 255, .85), 0 0 3px rgba(255, 255, 255, .7);
+    }
+    .hero-chiffres li { font-size: 12px; }
+    .hero-chiffres strong { font-size: 21px; }
+  }
+  @media (max-width: 640px) {
+    :root { --alps-top: 55%; }
+    /* la 3e colonne prend la largeur de « par semaine avec l'IA » : légende sur une ligne, source sur la 2e */
+    .hero-chiffres { width: auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; column-gap: 10px; margin-top: 16px; }
+    .hero-chiffres li { font-size: 10.5px; line-height: 1.3; }
+    .hero-chiffres strong { font-size: 17px; }
+    .hero-chiffres small { margin-top: 1px; font-size: 9.5px; white-space: normal; color: var(--text); }
+    .hero-chiffres li:last-child { white-space: nowrap; }
+    /* là où les chiffres passent sur la montagne : un voile blanc très léger, sans bord, comme une brume */
+    .hero-chiffres { position: relative; isolation: isolate; }
+    .hero-chiffres::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -16px calc(-1 * var(--pad)) -16px calc(-1 * var(--pad));
+      background: rgba(255, 255, 255, .62);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 70%, transparent 100%);
+              mask-image: linear-gradient(to bottom, transparent 0, #000 32%, #000 70%, transparent 100%);
+      pointer-events: none;
+    }
+  }
+
+  /* ---------- Bas à droite : spécialistes ---------- */
+  .hero-foot {
+    position: absolute;
+    z-index: 3;
+    right: var(--pad);
+    bottom: clamp(18px, 3.4vh, 34px);
+    max-width: calc(100% - 2 * var(--pad));
+    color: #fff;
+  }
+  .hero-partners {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(18px, 2vw, 30px);
+  }
+  .hero-partners li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    opacity: .94;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, .3);
+  }
+  .hero-partners .partners-label {
+    padding-right: clamp(18px, 2vw, 30px);
+    border-right: 1px solid rgba(255, 255, 255, .35);
+    font-weight: 500;
+    opacity: .85;
+  }
+  .hero-partners img { height: 20px; width: auto; filter: brightness(0) invert(1) drop-shadow(0 1px 6px rgba(0, 0, 0, .25)); }
+
+  /* ---------- Entrée en douceur ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-alps img { animation: alps-in 1.8s var(--ease) both; }
+    .hero-title .line,
+    .hero-lede,
+    .hero-cta,
+    .hero-team,
+    .hero-chiffres,
+    .hero-foot { animation: rise .9s var(--ease) both; }
+    .hero-title .line:nth-child(2) { animation-delay: .08s; }
+    .hero-lede { animation-delay: .2s; }
+    .hero-cta  { animation-delay: .3s; }
+    .hero-team { animation-delay: .4s; }
+    .hero-chiffres { animation-delay: .5s; }
+    .hero-foot { animation-delay: .7s; }
+  }
+  @keyframes alps-in {
+    from { opacity: 0; transform: translateY(48px) scale(1.035); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ---------- Écrans intermédiaires ---------- */
+  @media (max-width: 980px) {
+    .hero-copy { max-width: none; right: var(--pad); }
+  }
+  /* Écrans en hauteur (tablette portrait, mobile) : les montagnes
+     descendent pour laisser la place au texte. */
+  @media (max-aspect-ratio: 5/4) {
+    :root { --alps-top: 46%; }
+  }
+  @media (max-width: 640px) {
+    :root { --alps-top: 50%; }
+    .hero { min-height: 600px; }
+    .hero-copy { top: 96px; }
+    .hero-title { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -.04em; }
+    .hero-title .line { white-space: normal; }
+    .hero-foot { left: var(--pad); }
+    .hero-partners { flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; }
+    .hero-partners .partners-label { flex-basis: 100%; padding-right: 0; border-right: 0; font-size: 12.5px; }
+    .hero-partners li { font-size: 13px; gap: 7px; }
+    .hero-partners img { height: 16px; }
+  }
+  /* Fenêtres larges et basses (navigateur sur écran 16:9) : l'image remonte
+     un peu pour que la vallée garde de la place en bas à gauche. */
+  @media (min-aspect-ratio: 19/10) and (min-width: 981px) {
+    :root { --alps-top: 12%; --alps-pos: 62% 25%; }
+  }
+  /* Fenêtres très larges (21:9) : l'image entière, calée à droite, dont le bord
+     gauche se fond dans le blanc comme la brume, au lieu d'un recadrage géant. */
+  @media (min-aspect-ratio: 11/5) and (min-width: 981px) {
+    [data-fond="eiger"] { --alps-pos: 100% 100%; }
+    [data-fond="eiger"] .hero-alps {
+      inset: auto 0 0 auto;
+      height: 86%;
+      aspect-ratio: 3000 / 1672;
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%);
+              mask-image: linear-gradient(to right, transparent 0, #000 22%);
+    }
+  }
+  @media (max-width: 640px) and (max-height: 760px) {
+    :root { --alps-top: 62%; }
+  }
+
+  /* ---------- Section 2 : former, conseiller, implémenter ---------- */
+  /* Inspirée d'une référence Dribbble (cartes qui s'ouvrent, titres verticaux), sans numérotation,
+     sans étiquette au-dessus du titre et avec de vraies photos (celles de finalyn.ch/ia). */
+  .piliers {
+    margin: 0 var(--frame) var(--frame);
+    padding: clamp(48px, 7vw, 96px) var(--pad);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 4vw, 64px);
+  }
+  .piliers-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .piliers-chapeau { max-width: 24em; font-size: clamp(15px, 1.15vw, 18px); line-height: 1.55; color: #a1a1aa; }
+  .piliers-titre { font-size: clamp(36px, 3.7vw, 64px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+  .piliers-titre .line { display: block; }
+  .piliers-titre .muted { color: #6f6f78; }
+  .piliers-aide { margin-top: 22px; max-width: 24em; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.55; color: #a1a1aa; }
+  .piliers-intro .btn-rdv { margin-top: 22px; }
+  /* Les deux visages de l'équipe avec leurs fonctions (demande de Jack : plus d'humain sur le site) */
+  .piliers-equipe { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 24px; list-style: none; }
+  .piliers-equipe li { display: flex; align-items: center; gap: 12px; }
+  .piliers-equipe img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 255, 255, .16); }
+  .piliers-equipe span { display: flex; flex-direction: column; font-size: 13px; line-height: 1.4; color: #a1a1aa; }
+  .piliers-equipe strong { font-size: 14.5px; font-weight: 500; color: #fff; }
+  .piliers--clair .piliers-equipe img { border-color: #fff; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .25); }
+  .piliers--clair .piliers-equipe span { color: var(--text); }
+  .piliers--clair .piliers-equipe strong { color: var(--ink); }
+
+  .piliers-cartes { display: flex; gap: 12px; height: clamp(560px, 44vw, 660px); }
+  .pilier {
+    position: relative;
+    flex: 0 0 78px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    background: #161618;
+    border: 1px solid rgba(255, 255, 255, .08);
+    cursor: pointer;
+    outline: none;
+    transition: flex-grow .7s var(--ressort), background .3s;
+  }
+  .pilier:hover, .pilier:focus-visible { background: #1d1d20; }
+  .pilier:focus-visible { border-color: rgba(255, 255, 255, .4); }
+  .pilier.ouvert { flex-grow: 1; cursor: default; background: #161618; }
+  /* le nom, écrit à la verticale, sur les cartes repliées */
+  .pilier-etiquette {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    color: #d4d4d8;
+    white-space: nowrap;
+    transition: opacity .3s;
+  }
+  .pilier.ouvert .pilier-etiquette { opacity: 0; }
+  .pilier-corps {
+    height: 100%;
+    min-width: 440px;
+    display: flex;
+    flex-direction: column;
+    padding: 30px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility 0s .3s;
+  }
+  .pilier.ouvert .pilier-corps { opacity: 1; visibility: visible; transition: opacity .5s ease .25s, visibility 0s; }
+  .pilier h3 { font-size: clamp(28px, 2.3vw, 36px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; }
+  .pilier-texte { margin-top: 12px; max-width: 30em; font-size: 15px; line-height: 1.55; color: #a1a1aa; }
+  .pilier-liste { list-style: none; margin-top: 22px; }
+  .pilier-liste li {
+    display: grid;
+    grid-template-columns: 11.5em minmax(0, 1fr);
+    gap: 16px;
+    padding: 11px 0;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #a1a1aa;
+  }
+  .pilier-liste strong { color: #fff; font-weight: 500; }
+  .pilier-lien { align-self: flex-start; margin-top: 18px; font-size: 14.5px; font-weight: 500; color: #fff; }
+  .pilier-lien span { display: inline-block; transition: transform .3s var(--ressort); }
+  .pilier-lien:hover span { transform: translateX(4px); }
+  .pilier-lien:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+  .piliers--clair .pilier-lien { color: var(--ink); }
+  .piliers--clair .pilier-lien:focus-visible { outline-color: var(--ink); }
+  .pilier-illus { flex: 1; min-height: 0; padding-top: 26px; }
+  .pilier-illus img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; opacity: .9; }
+
+  /* tablette et mobile : les trois cartes ouvertes, l'une sous l'autre */
+  @media (max-width: 1100px) {
+    .piliers { grid-template-columns: 1fr; }
+    /* le bloc « rendez-vous » passe sous les cartes, loin de celui du héros (remarque de Jack du 9 déc.) */
+    .piliers-intro, .piliers-intro > div { display: contents; }
+    .piliers-chapeau { order: 1; }
+    .piliers-titre { order: 2; }
+    .piliers-cartes { order: 3; }
+    .piliers-appel { order: 4; }
+    .piliers-appel .piliers-aide { margin-top: 0; }
+    .piliers-cartes { flex-direction: column; height: auto; }
+    .pilier { flex: none; cursor: default; }
+    .pilier-etiquette { display: none; }
+    .pilier-corps { min-width: 0; opacity: 1; visibility: visible; padding: 26px; }
+    .pilier-illus { flex: none; height: clamp(200px, 40vw, 300px); }
+  }
+  @media (max-width: 640px) {
+    .pilier-corps { padding: 22px; }
+    .pilier-liste li { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  /* Variante claire de la section des piliers, pour comparer : ajouter ?services=clair à l'adresse
+     (essayée en clair le 9 déc., Jack a préféré revenir au noir). */
+  .piliers--clair { background: transparent; color: var(--ink); }
+  .piliers--clair .piliers-chapeau, .piliers--clair .piliers-aide { color: var(--text); }
+  .piliers--clair .piliers-titre .muted { color: var(--muted); }
+  .piliers--clair .pilier { background: #f4f4f5; border-color: transparent; }
+  .piliers--clair .pilier:hover, .piliers--clair .pilier:focus-visible { background: #ececef; }
+  .piliers--clair .pilier:focus-visible { border-color: rgba(11, 11, 12, .35); }
+  .piliers--clair .pilier.ouvert { background: #f4f4f5; }
+  .piliers--clair .pilier-etiquette { color: #3f3f46; }
+  .piliers--clair .pilier-texte { color: var(--text); }
+  .piliers--clair .pilier-liste li { border-top-color: rgba(11, 11, 12, .08); color: #52525b; }
+  .piliers--clair .pilier-liste strong { color: var(--ink); }
+  .piliers--clair .pilier-illus img { filter: invert(1); opacity: .85; }
+
+  /* ---------- Section 3 : pourquoi l'IA ---------- */
+  /* Grand titre-paragraphe dont le dernier mot s'efface, les outils en système solaire autour de Finalyn,
+     puis quatre cartes simples (une phrase forte, deux lignes, la source), sur le modèle d'un concurrent
+     montré par Jack. Chiffres sourcés ou repris du vrai site, rien d'inventé. */
+  .pourquoi {
+    margin: 0 var(--frame) var(--frame);
+    border-radius: var(--radius);
+    background: #f1f1f2;
+    padding: clamp(56px, 7vw, 104px) var(--pad) clamp(var(--pad), 3vw, 48px);
+  }
+  .pourquoi-haut { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 72px); align-items: center; }
+  .pourquoi-titre { font-size: clamp(30px, 3.1vw, 52px); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; color: var(--ink); }
+  /* le fondu court sur toute la fin de phrase, d'une ligne à l'autre (demande de Jack du 9 déc.) */
+  .pourquoi-titre .fondu {
+    background: linear-gradient(90deg, var(--ink) 0%, #c9c9cf 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pourquoi-chapeau { margin-top: 22px; max-width: 32em; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; color: var(--text); }
+
+  /* Système solaire : les anneaux tournent, chaque logo tourne en sens inverse pour rester droit. */
+  .orbite { justify-self: center; width: min(100%, 440px); }
+  .orbite-systeme { position: relative; aspect-ratio: 1; container-type: inline-size; }
+  .orbite-anneau { position: absolute; inset: 0; margin: auto; border: 1px dashed #c4c4ca; border-radius: 50%; }
+  .orbite-anneau--1 { width: 54%; height: 54%; }
+  .orbite-anneau--2 { width: 87%; height: 87%; }
+  .orbite-tour { position: absolute; inset: 0; animation: orbite 70s linear infinite; }
+  .orbite-tour--2 { animation-duration: 110s; animation-direction: reverse; }
+  .planete {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12cqw;
+    height: 12cqw;
+    margin: -6cqw 0 0 -6cqw;
+    transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+  }
+  .orbite-tour--1 .planete { --r: 27cqw; }
+  .orbite-tour--2 .planete { --r: 43.5cqw; }
+  .planete > span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 8px 18px -10px rgba(11, 11, 12, .3);
+    animation: orbite 70s linear infinite reverse;
+  }
+  .orbite-tour--2 .planete > span { animation-duration: 110s; animation-direction: normal; }
+  .planete img { width: 54%; height: 54%; object-fit: contain; }
+  .planete--large { width: 18cqw; height: 18cqw; margin: -9cqw 0 0 -9cqw; }
+  .planete--large img { width: 72%; }
+  .planete--mot { width: 13cqw; height: 13cqw; margin: -6.5cqw 0 0 -6.5cqw; }
+  .planete--mot img { width: 78%; }
+  .orbite-centre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 30cqw;
+    height: 30cqw;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 16px 34px -16px rgba(11, 11, 12, .35);
+    transform: translate(-50%, -50%);
+  }
+  .orbite-centre img { width: 64%; height: auto; }
+  .orbite figcaption { margin-top: 16px; text-align: center; font-size: 13.5px; color: var(--muted); }
+  @keyframes orbite { to { transform: rotate(360deg); } }
+
+  .raisons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: clamp(36px, 4.5vw, 64px); list-style: none; }
+  .raison { display: flex; flex-direction: column; padding: clamp(22px, 2vw, 30px); border-radius: 22px; background: #fff; }
+  .raison-titre { font-size: clamp(20px, 1.6vw, 25px); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; color: var(--ink); }
+  .raison-texte { margin-top: 12px; font-size: 15px; line-height: 1.55; color: var(--text); }
+  .raison-source { margin-top: auto; padding-top: 18px; font-size: 12px; color: var(--muted); }
+
+  @media (max-width: 1100px) {
+    .pourquoi-haut { grid-template-columns: 1fr; }
+    .orbite { width: min(100%, 360px); }
+    .raisons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .raisons { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orbite-tour, .planete > span { animation: none; }
+  }
+
+  /* ---------- Section 4 : vos données, vos outils ---------- */
+  /* Demi-section claire, comme le bloc confiance de finalyn.ch/ia : la Suisse en fond, des sceaux qui ne disent que
+     ce que le vrai site affirme déjà (nLPD, RGPD, DPA, hébergement), et les outils du vrai site qui défilent. */
+  .confiance { padding: clamp(56px, 6.5vw, 96px) calc(var(--pad) + var(--frame)) clamp(40px, 4.5vw, 64px); overflow: hidden; }
+  .confiance-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); align-items: center; }
+  .confiance-titre { font-size: clamp(32px, 3vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+  .confiance-titre .line { display: block; }
+  .confiance-titre .muted { color: var(--muted); }
+  .confiance-chapeau { margin-top: 22px; max-width: 27em; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; color: var(--text); }
+
+  .sceaux-zone { position: relative; display: flex; align-items: center; justify-content: center; min-height: clamp(230px, 21vw, 310px); }
+  .sceaux-zone::before {
+    content: "";
+    position: absolute;
+    inset: -38% -14%;
+    -webkit-mask: url('../assets/suisse.svg') no-repeat center / contain;
+            mask: url('../assets/suisse.svg') no-repeat center / contain;
+    background: #ececef;
+  }
+  .sceaux { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); width: 100%; max-width: 580px; list-style: none; }
+  .sceau { display: block; width: 100%; height: auto; }
+  .sceau { filter: drop-shadow(0 10px 18px rgba(11, 11, 12, .12)); }
+  .sceau-anneau { font-size: 8px; font-weight: 600; }
+  .sceau-centre { font-size: 21px; font-weight: 700; letter-spacing: -.02em; text-anchor: middle; }
+
+  /* tablette et téléphone : les quatre sceaux sur une ligne, plus petits, pour qu'on voie la Suisse autour
+     (remarque de Jack du 9 déc.) */
+  @media (max-width: 1000px) {
+    .confiance-haut { grid-template-columns: 1fr; }
+    .sceaux-zone { min-height: 300px; }
+    .sceaux { max-width: 440px; gap: 12px; }
+    .sceaux-zone::before { inset: 0 2%; }
+  }
+  @media (max-width: 640px) {
+    .sceaux-zone { min-height: 210px; }
+    .sceaux { max-width: 300px; gap: 8px; }
+    .sceaux-zone::before { inset: 0 -6%; }
+  }
+  /* ---------- Section 5 : des cas d'usage qu'on a déjà créés ---------- */
+  /* Demande de Jack : moins de cartes, et seulement de vrais projets livrés. Tout vient des réalisations publiées
+     sur finalyn.ch/ia. Chaque carte montre les outils reliés (logos en couleur) et pour qui ça a été fait ;
+     la carte noire rappelle qu'on construit aussi ce qui n'est pas dans la liste. */
+  .solutions {
+    margin: 0 var(--frame) var(--frame);
+    border-radius: var(--radius);
+    background: #f1f1f2;
+    padding: clamp(56px, 7vw, 104px) var(--pad) clamp(var(--pad), 3vw, 48px);
+  }
+  .solutions-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+  .solutions-titre { font-size: clamp(32px, 3.1vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+  .solutions-titre .line { display: block; }
+  .solutions-titre .muted { color: var(--muted); }
+  .solutions-chapeau { justify-self: end; max-width: 27em; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; color: var(--text); }
+
+  .solutions-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(32px, 3.6vw, 52px); list-style: none; }
+  .solution {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 250px;
+    padding: clamp(20px, 1.8vw, 26px);
+    border-radius: 22px;
+    background: #fff;
+  }
+  .solution--idee:focus-within { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+
+  /* ce que la solution relie : tuiles de logos et lien pointillé avec un point qui circule au survol */
+  .solution-flux { display: flex; align-items: center; gap: 8px; height: 46px; }
+  .outil-tuile {
+    display: grid;
+    place-items: center;
+    height: 46px;
+    min-width: 46px;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #fff;
+  }
+  .outil-tuile img { display: block; height: 24px; width: auto; max-width: 96px; }
+  .outil-tuile--mot img { height: 16px; }
+  .outil-tuile img[src$="diagly.svg"] { height: 21px; }
+  .outil-tuile svg { width: 24px; height: 24px; }
+  .outil-tuile svg { display: block; width: 22px; height: 22px; }
+  .flux-lien { position: relative; width: 30px; border-top: 1.5px dashed #c4c4ca; }
+  .flux-lien::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0;
+  }
+  .solution:hover .flux-lien::before { animation: flux-point 1.4s ease-in-out infinite; }
+  @keyframes flux-point { 0% { opacity: 0; left: -3px; } 20%, 80% { opacity: 1; } 100% { opacity: 0; left: calc(100% - 3px); } }
+
+  .solution-nom { margin-top: 22px; font-size: clamp(18px, 1.35vw, 21px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+  .solution-texte { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--text); }
+  .solution-pour { margin-top: auto; padding-top: 18px; font-size: 12.5px; color: var(--muted); }
+  .solution-lien {
+    margin-top: auto;
+    padding-top: 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .2s;
+  }
+  .solution-lien::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .solution-lien span { display: inline-block; transition: transform .3s var(--ressort); }
+  .solution--idee:hover .solution-lien span { transform: translateX(4px); }
+  .solution-lien:focus-visible { outline: none; }
+
+  /* la dernière carte : ce qui n'est pas dans la liste, on le construit */
+  .solution--idee { background: var(--ink); color: #fff; }
+  .solution--idee .solution-nom { margin-top: 0; font-size: clamp(22px, 1.7vw, 27px); font-weight: 500; letter-spacing: -.03em; color: #fff; }
+  .solution--idee .solution-texte { color: #a1a1aa; }
+  .solution--idee .solution-lien { color: #fff; }
+  .solution-equipe { margin-top: auto; padding-top: 22px; color: #a1a1aa; }
+  .solution-equipe strong { color: #fff; }
+  .solution-equipe .team-faces img { border-color: var(--ink); }
+  .solution--idee .solution-equipe + .solution-lien { margin-top: 0; padding-top: 14px; }
+
+  /* tablette et téléphone : les cartes défilent à l'horizontale plutôt que de s'empiler sur des mètres */
+  @media (max-width: 1100px) {
+    .solutions-haut { grid-template-columns: 1fr; }
+    .solutions-chapeau { justify-self: start; }
+    .solutions-grille {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 46%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin: 16px calc(-1 * var(--pad)) 0;
+      padding: 0 var(--pad) 4px;
+      scroll-padding: 0 var(--pad);
+      scrollbar-width: none;
+    }
+    .solution { scroll-snap-align: start; min-height: 240px; }
+  }
+  @media (max-width: 640px) {
+    .solutions-grille { grid-auto-columns: 84%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .solution-lien span { transition: none; }
+    .solution:hover .flux-lien::before { animation: none; }
+  }
+
+  /* ---------- Fond de test : ?fond=jaman ---------- */
+  /* La Dent de Jaman vue des Rochers-de-Naye : le premier plan reste net, Les Avants,
+     la Riviera et le Léman se fondent dans le blanc vers le haut, comme une brume. */
+  .hero-credit {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    left: var(--pad);
+    bottom: clamp(18px, 3.4vh, 34px);
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, .72);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .35);
+  }
+  .hero-credit a { text-decoration: underline; text-underline-offset: 2px; }
+  [data-fond="jaman"] .hero-credit { display: block; }
+  /* un voile de brume derrière le texte, pour le lire sur les collines */
+  [data-fond="jaman"] .hero-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -70px -140px -80px -120px;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .82) 55%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+  }
+  :root[data-fond="jaman"] {
+    --alps-top: 30%;
+    --alps-pos: 70% 0;
+    --alps-mask: url('../assets/fonds/jaman-1200.webp');
+  }
+  @media (min-aspect-ratio: 19/10) and (min-width: 981px) {
+    :root[data-fond="jaman"] { --alps-top: 32%; --alps-pos: 80% 0; }
+  }
+  @media (max-aspect-ratio: 5/4) {
+    :root[data-fond="jaman"] { --alps-top: 50%; --alps-pos: 76% 0; }
+  }
+  @media (max-width: 640px) {
+    :root[data-fond="jaman"] { --alps-top: 56%; --alps-pos: 78% 0; }
+  }
+  @media (max-width: 640px) and (max-height: 760px) {
+    :root[data-fond="jaman"] { --alps-top: 66%; }
+  }
+  /* jusqu'à 1180 px, le crédit passe sous la rangée de logos */
+  @media (max-width: 1180px) {
+    [data-fond="jaman"] .hero-foot { bottom: 34px; }
+    .hero-credit { bottom: 12px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+
+  <div class="hero-alps">
+    <img src="../assets/alpes-eiger-2000.webp"
+         srcset="../assets/alpes-eiger-1200.webp 1200w, ../assets/alpes-eiger-2000.webp 2000w, ../assets/alpes-eiger-3000.webp 3000w"
+         sizes="(max-aspect-ratio: 5/4) 120vh, 100vw"
+         width="3000" height="1672"
+         alt="The Eiger and the Grindelwald valley seen from Kleine Scheidegg, in the Bernese Oberland"
+         fetchpriority="high" decoding="async">
+  </div>
+  <script>
+    if (document.documentElement.getAttribute('data-fond') === 'jaman') {
+      var fond = document.querySelector('.hero-alps img');
+      fond.sizes = '(max-aspect-ratio: 5/4) 130vh, 100vw';
+      fond.srcset = '../assets/fonds/jaman-1200.webp 1200w, ../assets/fonds/jaman-2000.webp 2000w, ../assets/fonds/jaman-3000.webp 3000w';
+      fond.src = '../assets/fonds/jaman-2000.webp';
+      fond.width = 3000; fond.height = 1281;
+      fond.alt = 'The Dent de Jaman seen from the Rochers-de-Naye, with Les Avants and Lake Geneva in the haze';
+    }
+  </script>
+
+  <nav class="hero-nav" aria-label="Main navigation">
+    <a class="nav-logo" href="index.html">
+      <img src="../assets/logo-finalyn.svg" alt="Finalyn" width="77" height="21">
+    </a>
+    <div class="nav-liens">
+      <div class="nav-deroulant">
+        <button class="nav-link nav-bouton" type="button" aria-expanded="false" aria-controls="nav-services">Services<svg class="nav-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-sous" id="nav-services">
+          <a href="services/formation.html"><strong>Train</strong><span>Your teams, on their real cases</span></a>
+          <a href="services/conseil.html"><strong>Advise</strong><span>Decide what to do, before you invest</span></a>
+          <a href="services/implementation.html"><strong>Implement</strong><span>AI agents, workflows, integrations</span></a>
+        </div>
+      </div>
+      <a class="nav-link" href="#realisations">Projects</a>
+      <a class="nav-link" href="#confiance">Your data</a>
+      <a class="nav-link" href="#contact">Contact</a>
+    </div>
+    <div class="nav-langues" aria-label="Language">
+      <a href="../index.html" lang="fr" hreflang="fr">FR</a>
+      <a href="index.html" lang="en" hreflang="en" aria-current="true">EN</a>
+    </div>
+  </nav>
+
+  <div class="hero-copy">
+    <h1 class="hero-title">
+      <span class="line muted">Your business,</span>
+      <span class="line">ready for AI.</span>
+    </h1>
+    <p class="hero-lede">We train your teams, advise you and put AI to work in your tools, to save time every day.</p>
+    <a class="hero-cta btn-rdv" href="#contact">
+      <span class="cta-slider" aria-hidden="true">
+        <svg class="cta-arrow" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>
+          <circle cx="14" cy="8" r="1.5"/><circle cx="10" cy="4" r="1.5"/>
+          <circle cx="14" cy="16" r="1.5"/><circle cx="10" cy="20" r="1.5"/>
+        </svg>
+        <svg class="cta-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.05 5A5 5 0 0 1 19 8.95"/><path d="M15.05 1A9 9 0 0 1 23 8.94"/>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </span>
+      <span class="cta-text">Book a call</span>
+    </a>
+    <p class="hero-team">
+      <span class="team-faces">
+        <img src="../assets/equipe/jack.webp" alt="" width="38" height="38">
+        <img src="../assets/equipe/tania.webp" alt="" width="38" height="38">
+      </span>
+      <span><strong>Our team</strong> answers you, not a robot.</span>
+    </p>
+    <ul class="hero-chiffres">
+      <li><strong>24 h</strong>for a first answer</li>
+      <li><strong>4 wks</strong>for the first results</li>
+      <li><strong>+1 day</strong>a week <span class="chiffre-suite">with AI</span><small>LSE study, 2025</small></li>
+    </ul>
+  </div>
+
+  <p class="hero-credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:L05_254_Dent_de_Jaman.jpg">Falk2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>, edited</p>
+
+  <div class="hero-foot">
+    <ul class="hero-partners" aria-label="Technologies we specialise in">
+      <li class="partners-label">Specialists in</li>
+      <li><img src="../assets/logos/microsoft.svg" alt="" width="20" height="20">Microsoft</li>
+      <li><img src="../assets/logos/anthropic.svg" alt="" width="20" height="20">Anthropic</li>
+      <li><img src="../assets/logos/openai.svg" alt="" width="20" height="20">OpenAI</li>
+      <li><img src="../assets/logos/google.svg" alt="" width="20" height="20">Google</li>
+      <li><img src="../assets/logos/meta.svg" alt="" width="23" height="20">Meta</li>
+    </ul>
+  </div>
+
+</header>
+
+<main>
+  <section class="piliers" id="services" aria-labelledby="piliers-titre">
+    <div class="piliers-intro">
+      <p class="piliers-chapeau">Three ways to bring AI into your business, separately or together.</p>
+      <div>
+        <h2 class="piliers-titre" id="piliers-titre">
+          <span class="line muted">Train, advise,</span>
+          <span class="line">implement.</span>
+        </h2>
+        <div class="piliers-appel">
+        <p class="piliers-aide">Not sure yet what you need? Book a call and we'll guide you.</p>
+        <ul class="piliers-equipe" aria-label="Your contacts">
+          <li><img src="../assets/equipe/jack-guisolan.webp" alt="" width="46" height="46"><span><strong>Jack Guisolan</strong>Founder, AI consultant</span></li>
+          <li><img src="../assets/equipe/tania-monla.jpg" alt="" width="46" height="46"><span><strong>Tania Monla</strong>Business Developer</span></li>
+        </ul>
+        <a class="btn-rdv btn-rdv--clair" href="#contact">
+          <span class="cta-slider" aria-hidden="true">
+            <svg class="cta-arrow" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>
+              <circle cx="14" cy="8" r="1.5"/><circle cx="10" cy="4" r="1.5"/>
+              <circle cx="14" cy="16" r="1.5"/><circle cx="10" cy="20" r="1.5"/>
+            </svg>
+            <svg class="cta-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15.05 5A5 5 0 0 1 19 8.95"/><path d="M15.05 1A9 9 0 0 1 23 8.94"/>
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span class="cta-text">Book a call</span>
+        </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="piliers-cartes">
+      <article class="pilier ouvert" tabindex="0">
+        <span class="pilier-etiquette" aria-hidden="true">Train</span>
+        <div class="pilier-corps">
+          <h3>Train</h3>
+          <p class="pilier-texte">On your real use cases, we build the tools with your teams or with a single person.</p>
+          <ul class="pilier-liste">
+            <li><strong>In-company training</strong>On your real cases, we build the tools together.</li>
+            <li><strong>One-to-one training</strong>One to one, for a manager, a freelancer or a key employee.</li>
+          </ul>
+          <a class="pilier-lien" href="services/formation.html">Learn more <span aria-hidden="true">&rarr;</span></a>
+          <div class="pilier-illus">
+            <img src="../assets/illustrations/former.svg" alt="" width="442" height="498" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </article>
+
+      <article class="pilier" tabindex="0">
+        <span class="pilier-etiquette" aria-hidden="true">Advise</span>
+        <div class="pilier-corps">
+          <h3>Advise</h3>
+          <p class="pilier-texte">An independent view to decide what to do with AI, in what order and with which tools, before you invest.</p>
+          <ul class="pilier-liste">
+            <li><strong>AI consulting</strong>Roadmap, choice of tools, usage rules.</li>
+            <li><strong>Free 30-minute audit</strong>Find the most valuable lever, and where to start.</li>
+          </ul>
+          <a class="pilier-lien" href="services/conseil.html">Learn more <span aria-hidden="true">&rarr;</span></a>
+          <div class="pilier-illus">
+            <img src="../assets/illustrations/conseiller.svg" alt="" width="643" height="461" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </article>
+
+      <article class="pilier" tabindex="0">
+        <span class="pilier-etiquette" aria-hidden="true">Implement</span>
+        <div class="pilier-corps">
+          <h3>Implement</h3>
+          <p class="pilier-texte">We design systems and put them into production in your tools, so you can focus on what really matters.</p>
+          <ul class="pilier-liste">
+            <li><strong>AI agents</strong>You delegate a task, the agent carries it out end to end.</li>
+            <li><strong>Workflows</strong>One trigger, then your tools take it from there.</li>
+            <li><strong>Integrations</strong>Your software finally works together, with nothing replaced.</li>
+          </ul>
+          <a class="pilier-lien" href="services/implementation.html">Learn more <span aria-hidden="true">&rarr;</span></a>
+          <div class="pilier-illus">
+            <img src="../assets/illustrations/implementer.svg" alt="" width="594" height="600" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="pourquoi" id="pourquoi" aria-labelledby="pourquoi-titre">
+    <div class="pourquoi-haut">
+      <div>
+        <h2 class="pourquoi-titre" id="pourquoi-titre">AI does not replace your teams. It gives them back hours every week, to focus <span class="fondu">on what really matters.</span></h2>
+        <p class="pourquoi-chapeau">And it plugs into the tools you already use, without changing the way you work.</p>
+      </div>
+      <figure class="orbite">
+        <div class="orbite-systeme" role="img" aria-label="Finalyn connected to your tools: bexio, Microsoft 365, Abacus, Google Workspace, WhatsApp, Sage, LinkedIn, Crésus, Infomaniak, Banana, SAP, HubSpot, WinBiz, WordPress.">
+          <span class="orbite-anneau orbite-anneau--1"></span>
+          <span class="orbite-anneau orbite-anneau--2"></span>
+          <div class="orbite-tour orbite-tour--1"><span class="planete planete--large" style="--a: 0deg"><span><img src="../assets/outils/bexio.svg" alt="" title="bexio"></span></span><span class="planete" style="--a: 72deg"><span><img src="../assets/outils/microsoft.svg" alt="" title="Microsoft 365"></span></span><span class="planete planete--large" style="--a: 144deg"><span><img src="../assets/outils/abacus.svg" alt="" title="Abacus"></span></span><span class="planete" style="--a: 216deg"><span><img src="../assets/outils/google.svg" alt="" title="Google Workspace"></span></span><span class="planete" style="--a: 288deg"><span><img src="../assets/outils/whatsapp-icon.svg" alt="" title="WhatsApp"></span></span></div>
+          <div class="orbite-tour orbite-tour--2"><span class="planete planete--mot" style="--a: 20deg"><span><img src="../assets/outils/sage.svg" alt="" title="Sage"></span></span><span class="planete" style="--a: 60deg"><span><img src="../assets/outils/linkedin-icon.svg" alt="" title="LinkedIn"></span></span><span class="planete planete--mot" style="--a: 100deg"><span><img src="../assets/outils/cresus.svg" alt="" title="Crésus"></span></span><span class="planete" style="--a: 140deg"><span><img src="../assets/outils/infomaniak.svg" alt="" title="Infomaniak"></span></span><span class="planete planete--mot" style="--a: 180deg"><span><img src="../assets/outils/banana.svg" alt="" title="Banana"></span></span><span class="planete" style="--a: 220deg"><span><img src="../assets/outils/sap.svg" alt="" title="SAP"></span></span><span class="planete planete--mot" style="--a: 260deg"><span><img src="../assets/outils/hubspot.svg" alt="" title="HubSpot"></span></span><span class="planete" style="--a: 300deg"><span><img src="../assets/outils/winbiz.svg" alt="" title="WinBiz"></span></span><span class="planete" style="--a: 340deg"><span><img src="../assets/outils/wordpress-icon.svg" alt="" title="WordPress"></span></span></div>
+          <span class="orbite-centre"><img src="../assets/logo-finalyn.svg" alt="" width="77" height="21"></span>
+        </div>
+        <figcaption>Works with your tools</figcaption>
+      </figure>
+    </div>
+
+    <ul class="raisons">
+      <li class="raison">
+        <p class="raison-titre">2× more time saved with a trained team</p>
+        <p class="raison-texte">11 hours a week for teams trained in AI, compared with 5 hours without training.</p>
+        <p class="raison-source">LSE study, 2025</p>
+      </li>
+      <li class="raison">
+        <p class="raison-titre">74% of Swiss SMEs already use or are testing AI</p>
+        <p class="raison-texte">35% already use it actively, 39% are testing it.</p>
+        <p class="raison-source">AXA and Sotomo, 2025</p>
+      </li>
+      <li class="raison">
+        <p class="raison-titre">Available 24 hours a day, 7 days a week</p>
+        <p class="raison-texte">An AI agent handles requests at night and at weekends, with no breaks and no absences.</p>
+      </li>
+      <li class="raison">
+        <p class="raison-titre">30 minutes to know where to start</p>
+        <p class="raison-texte">A free audit with no commitment, and a roadmap delivered within 24 hours.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="confiance" id="confiance" aria-labelledby="confiance-titre">
+    <div class="confiance-haut">
+      <div>
+        <h2 class="confiance-titre" id="confiance-titre">
+          <span class="line muted">Your data, your tools.</span>
+          <span class="line">You stay in control.</span>
+        </h2>
+        <p class="confiance-chapeau">Hosting in Switzerland or 100% on your own premises, as you require. We connect to your software, and you keep your access and your habits.</p>
+      </div>
+      <div class="sceaux-zone">
+        <ul class="sceaux">
+          <li><svg class="sceau" viewBox="0 0 160 160" role="img" aria-label="Compliant with the Swiss Federal Act on Data Protection (FADP)"><defs><path id="sceau-p1" d="M22 80a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><circle cx="80" cy="80" r="76" fill="#da291c"/><circle cx="80" cy="80" r="71" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1"/><text class="sceau-anneau" fill="#fff"><textPath href="#sceau-p1" textLength="356" lengthAdjust="spacing">COMPLIANT • SWISS FEDERAL ACT ON DATA PROTECTION • </textPath></text><circle cx="80" cy="80" r="47" fill="#fff"/><rect x="71" y="52" width="18" height="18" rx="3" fill="#da291c"/><path fill="#fff" d="M78.20 55.00h3.60v4.20h4.20v3.60h-4.20v4.20h-3.60v-4.20h-4.20v-3.60h4.20z"/><text class="sceau-centre" x="80" y="96" fill="#da291c">FADP</text></svg></li>
+          <li><svg class="sceau" viewBox="0 0 160 160" role="img" aria-label="Compliant with the EU General Data Protection Regulation (GDPR)"><defs><path id="sceau-p2" d="M22 80a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><circle cx="80" cy="80" r="76" fill="#003399"/><circle cx="80" cy="80" r="71" fill="none" stroke="#ffcc00" stroke-opacity=".5" stroke-width="1"/><text class="sceau-anneau" fill="#ffcc00"><textPath href="#sceau-p2" textLength="356" lengthAdjust="spacing">COMPLIANT • EUROPEAN GENERAL DATA PROTECTION REGULATION • </textPath></text><circle cx="80" cy="80" r="47" fill="#0b3fa6"/><polygon fill="#ffcc00" points="80.00,43.40 80.85,45.84 83.42,45.89 81.37,47.44 82.12,49.91 80.00,48.44 77.88,49.91 78.63,47.44 76.58,45.89 79.15,45.84"/><polygon fill="#ffcc00" points="96.50,47.82 97.35,50.26 99.92,50.31 97.87,51.87 98.62,54.33 96.50,52.86 94.38,54.33 95.13,51.87 93.08,50.31 95.65,50.26"/><polygon fill="#ffcc00" points="108.58,59.90 109.43,62.34 112.00,62.39 109.95,63.94 110.69,66.41 108.58,64.94 106.46,66.41 107.21,63.94 105.16,62.39 107.73,62.34"/><polygon fill="#ffcc00" points="113.00,76.40 113.85,78.84 116.42,78.89 114.37,80.44 115.12,82.91 113.00,81.44 110.88,82.91 111.63,80.44 109.58,78.89 112.15,78.84"/><polygon fill="#ffcc00" points="108.58,92.90 109.43,95.34 112.00,95.39 109.95,96.94 110.69,99.41 108.58,97.94 106.46,99.41 107.21,96.94 105.16,95.39 107.73,95.34"/><polygon fill="#ffcc00" points="96.50,104.98 97.35,107.41 99.92,107.47 97.87,109.02 98.62,111.49 96.50,110.02 94.38,111.49 95.13,109.02 93.08,107.47 95.65,107.41"/><polygon fill="#ffcc00" points="80.00,109.40 80.85,111.84 83.42,111.89 81.37,113.44 82.12,115.91 80.00,114.44 77.88,115.91 78.63,113.44 76.58,111.89 79.15,111.84"/><polygon fill="#ffcc00" points="63.50,104.98 64.35,107.41 66.92,107.47 64.87,109.02 65.62,111.49 63.50,110.02 61.38,111.49 62.13,109.02 60.08,107.47 62.65,107.41"/><polygon fill="#ffcc00" points="51.42,92.90 52.27,95.34 54.84,95.39 52.79,96.94 53.54,99.41 51.42,97.94 49.31,99.41 50.05,96.94 48.00,95.39 50.57,95.34"/><polygon fill="#ffcc00" points="47.00,76.40 47.85,78.84 50.42,78.89 48.37,80.44 49.12,82.91 47.00,81.44 44.88,82.91 45.63,80.44 43.58,78.89 46.15,78.84"/><polygon fill="#ffcc00" points="51.42,59.90 52.27,62.34 54.84,62.39 52.79,63.94 53.54,66.41 51.42,64.94 49.31,66.41 50.05,63.94 48.00,62.39 50.57,62.34"/><polygon fill="#ffcc00" points="63.50,47.82 64.35,50.26 66.92,50.31 64.87,51.87 65.62,54.33 63.50,52.86 61.38,54.33 62.13,51.87 60.08,50.31 62.65,50.26"/><text class="sceau-centre" x="80" y="87" fill="#fff" style="font-size:18px">GDPR</text></svg></li>
+          <li><svg class="sceau" viewBox="0 0 160 160" role="img" aria-label="Data processing agreement (DPA) provided for every project"><defs><path id="sceau-p3" d="M22 80a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><circle cx="80" cy="80" r="76" fill="#0b0b0c"/><circle cx="80" cy="80" r="71" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/><text class="sceau-anneau" fill="#fff"><textPath href="#sceau-p3" textLength="356" lengthAdjust="spacing">DATA PROCESSING AGREEMENT • PROVIDED FOR EVERY PROJECT • </textPath></text><circle cx="80" cy="80" r="47" fill="#fff"/><g fill="none" stroke="#0b0b0c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(71 50)"><path d="M11 1H3a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M11 1v6h6"/><path d="m5.5 14 2.5 2.5 4.5-4.5"/></g><text class="sceau-centre" x="80" y="96" fill="#0b0b0c">DPA</text></svg></li>
+          <li><svg class="sceau" viewBox="0 0 160 160" role="img" aria-label="Hosting in Switzerland or 100% local, your choice"><defs><path id="sceau-p4" d="M22 80a58 58 0 1 1 116 0a58 58 0 1 1-116 0"/></defs><circle cx="80" cy="80" r="76" fill="#fff" stroke="#da291c" stroke-width="2"/><circle cx="80" cy="80" r="71" fill="none" stroke="#da291c" stroke-opacity=".35" stroke-width="1"/><text class="sceau-anneau" fill="#da291c"><textPath href="#sceau-p4" textLength="356" lengthAdjust="spacing">HOSTED IN SWITZERLAND OR 100% LOCAL • YOUR CHOICE • </textPath></text><circle cx="80" cy="80" r="47" fill="#da291c"/><path fill="#fff" d="M75.50 57.00h9.00v10.50h10.50v9.00h-10.50v10.50h-9.00v-10.50h-10.50v-9.00h10.50z"/><text x="80" y="108" fill="#fff" text-anchor="middle" style="font-size:12px;font-weight:600;letter-spacing:.06em">SWISS</text></svg></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="solutions" id="realisations" aria-labelledby="solutions-titre">
+    <div class="solutions-haut">
+      <h2 class="solutions-titre" id="solutions-titre">
+        <span class="line muted">Use cases</span>
+        <span class="line">we've already built.</span>
+      </h2>
+      <p class="solutions-chapeau">A few examples from the projects we have delivered. Yours can start from one of them, or from a brand new idea.</p>
+    </div>
+    <ul class="solutions-grille">
+        <li class="solution">
+          <div class="solution-flux"><span class="outil-tuile"><img src="../assets/outils/outlook.svg" alt="Outlook"></span><span class="flux-lien" aria-hidden="true"></span><span class="outil-tuile"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Quote"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg></span></div>
+          <h3 class="solution-nom">From inbox to quote</h3>
+          <p class="solution-texte">Over 200 emails a day read in Outlook and sorted by priority. The agent creates the tasks, updates the calendar and prepares the quotes.</p>
+          <p class="solution-pour">For a manager running several projects</p>
+        </li>
+        <li class="solution">
+          <div class="solution-flux"><span class="outil-tuile"><img src="../assets/outils/linkedin-icon.svg" alt="LinkedIn"></span><span class="outil-tuile"><img src="../assets/outils/google.svg" alt="Google"></span></div>
+          <h3 class="solution-nom">Prospecting on LinkedIn and Google</h3>
+          <p class="solution-texte">An agent finds companies on the web that might need you. On LinkedIn, the extension qualifies profiles and suggests an opening message.</p>
+          <p class="solution-pour">For a B2B consulting firm</p>
+        </li>
+        <li class="solution">
+          <div class="solution-flux"><span class="outil-tuile outil-tuile--mot"><img src="../assets/logos/diagly.svg" alt="Diagly"></span></div>
+          <h3 class="solution-nom">Building surveys and quantities</h3>
+          <p class="solution-texte">AI vision assesses the condition of materials from simple photos, and plans are read to produce the quantities.</p>
+          <p class="solution-pour">For Diagly, a building survey app</p>
+        </li>
+        <li class="solution">
+          <div class="solution-flux"><span class="outil-tuile"><img src="../assets/outils/excel.svg" alt="Excel"></span><span class="flux-lien" aria-hidden="true"></span><span class="outil-tuile"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0b0c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Summary"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span></div>
+          <h3 class="solution-nom">From orders to cash</h3>
+          <p class="solution-texte">The Excel export from the ERP is analysed: time to get paid, perfect orders, anomalies, month-by-month tracking. AI writes the summary and action plan from aggregated figures, without a single customer name.</p>
+          <p class="solution-pour">For a B2B consulting firm</p>
+        </li>
+        <li class="solution">
+          <div class="solution-flux"><span class="outil-tuile outil-tuile--mot"><img src="../assets/outils/meta.svg" alt="Meta"></span><span class="outil-tuile"><img src="../assets/outils/google.svg" alt="Google"></span><span class="outil-tuile"><img src="../assets/outils/teams.svg" alt="Microsoft Teams"></span></div>
+          <h3 class="solution-nom">Marketing AI agents</h3>
+          <p class="solution-texte">Nine specialised agents track campaigns, SEO, content and the CRM. A coordinator pulls it all together and sends the reports.</p>
+          <p class="solution-pour">For a marketing team in sport</p>
+        </li>
+        <li class="solution solution--idee">
+          <h3 class="solution-nom">Let's talk about your use cases.</h3>
+          <p class="solution-texte">In 30 minutes, we work out with you what AI can do in your business. The audit is free.</p>
+          <p class="hero-team solution-equipe">
+            <span class="team-faces">
+              <img src="../assets/equipe/jack-guisolan.webp" alt="" width="38" height="38">
+              <img src="../assets/equipe/tania-monla.jpg" alt="" width="38" height="38">
+            </span>
+            <span><strong>Our team</strong> helps you find the right use case.</span>
+          </p>
+          <a class="solution-lien" href="#contact" data-rdv>Book a call <span aria-hidden="true">&rarr;</span></a>
+        </li>
+    </ul>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-titre">
+    <div class="faq-gauche">
+      <h2 class="faq-titre" id="faq-titre">
+        <span class="line muted">Frequently asked</span>
+        <span class="line">questions.</span>
+      </h2>
+      <p class="faq-chapeau">Another question? Write to us or call us, we'll be happy to help.</p>
+      <div class="faq-contact">
+        <span class="team-faces">
+          <img src="../assets/equipe/jack-guisolan.webp" alt="" width="46" height="46">
+          <img src="../assets/equipe/tania-monla.jpg" alt="" width="46" height="46">
+        </span>
+        <p><a href="mailto:contact@finalyn.com">contact@finalyn.com</a><a href="tel:+41796393684">+41 79 639 36 84</a></p>
+      </div>
+    </div>
+    <div class="faq-liste">
+        <details class="faq-item" open>
+          <summary>How does the free audit work?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">Thirty minutes by video call, with no commitment. We review your processes and identify the tasks where AI will save you the most time. You then receive a roadmap with the priorities, the technical options and an estimate of the time saved.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How long does it take to set up an automation?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">Most automations are delivered in 2 to 4 weeks. The timing depends on how complex the process is and how many tools need connecting; a scoping phase of one to two weeks sets the boundaries at the start.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does my data stay confidential?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">Yes. We work in your environment: your data stays with you and your tools remain yours. Hosting in Switzerland or 100% local as you require, in line with the Swiss FADP.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which tools do you work with?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">The ones you already use: Microsoft 365 or Google Workspace, your accounting software (bexio, Sage…), your CRM (HubSpot, Salesforce…), your calendars and your online shop. We connect to them with n8n, Make or directly through their API. As long as a tool allows a connection or an export, we can plug into it.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do you offer AI training?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">Yes. We train your teams on their real tasks and in their own tools: a programme over several sessions where we build the tools together, workshops by role, or one-to-one training. On site in French-speaking Switzerland or by video call.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is a custom AI agent?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">An assistant that carries out a specific task in your business: sorting emails, preparing quotes, following up prospects, answering your customers. It relies on models such as Claude or GPT, connected to your own data.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Who is behind Finalyn?<span class="faq-signe" aria-hidden="true"></span></summary>
+          <p class="faq-reponse">Jack Guisolan, founder and AI consultant. Trained as a building draughtsman, he moved into software and then AI: he designs the agents and automations, trains teams and advises management. Tania Monla, business developer, supports you from the first conversation through to implementation.</p>
+        </details>
+    </div>
+  </section>
+
+
+</main>
+
+<footer class="fin" id="contact">
+  <div class="fin-alpes" aria-hidden="true">
+    <img src="../assets/fonds/jaman-2000.webp" srcset="../assets/fonds/jaman-1200.webp 1200w, ../assets/fonds/jaman-2000.webp 2000w, ../assets/fonds/jaman-3000.webp 3000w" sizes="100vw" alt="" loading="lazy">
+  </div>
+
+  <div class="fin-appel">
+    <h2 class="fin-titre">
+      <span class="line muted">Let's talk about</span>
+      <span class="line">your project.</span>
+    </h2>
+    <p class="fin-chapeau">Thirty minutes to know where to start. The audit is free, with no commitment.</p>
+    <a class="btn-rdv" href="#contact">
+      <span class="cta-slider" aria-hidden="true">
+        <svg class="cta-arrow" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>
+          <circle cx="14" cy="8" r="1.5"/><circle cx="10" cy="4" r="1.5"/>
+          <circle cx="14" cy="16" r="1.5"/><circle cx="10" cy="20" r="1.5"/>
+        </svg>
+        <svg class="cta-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.05 5A5 5 0 0 1 19 8.95"/><path d="M15.05 1A9 9 0 0 1 23 8.94"/>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </span>
+      <span class="cta-text">Book a call</span>
+    </a>
+    <p class="hero-team">
+      <span class="team-faces">
+        <img src="../assets/equipe/jack-guisolan.webp" alt="" width="38" height="38">
+        <img src="../assets/equipe/tania-monla.jpg" alt="" width="38" height="38">
+      </span>
+      <span><strong>Our team</strong> is listening.</span>
+    </p>
+  </div>
+
+  <div class="fin-pied">
+    <div class="fin-colonnes">
+      <div class="fin-marque">
+        <img src="../assets/logo-finalyn.svg" alt="Finalyn" width="77" height="21">
+        <p>AI agency based in Rolle, working across French-speaking Switzerland. We train your teams, advise you and put AI to work in your tools.</p>
+        <div class="fin-contact"><a href="mailto:contact@finalyn.com">contact@finalyn.com</a><a href="tel:+41796393684">+41 79 639 36 84</a></div>
+        <ul class="fin-reseaux" aria-label="Our social networks">
+          <li><a href="https://www.linkedin.com/company/finalyn" aria-label="Finalyn on LinkedIn"><img src="../assets/outils/linkedin-icon.svg" alt=""></a></li>
+          <li><a href="https://www.instagram.com/finalyn.ch/" aria-label="Finalyn on Instagram"><img src="../assets/outils/instagram-icon.svg" alt=""></a></li>
+          <li><a href="https://wa.me/41796393684" aria-label="Message Finalyn on WhatsApp"><img src="../assets/outils/whatsapp-icon.svg" alt=""></a></li>
+        </ul>
+      </div>
+      <nav class="fin-colonne" aria-label="Services">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="services/formation.html">Train</a></li>
+          <li><a href="services/conseil.html">Advise</a></li>
+          <li><a href="services/implementation.html">Implement</a></li>
+        </ul>
+      </nav>
+      <nav class="fin-colonne" aria-label="Discover">
+        <h3>Discover</h3>
+        <ul>
+          <li><a href="#pourquoi">Why AI</a></li>
+          <li><a href="#confiance">Your data</a></li>
+          <li><a href="#realisations">Projects</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="../blog/index.html">Blog (in French)</a></li>
+        </ul>
+      </nav>
+      <div class="fin-colonne">
+        <h3>Find us</h3>
+        <p>Rolle, Vaud, Switzerland</p>
+        <p>Working across French-speaking Switzerland, and by video call everywhere else.</p>
+      </div>
+    </div>
+    <div class="fin-mentions">
+      <p>© 2026 Finalyn, all rights reserved. Photo of the Dent de Jaman: <a href="https://commons.wikimedia.org/wiki/File:L05_254_Dent_de_Jaman.jpg">Falk2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en">CC BY-SA 4.0</a>, edited.</p>
+      <nav aria-label="Legal information">
+        <a href="mentions-legales.html">Legal notice</a>
+        <a href="confidentialite.html">Privacy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-flottant est-cache" href="https://wa.me/41796393684?text=Hello%20Finalyn%2C%20" aria-label="Message Finalyn on WhatsApp"><img src="../assets/outils/whatsapp-icon.svg" alt="" width="26" height="26"><span>Message us</span></a>
+<script src="../assets/site.js" defer></script>
+
+<script>
+  /* ?services=clair : la section des piliers passe sur fond blanc, avec le bouton sombre habituel. */
+  (function () {
+    if (!/[?&]services=clair(&|$)/.test(location.search)) return;
+    var sec = document.querySelector('.piliers');
+    if (!sec) return;
+    sec.classList.add('piliers--clair');
+    var b = sec.querySelector('.btn-rdv--clair');
+    if (b) b.classList.remove('btn-rdv--clair');
+  })();
+
+  /* Cartes des piliers : la carte survolée, cliquée ou atteinte au clavier s'ouvre, les autres se replient. */
+  (function () {
+    var cartes = document.querySelectorAll('.pilier');
+    function ouvrir(carte) {
+      cartes.forEach(function (c) { c.classList.toggle('ouvert', c === carte); });
+    }
+    cartes.forEach(function (c) {
+      c.addEventListener('mouseenter', function () { ouvrir(c); });
+      c.addEventListener('click', function () { ouvrir(c); });
+      c.addEventListener('focus', function () { ouvrir(c); });
+    });
+  })();
+</script>
+
+</body>
+</html>

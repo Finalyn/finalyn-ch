@@ -1,5 +1,5 @@
 <?php
-/** Envoi d'e-mails finalyn.ia : HTML (DA du site) + repli texte, via SMTP authentifie si configure, sinon mail() natif. */
+/** Envoi d'e-mails Finalyn : HTML (DA du site) + repli texte, via SMTP authentifie si configure, sinon mail() natif. */
 require_once __DIR__ . '/config_load.php';
 
 /**
@@ -54,7 +54,7 @@ function finalyn_send_mail($to, $subject, $body, $from, $replyTo, $ics = null, $
         $envFrom = $cfg['smtp_user']; // l'expediteur DOIT etre la boite authentifiee
         $dom = substr(strrchr($envFrom, '@'), 1) ?: 'finalyn.ch';
         $headers = 'Date: ' . date('r') . "\r\n"
-                 . 'From: finalyn.ia <' . $envFrom . '>' . "\r\n"
+                 . 'From: Finalyn <' . $envFrom . '>' . "\r\n"
                  . 'Reply-To: ' . $replyTo . "\r\n"
                  . 'To: ' . $to . "\r\n"
                  . 'Subject: ' . $subjEnc . "\r\n"
@@ -65,7 +65,7 @@ function finalyn_send_mail($to, $subject, $body, $from, $replyTo, $ics = null, $
     }
 
     // --- Repli : fonction mail() native ---
-    $headers = 'From: finalyn.ia <' . $from . '>' . "\r\n"
+    $headers = 'From: Finalyn <' . $from . '>' . "\r\n"
              . 'Reply-To: ' . $replyTo . "\r\n"
              . "MIME-Version: 1.0\r\n"
              . $ctypeHd;
@@ -167,9 +167,9 @@ function finalyn_email_html($heading, $paragraphsHtml, $buttons = []) {
         . '<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td style="font-size:15px;'
         . 'line-height:1.65;color:#3a3a3a;">' . $paragraphsHtml . '</td></tr>' . $btnRow . '</table></td></tr>'
         . '<tr><td style="padding:24px 32px 30px;"><div style="border-top:1px solid #ECE7DE;margin-bottom:14px;"></div>'
-        . '<div style="font-size:13px;line-height:1.6;color:#9a958c;">L\'équipe finalyn.ia<br>'
+        . '<div style="font-size:13px;line-height:1.6;color:#9a958c;">L\'équipe Finalyn<br>'
         . '<a href="mailto:contact@finalyn.com" style="color:#7C4DEF;text-decoration:none;">contact@finalyn.com</a> · +41 79 639 36 84<br>'
-        . '<a href="https://finalyn.ch/ia" style="color:#9a958c;text-decoration:none;">finalyn.ch/ia</a></div></td></tr>'
+        . '<a href="https://finalyn.ch" style="color:#9a958c;text-decoration:none;">finalyn.ch</a></div></td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 
@@ -189,11 +189,11 @@ function finalyn_booking_notify($type, $b) {
     $dts = strtotime(($b['slot_date'] ?? '') . ' ' . ($b['slot_time'] ?? ''));
     $when = $dts ? ((int)date('j', $dts) . ' ' . $months[(int)date('n', $dts)] . ' ' . date('Y', $dts) . ' à ' . ($b['slot_time'] ?? '')) : '';
     $first = $b['firstname'] ?? '';
-    $rebook = 'https://finalyn.ch/ia/#audit';
-    $sign  = "\n\nÀ bientôt,\nL'équipe finalyn.ia\ncontact@finalyn.com · +41 79 639 36 84";
+    $rebook = 'https://finalyn.ch/#rdv';
+    $sign  = "\n\nÀ bientôt,\nL'équipe Finalyn\ncontact@finalyn.com · +41 79 639 36 84";
 
     if ($type === 'cancel_admin') {
-        $subj = 'Votre rendez-vous a été reporté · finalyn.ia';
+        $subj = 'Votre rendez-vous a été reporté · Finalyn';
         $text = 'Bonjour ' . $first . ",\n\nNous devons malheureusement annuler votre rendez-vous prévu le " . $when
             . ".\n\nToutes nos excuses pour ce contretemps. Reprenez le créneau qui vous arrange ici, on se refait ça avec plaisir : " . $rebook . $sign;
         $heading = 'Votre rendez-vous a été reporté';
@@ -202,7 +202,7 @@ function finalyn_booking_notify($type, $b) {
             . '<p style="margin:0 0 6px;">Toutes nos excuses pour ce contretemps. On se refait ça avec plaisir quand vous voulez :</p>';
         $btns = [['label' => 'Reprendre un rendez-vous', 'url' => $rebook, 'primary' => true]];
     } elseif ($type === 'client_cancel') {
-        $subj = 'Votre rendez-vous est annulé · finalyn.ia';
+        $subj = 'Votre rendez-vous est annulé · Finalyn';
         $text = 'Bonjour ' . $first . ",\n\nVotre rendez-vous du " . $when . " est bien annulé.\n\n"
             . "Pas de souci : dès que vous le souhaitez, reprenez le créneau qui vous arrange ici : " . $rebook . "\n\nOn espère vous revoir très vite !" . $sign;
         $heading = 'Votre rendez-vous est annulé';
@@ -211,7 +211,7 @@ function finalyn_booking_notify($type, $b) {
             . '<p style="margin:0 0 6px;">Pas de souci : dès que vous le souhaitez, reprenez le créneau qui vous arrange. On espère vous revoir très vite !</p>';
         $btns = [['label' => 'Reprendre un rendez-vous', 'url' => $rebook, 'primary' => true]];
     } elseif ($type === 'done') {
-        $subj = 'Merci pour votre audit · finalyn.ia';
+        $subj = 'Merci pour votre audit · Finalyn';
         $text = 'Bonjour ' . $first . ",\n\nMerci pour cet échange, c'était un plaisir.\n\n"
             . "Si une question vous vient ou si vous souhaitez avancer, écrivez-nous simplement, on reste à votre disposition.\n\n"
             . "Et pour approfondir un autre sujet, reprenez un créneau quand vous voulez : " . $rebook . $sign;
@@ -239,10 +239,10 @@ function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duratio
         $stampStr = (new DateTime('now', $utc))->format('Ymd\THis\Z');
     } catch (Throwable $e) { return ''; }
     $esc = function ($s) { return str_replace([',', ';', "\n"], ['\\,', '\\;', '\\n'], $s); };
-    $sum = 'Rendez-vous finalyn.ia (visio) - ' . $firstname . ' ' . $lastname;
-    $desc = "Rendez-vous de 30 min en visioconference avec finalyn.ia. Le lien de connexion vous sera envoye avant le rendez-vous.";
+    $sum = 'Rendez-vous Finalyn (visio) - ' . $firstname . ' ' . $lastname;
+    $desc = "Rendez-vous de 30 min en visioconference avec Finalyn. Le lien de connexion vous sera envoye avant le rendez-vous.";
     $uid = 'audit-' . $date . '-' . str_replace(':', '', $time) . '-' . substr(md5($email), 0, 8) . '@finalyn.com';
-    return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//finalyn.ia//Audit//FR\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\n"
+    return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Finalyn//Audit//FR\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\n"
         . "UID:" . $uid . "\r\n"
         . "DTSTAMP:" . $stampStr . "\r\n"
         . "DTSTART:" . $startStr . "\r\n"
@@ -250,7 +250,7 @@ function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duratio
         . "SUMMARY:" . $esc($sum) . "\r\n"
         . "DESCRIPTION:" . $esc($desc) . "\r\n"
         . "LOCATION:Visioconference\r\n"
-        . "ORGANIZER;CN=finalyn.ia:mailto:" . $organizer . "\r\n"
+        . "ORGANIZER;CN=Finalyn:mailto:" . $organizer . "\r\n"
         . "ATTENDEE;CN=" . $esc($firstname . ' ' . $lastname) . ";RSVP=TRUE:mailto:" . $email . "\r\n"
         . "STATUS:CONFIRMED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 }

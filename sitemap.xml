@@ -1,18 +1,163 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://finalyn.ch/confidentialite.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/confidentialite.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
   <url>
     <loc>https://finalyn.ch/</loc>
     <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/"/>
-    <lastmod>2026-11-28</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
-    <loc>https://finalyn.ch/ia/</loc>
+    <loc>https://finalyn.ch/mentions-legales.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/mentions-legales.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/agence-ia-suisse-romande-comment-choisir.html</loc>
+    <lastmod>2026-06-11</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/api-webhook-difference-pme.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/automatiser-emails-professionnels-pme-suisse.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/calcul-roi-agent-ia-pme.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/chatbot-ou-agent-ia-difference-pme.html</loc>
+    <lastmod>2026-06-11</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/comparatif-modeles-ia-2026-pme.html</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/conseil-ia-pme-questions-avant-investir.html</loc>
     <lastmod>2026-12-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/former-equipes-ia-pme-par-ou-commencer.html</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/ia-dans-vos-outils-existants-pme.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/ia-microsoft-365-automatiser-pme.html</loc>
+    <lastmod>2026-06-11</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/ia-vs-embauche-comment-choisir-pme.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/</loc>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/intelligence-artificielle-pme-suisse-guide-2026.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/microsoft-copilot-studio-pme-suisse-2026.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/mistral-local-pme-suisse-rgpd.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/n8n-make-ou-sur-mesure-automatisation-pme.html</loc>
+    <lastmod>2026-06-11</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/pourquoi-integrer-ia-pme-suisse.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/quest-ce-quun-agent-ia-definition-decideurs.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/blog/securite-donnees-hebergement-ia-pme-suisse.html</loc>
+    <lastmod>2026-05-19</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/confidentialite.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/confidentialite.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/confidentialite.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/mentions-legales.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/mentions-legales.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/mentions-legales.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/services/conseil.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/conseil.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/conseil.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/conseil.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/services/formation.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/formation.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/formation.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/formation.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/en/services/implementation.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/implementation.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/implementation.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/implementation.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/services/conseil.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/conseil.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/conseil.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/conseil.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/services/formation.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/formation.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/formation.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/formation.html"/>
+    <lastmod>2026-12-09</lastmod>
+  </url>
+  <url>
+    <loc>https://finalyn.ch/services/implementation.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CH" href="https://finalyn.ch/services/implementation.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://finalyn.ch/en/services/implementation.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://finalyn.ch/services/implementation.html"/>
+    <lastmod>2026-12-09</lastmod>
   </url>
 </urlset>

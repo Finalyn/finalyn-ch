@@ -1,6 +1,6 @@
 <?php
 /**
- * Modele de configuration finalyn.ia (chat + back-office).
+ * Modele de configuration Finalyn (rendez-vous + administration).
  *
  * A FAIRE AU DEPLOIEMENT :
  *   1. Copier ce fichier en  api/config.php  (meme dossier).

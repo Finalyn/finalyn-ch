@@ -36,12 +36,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Connexion · Back-office finalyn.ia</title>
+<title>Connexion · Administration Finalyn</title>
 <link rel="stylesheet" href="style.css" />
 </head>
 <body class="login-body">
   <form class="login-card" method="post" autocomplete="off">
-    <div class="login-brand">finalyn<span class="ia">.ia</span></div>
+    <div class="login-brand">Finalyn</div>
     <p class="login-sub">Back-office</p>
     <?php if ($error): ?><div class="login-error"><?= h($error) ?></div><?php endif; ?>
     <label class="login-label" for="password">Mot de passe</label>

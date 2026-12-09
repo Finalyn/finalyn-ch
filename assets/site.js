@@ -1,0 +1,375 @@
+/* Finalyn : petits comportements communs à toutes les pages. */
+(function () {
+  // Le bouton WhatsApp flottant est caché quand le bas de page est à l'écran (WhatsApp y est déjà)
+  // et sur le héros de l'accueil, pour laisser la place au bouton « Prendre un rendez-vous ».
+  // Sur les pages intérieures, il est visible dès le haut sur ordinateur ; sur téléphone et tablette,
+  // il reste caché sur le premier écran. Demandes de Jack du 9 déc.
+  var bouton = document.querySelector('.wa-flottant');
+  if (!bouton) return;
+  var pied = document.querySelector('.fin-pied');
+  var heros = document.querySelector('.hero-nav');
+  var petitEcran = window.matchMedia('(max-width: 980px)');
+  function maj() {
+    var enHaut = (heros || petitEcran.matches) && window.scrollY < window.innerHeight * 0.6;
+    var surPied = pied && pied.getBoundingClientRect().top < window.innerHeight - 40;
+    bouton.classList.toggle('est-cache', enHaut || !!surPied);
+  }
+  window.addEventListener('scroll', maj, { passive: true });
+  window.addEventListener('resize', maj);
+  maj();
+})();
+
+(function () {
+  // Sommaire des articles : la section en cours de lecture est surlignée.
+  var liens = document.querySelectorAll('.sommaire a');
+  if (!liens.length || !('IntersectionObserver' in window)) return;
+  var parAncre = {};
+  liens.forEach(function (a) { parAncre[a.getAttribute('href').slice(1)] = a; });
+  var titres = Array.prototype.map.call(liens, function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function marquer() {
+    var courant = titres[0];
+    titres.forEach(function (t) { if (t.getBoundingClientRect().top < window.innerHeight * 0.35) courant = t; });
+    liens.forEach(function (a) { a.classList.remove('est-lu'); });
+    if (courant && parAncre[courant.id]) parAncre[courant.id].classList.add('est-lu');
+  }
+  window.addEventListener('scroll', marquer, { passive: true });
+  marquer();
+})();
+
+(function () {
+  // Menu déroulant « Services » : s'ouvre au survol (CSS) et au clic ou au clavier (ici), se ferme avec Échap
+  // ou en cliquant ailleurs.
+  var bouton = document.querySelector('.nav-bouton');
+  if (!bouton) return;
+  function fermer() { bouton.setAttribute('aria-expanded', 'false'); }
+  bouton.addEventListener('click', function (e) {
+    e.stopPropagation();
+    bouton.setAttribute('aria-expanded', bouton.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+  });
+  document.addEventListener('click', function (e) { if (!bouton.parentNode.contains(e.target)) fermer(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && bouton.getAttribute('aria-expanded') === 'true') { fermer(); bouton.focus(); }
+  });
+})();
+
+(function () {
+  // Prise de rendez-vous : tous les boutons « Prendre un rendez-vous » (.btn-rdv, [data-rdv]) et l'adresse #rdv
+  // ouvrent cette fenêtre. Elle reprend le serveur du calendrier de l'ancien site, tel quel :
+  //   api/availability.php  jours ouverts, créneaux, jours bloqués ou complets, heures déjà prises
+  //   api/book.php          enregistre le rendez-vous et envoie les deux e-mails (à l'équipe et au client)
+  // Sans JavaScript, le bouton mène au bas de page (e-mail, téléphone, WhatsApp).
+  var script = document.currentScript;
+  var racine = script ? script.src.replace(/assets\/site\.js.*$/, '') : '/';
+  // le serveur des rendez-vous est resté à son ancienne place (/ia/api), avec sa base et sa configuration
+  var API = '/ia/api/';
+  var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  var locale = en ? 'en-GB' : 'fr-CH';
+  var T = en ? {
+    fermer: 'Close', sur: 'First call with Finalyn', titre: 'Thirty minutes to know where to start.',
+    duree: '30 min', visio: 'Video call', fuseau: 'Zurich time',
+    texte: 'We go over your tasks and your tools. No commitment.',
+    jour: 'Choose a day', avant: 'Previous month', apres: 'Next month', semaine: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    aide: 'Pick a day to see the free times.', heures: 'Free times on ', aucune: 'No free time left on this day.',
+    changer: 'Change the time', prenom: 'First name', nom: 'Last name', email: 'Work e-mail', societe: 'Company',
+    confirmer: 'Confirm the call', envoi: 'Sending…',
+    note: 'Your details are only used to organise this call. ', confid: 'Privacy',
+    fait: "It's booked.", faitTexte: function (p, q) { return p + ', your call is confirmed for ' + q + ' (Zurich time).'; },
+    faitNote: 'A confirmation e-mail is on its way, with a link to add the call to your calendar. The video call link will follow shortly before.',
+    echec: 'The booking did not go through. Please try again, or write to contact@finalyn.com.',
+    reseau: 'No connection right now. Please try again in a moment.', a: ' at '
+  } : {
+    fermer: 'Fermer', sur: 'Premier appel avec Finalyn', titre: 'Trente minutes pour savoir par où commencer.',
+    duree: '30 min', visio: 'En visio', fuseau: 'Heure de Zurich',
+    texte: 'On fait le point sur vos tâches et vos outils. Sans engagement.',
+    jour: 'Choisissez un jour', avant: 'Mois précédent', apres: 'Mois suivant', semaine: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+    aide: 'Choisissez un jour pour voir les heures libres.', heures: 'Heures libres le ', aucune: 'Plus aucune heure libre ce jour-là.',
+    changer: "Changer l'heure", prenom: 'Prénom', nom: 'Nom', email: 'E-mail professionnel', societe: 'Entreprise',
+    confirmer: 'Confirmer le rendez-vous', envoi: 'Envoi…',
+    note: 'Vos coordonnées servent uniquement à organiser ce rendez-vous. ', confid: 'Confidentialité',
+    fait: "C'est réservé.", faitTexte: function (p, q) { return p + ', votre rendez-vous est confirmé pour le ' + q + ' (heure de Zurich).'; },
+    faitNote: "Un e-mail de confirmation vient de partir, avec un lien pour l'ajouter à votre agenda. Le lien de la visio suit peu avant le rendez-vous.",
+    echec: "La réservation n'a pas abouti. Réessayez, ou écrivez-nous à contact@finalyn.com.",
+    reseau: 'Connexion impossible pour le moment. Réessayez dans un instant.', a: ' à '
+  };
+  var DELAI = 12 * 3600 * 1000;   // au moins une demi-journée à l'avance, comme le vérifie book.php
+  var dispo = { days: [1, 2, 3, 4, 5], slots: ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'], blocked: {}, taken: {} };
+  var charge = null;
+  var boite, vue, jourChoisi, heureChoisie, dernierFocus;
+
+  function el(tag, attrs, enfants) {
+    var n = document.createElement(tag);
+    for (var k in attrs || {}) {
+      if (k === 'texte') n.textContent = attrs[k];
+      else if (k === 'html') n.innerHTML = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (enfants || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function longue(d) { return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(d); }
+
+  // l'instant réel d'une heure de Zurich (les créneaux sont donnés à l'heure suisse, où que soit le visiteur)
+  function instantZurich(d, hhmm) {
+    var p = hhmm.split(':');
+    var utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]);
+    try {
+      var f = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+      var x = {};
+      f.formatToParts(new Date(utc)).forEach(function (q) { x[q.type] = +q.value; });
+      var vu = Date.UTC(x.year, x.month - 1, x.day, x.hour, x.minute);
+      return utc - (vu - utc);
+    } catch (e) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +p[0], +p[1]).getTime(); }
+  }
+  function heuresLibres(d) {
+    var prises = dispo.taken[ymd(d)] || [];
+    return dispo.slots.filter(function (h) { return prises.indexOf(h) === -1 && instantZurich(d, h) > Date.now() + DELAI; });
+  }
+  function jourOuvert(d) {
+    var iso = d.getDay() === 0 ? 7 : d.getDay();
+    return dispo.days.indexOf(iso) !== -1 && !dispo.blocked[ymd(d)] && heuresLibres(d).length > 0;
+  }
+
+  function chargerDispo() {
+    if (charge) return charge;
+    charge = fetch(API + 'availability.php', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (Array.isArray(d.days) && d.days.length) dispo.days = d.days;
+        if (Array.isArray(d.slots) && d.slots.length) dispo.slots = d.slots;
+        dispo.blocked = {};
+        (d.blocked || []).forEach(function (x) { dispo.blocked[x] = true; });
+        dispo.taken = d.taken || {};
+      })
+      .catch(function () { /* serveur injoignable : on garde les réglages habituels, book.php tranchera */ });
+    return charge;
+  }
+
+  var ICONES = {
+    fermer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    duree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    visio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>',
+    fuseau: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    gauche: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 6 8l4 4"/></svg>',
+    droite: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 4 4 4-4 4"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+  };
+
+  function construire() {
+    var visages = el('span', { 'class': 'team-faces' }, [
+      el('img', { src: racine + 'assets/equipe/jack-guisolan.webp', alt: '', width: 38, height: 38 }),
+      el('img', { src: racine + 'assets/equipe/tania-monla.jpg', alt: '', width: 38, height: 38 })
+    ]);
+    var details = el('ul', { 'class': 'rdv-details' }, ['duree', 'visio', 'fuseau'].map(function (k) {
+      return el('li', { html: ICONES[k] + '<span></span>' });
+    }));
+    ['duree', 'visio', 'fuseau'].forEach(function (k, i) { details.children[i].lastChild.textContent = T[k]; });
+
+    var choix = el('section', { 'class': 'rdv-etape rdv-choix', 'aria-labelledby': 'rdv-jour' }, [
+      el('div', { 'class': 'rdv-haut' }, [
+        el('h3', { 'class': 'rdv-etape-titre', id: 'rdv-jour', texte: T.jour }),
+        el('div', { 'class': 'rdv-mois' }, [
+          el('button', { type: 'button', 'class': 'rdv-fleche', 'data-dir': '-1', 'aria-label': T.avant, html: ICONES.gauche }),
+          el('span', { 'class': 'rdv-mois-nom', 'aria-live': 'polite' }),
+          el('button', { type: 'button', 'class': 'rdv-fleche', 'data-dir': '1', 'aria-label': T.apres, html: ICONES.droite })
+        ])
+      ]),
+      el('div', { 'class': 'rdv-semaine', 'aria-hidden': 'true' }, T.semaine.map(function (j) { return el('span', { texte: j }); })),
+      el('div', { 'class': 'rdv-jours' }),
+      el('div', { 'class': 'rdv-creneaux', 'aria-live': 'polite' }, [
+        el('p', { 'class': 'rdv-creneaux-titre', texte: T.aide }),
+        el('div', { 'class': 'rdv-heures' })
+      ])
+    ]);
+
+    function champ(nom, label, type, auto) {
+      return el('label', { 'class': 'rdv-champ' }, [
+        el('span', { texte: label }),
+        el('input', { type: type, name: nom, autocomplete: auto, required: '', maxlength: nom === 'email' ? 160 : 100 })
+      ]);
+    }
+    var formulaire = el('form', { 'class': 'rdv-etape rdv-form', hidden: '' }, [
+      el('button', { type: 'button', 'class': 'rdv-retour', html: ICONES.gauche + '<span></span>' }),
+      el('p', { 'class': 'rdv-recap' }),
+      el('div', { 'class': 'rdv-duo' }, [champ('firstname', T.prenom, 'text', 'given-name'), champ('lastname', T.nom, 'text', 'family-name')]),
+      champ('email', T.email, 'email', 'email'),
+      champ('company', T.societe, 'text', 'organization'),
+      el('p', { 'class': 'rdv-erreur', role: 'alert', hidden: '' }),
+      el('button', { type: 'submit', 'class': 'rdv-valider', texte: T.confirmer }),
+      el('p', { 'class': 'rdv-note' }, [document.createTextNode(T.note),
+        el('a', { href: racine + (en ? 'en/' : '') + 'confidentialite.html', texte: T.confid })])
+    ]);
+    formulaire.querySelector('.rdv-retour span').textContent = T.changer;
+
+    var fait = el('div', { 'class': 'rdv-etape rdv-fait', hidden: '', role: 'status' }, [
+      el('span', { 'class': 'rdv-fait-icone', html: ICONES.ok }),
+      el('h3', { 'class': 'rdv-etape-titre', texte: T.fait, tabindex: '-1' }),
+      el('p', { 'class': 'rdv-fait-texte' }),
+      el('p', { 'class': 'rdv-fait-note', texte: T.faitNote }),
+      el('button', { type: 'button', 'class': 'rdv-fin', texte: T.fermer })
+    ]);
+
+    boite = el('dialog', { 'class': 'rdv', 'aria-labelledby': 'rdv-titre', lang: en ? 'en' : 'fr' }, [
+      el('div', { 'class': 'rdv-carte' }, [
+        el('button', { type: 'button', 'class': 'rdv-fermer', 'aria-label': T.fermer, html: ICONES.fermer }),
+        el('aside', { 'class': 'rdv-infos' }, [
+          visages,
+          el('p', { 'class': 'rdv-sur', texte: T.sur }),
+          el('h2', { 'class': 'rdv-titre', id: 'rdv-titre', texte: T.titre }),
+          details,
+          el('p', { 'class': 'rdv-texte', texte: T.texte })
+        ]),
+        el('div', { 'class': 'rdv-corps' }, [choix, formulaire, fait])
+      ])
+    ]);
+    document.body.appendChild(boite);
+
+    boite.querySelector('.rdv-fermer').addEventListener('click', fermer);
+    fait.querySelector('.rdv-fin').addEventListener('click', fermer);
+    boite.addEventListener('click', function (e) { if (e.target === boite) fermer(); });   // clic sur le fond
+    boite.addEventListener('close', apresFermeture);
+    choix.querySelectorAll('.rdv-fleche').forEach(function (b) {
+      b.addEventListener('click', function () {
+        vue = new Date(vue.getFullYear(), vue.getMonth() + +b.getAttribute('data-dir'), 1);
+        dessinerMois();
+      });
+    });
+    formulaire.querySelector('.rdv-retour').addEventListener('click', function () { etape('choix'); });
+    formulaire.addEventListener('submit', envoyer);
+  }
+
+  function etape(nom) {
+    ['choix', 'form', 'fait'].forEach(function (k) { boite.querySelector('.rdv-' + k).hidden = k !== nom; });
+    boite.querySelector('.rdv-carte').setAttribute('data-etape', nom);
+  }
+
+  function dessinerMois() {
+    var aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    var ceMois = new Date(aujourdhui.getFullYear(), aujourdhui.getMonth(), 1);
+    if (vue < ceMois) vue = ceMois;
+    var limite = new Date(ceMois.getFullYear(), ceMois.getMonth() + 6, 1);   // six mois d'avance au plus
+    boite.querySelector('.rdv-mois-nom').textContent = majuscule(new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(vue));
+    boite.querySelector('[data-dir="-1"]').disabled = vue.getTime() <= ceMois.getTime();
+    boite.querySelector('[data-dir="1"]').disabled = new Date(vue.getFullYear(), vue.getMonth() + 1, 1) >= limite;
+    var grille = boite.querySelector('.rdv-jours');
+    grille.innerHTML = '';
+    var decalage = (new Date(vue.getFullYear(), vue.getMonth(), 1).getDay() + 6) % 7;
+    for (var i = 0; i < decalage; i++) grille.appendChild(el('span'));
+    var fin = new Date(vue.getFullYear(), vue.getMonth() + 1, 0).getDate();
+    for (var j = 1; j <= fin; j++) {
+      var d = new Date(vue.getFullYear(), vue.getMonth(), j);
+      var b = el('button', { type: 'button', 'class': 'rdv-jour', texte: j, 'aria-label': longue(d) });
+      if (d < aujourdhui || !jourOuvert(d)) b.disabled = true;
+      if (d.getTime() === aujourdhui.getTime()) b.classList.add('est-aujourdhui');
+      if (jourChoisi && d.getTime() === jourChoisi.getTime()) { b.classList.add('est-choisi'); b.setAttribute('aria-pressed', 'true'); }
+      (function (d) { b.addEventListener('click', function () { choisirJour(d); }); })(d);
+      grille.appendChild(b);
+    }
+  }
+
+  function choisirJour(d) {
+    jourChoisi = d; heureChoisie = null;
+    dessinerMois();
+    var libres = heuresLibres(d);
+    boite.querySelector('.rdv-creneaux-titre').textContent = libres.length ? T.heures + longue(d) : T.aucune;
+    var liste = boite.querySelector('.rdv-heures');
+    liste.innerHTML = '';
+    libres.forEach(function (h) {
+      var b = el('button', { type: 'button', 'class': 'rdv-heure', texte: h });
+      b.addEventListener('click', function () { choisirHeure(h); });
+      liste.appendChild(b);
+    });
+    boite.querySelector('.rdv-creneaux').classList.add('est-ouvert');
+  }
+
+  function choisirHeure(h) {
+    heureChoisie = h;
+    boite.querySelector('.rdv-recap').textContent = majuscule(longue(jourChoisi)) + ' · ' + h + ' · ' + T.duree;
+    boite.querySelector('.rdv-erreur').hidden = true;
+    etape('form');
+    var prenom = boite.querySelector('input[name="firstname"]');
+    setTimeout(function () { prenom.focus(); }, 60);
+  }
+
+  function envoyer(e) {
+    e.preventDefault();
+    var f = e.target;
+    var v = function (n) { return f.querySelector('[name="' + n + '"]').value.trim(); };
+    var bouton = f.querySelector('.rdv-valider');
+    var erreur = f.querySelector('.rdv-erreur');
+    erreur.hidden = true;
+    bouton.disabled = true; bouton.textContent = T.envoi;
+    fetch(API + 'book.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email'), company: v('company'),
+        date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr' })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, statut: r.status, d: d }; });
+    }).then(function (r) {
+      bouton.disabled = false; bouton.textContent = T.confirmer;
+      if (r.ok && r.d && r.d.ok) {
+        // l'heure est prise : on la retire pour la suite
+        (dispo.taken[ymd(jourChoisi)] = dispo.taken[ymd(jourChoisi)] || []).push(heureChoisie);
+        boite.querySelector('.rdv-fait-texte').textContent = T.faitTexte(v('firstname'), longue(jourChoisi) + T.a + heureChoisie);
+        etape('fait');
+        boite.querySelector('.rdv-fait .rdv-etape-titre').focus();
+        f.reset();
+      } else {
+        if (r.statut === 409) {   // jour ou heure pris entre-temps : on les retire avant que le visiteur en choisisse un autre
+          (dispo.taken[ymd(jourChoisi)] = dispo.taken[ymd(jourChoisi)] || []).push(heureChoisie);
+          choisirJour(jourChoisi);
+        }
+        erreur.textContent = (r.d && r.d.error) || T.echec;
+        erreur.hidden = false;
+      }
+    }).catch(function () {
+      bouton.disabled = false; bouton.textContent = T.confirmer;
+      erreur.textContent = T.reseau;
+      erreur.hidden = false;
+    });
+  }
+
+  function ouvrir() {
+    if (!boite) construire();
+    if (boite.open) return;
+    dernierFocus = document.activeElement;
+    jourChoisi = heureChoisie = null;
+    var auj = new Date();
+    vue = new Date(auj.getFullYear(), auj.getMonth(), 1);
+    boite.querySelector('.rdv-creneaux').classList.remove('est-ouvert');
+    boite.querySelector('.rdv-creneaux-titre').textContent = T.aide;
+    boite.querySelector('.rdv-heures').innerHTML = '';
+    etape('choix');
+    dessinerMois();
+    document.documentElement.classList.add('rdv-ouvert');
+    boite.showModal();
+    chargerDispo().then(function () {
+      // si ce mois n'a plus aucun jour libre, on montre directement le suivant
+      var d = new Date(); d.setHours(0, 0, 0, 0);
+      var finMois = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+      var libre = false;
+      for (; d <= finMois; d.setDate(d.getDate() + 1)) if (jourOuvert(d)) { libre = true; break; }
+      if (!libre && !jourChoisi) vue = new Date(vue.getFullYear(), vue.getMonth() + 1, 1);
+      if (jourChoisi) choisirJour(jourChoisi); else dessinerMois();
+    });
+  }
+  function fermer() { if (boite && boite.open) boite.close(); }
+  function apresFermeture() {
+    document.documentElement.classList.remove('rdv-ouvert');
+    if (location.hash === '#rdv') history.replaceState(null, '', location.pathname + location.search);
+    if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
+  }
+
+  window.finalynOpenCal = ouvrir;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.btn-rdv, [data-rdv], a[href="#rdv"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    ouvrir();
+  });
+  function depuisAdresse() { if (location.hash === '#rdv') ouvrir(); }
+  window.addEventListener('hashchange', depuisAdresse);
+  depuisAdresse();
+})();

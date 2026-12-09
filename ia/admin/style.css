@@ -1,4 +1,4 @@
-/* ===== Back-office finalyn.ia ===== */
+/* ===== Administration Finalyn ===== */
 :root {
   --bg: #f4f1ea; --paper: #fff; --line: #e6e1d8; --ink: #14130f; --soft: #4a463f;
   --muted: #837d72; --purple: #8b5cf6; --purple-d: #7c4def; --lilac: #efeaf9;
@@ -161,3 +161,16 @@ button.btn:hover { border-color: var(--purple); color: var(--purple-d); }
   .conv-preview { display: none; }
   .cal-cell { min-height: 58px; }
 }
+
+/* Agendas relies (calendar.php) */
+.agenda-ligne { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: .9rem; padding: .9rem 0; border-top: 1px solid var(--line); }
+.agenda-ligne:first-of-type { border-top: 0; padding-top: 0; }
+.agenda-ligne input[type="text"] { width: 100%; }
+.agenda-etat { margin: .45rem 0 0; font-size: .85rem; color: var(--muted); }
+.agenda-etat.ok { color: var(--green); }
+.agenda-etat.err { color: var(--danger); }
+.agenda-retirer { display: inline-flex !important; align-items: center; gap: .4rem; margin-top: .4rem; font-size: .82rem !important; font-weight: 400 !important; color: var(--muted); }
+.agenda-aide { margin-top: 1rem; font-size: .9rem; }
+.agenda-aide summary { cursor: pointer; font-weight: 500; }
+.agenda-aide ul { margin: .7rem 0 .6rem 1.1rem; display: grid; gap: .45rem; line-height: 1.5; }
+@media (max-width: 700px) { .agenda-ligne { grid-template-columns: 1fr; } }

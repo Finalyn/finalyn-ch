@@ -1,19 +1,16 @@
 # ===================================================================
-# finalyn.ch — hub studio (statique + PHP pour /ia/api)
+# finalyn.ch : site de Finalyn (pages statiques)
+# + serveur des rendez-vous en PHP sous /ia/api/ et administration sous /ia/admin/
+#   (restés à leur place : leur base et leur configuration secrète sont sur le serveur, à côté).
+# Le site est GÉNÉRÉ ailleurs (dossier hero-alpes : outils/generer_pages.py puis outils/publier.py) :
+# ne pas modifier les pages à la main ici. Ce fichier-ci est tenu à la main.
 # ===================================================================
 RewriteEngine On
 
-# --- 0) Ancien sous-domaine ia.finalyn.ch -> finalyn.ch/ia (301, chemins conservés) ---
-#     ia.finalyn.ch/blog/x -> finalyn.ch/ia/blog/x , etc.
-#     (ne fonctionne que si ia.finalyn.ch pointe encore vers CET hébergement)
+# --- 0) Anciens domaines -> finalyn.ch (301, chemins conservés) ---
+#     ia.finalyn.ch/blog/x -> finalyn.ch/blog/x (le site de l'ancien sous-domaine est maintenant à la racine)
 RewriteCond %{HTTP_HOST} ^(www\.)?ia\.finalyn\.ch$ [NC]
-RewriteRule ^(.*)$ https://finalyn.ch/ia/$1 [R=301,L]
-
-# --- 0b) Ancien domaine finalyn.com -> finalyn.ch (canonique, chemins conservés) ---
-#     Évite le doublon finalyn.com / finalyn.ch. L'ancienne page IA part direct sur /ia.
-#     (ne s'applique que si finalyn.com pointe vers CET hébergement)
-RewriteCond %{HTTP_HOST} ^(www\.)?finalyn\.com$ [NC]
-RewriteRule ^services/automatisation/?$ https://finalyn.ch/ia/ [R=301,L]
+RewriteRule ^(.*)$ https://finalyn.ch/$1 [R=301,L]
 RewriteCond %{HTTP_HOST} ^(www\.)?finalyn\.com$ [NC]
 RewriteRule ^(.*)$ https://finalyn.ch/$1 [R=301,L]
 
@@ -21,37 +18,43 @@ RewriteRule ^(.*)$ https://finalyn.ch/$1 [R=301,L]
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-# --- 2) (optionnel) www -> non-www : décommenter si tu utilises www.finalyn.ch
+# --- 2) www -> sans www ---
 RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 
-# --- 2b) URLs propres : retirer index.html de l'URL ---
+# --- 2b) Adresses propres : retirer index.html ---
 RewriteCond %{THE_REQUEST} \s/+(.+/)?index\.html[\s?] [NC]
 RewriteRule ^(.+/)?index\.html$ /%1 [R=301,L]
 
-# --- 2c) Offre « écoles privées » retirée pour l'instant (décembre 2026) : redirection TEMPORAIRE (302)
-#     Pour la remettre : restaurer les pages depuis Git et supprimer ces trois lignes.
-RewriteRule ^ia/services/formation-ecoles\.html$ /ia/services/formation.html [R=302,L]
-RewriteRule ^ia/en/services/formation-ecoles\.html$ /ia/en/services/formation.html [R=302,L]
-RewriteRule ^ia/blog/charte-usage-ia-ecole-privee\.html$ /ia/blog/ [R=302,L]
+# --- 3) Administration : finalyn.ch/admin mène au back-office ---
+RewriteRule ^admin/?$ /ia/admin/ [R=302,L]
 
-# --- 3) Redirections 301 des anciennes URLs (ex-site React) ---
-#     Préserve le SEO des pages déjà indexées et évite les 404.
+# --- 4) Pages de l'ancien site sans équivalent -> la page la plus proche (301), avec ou sans /ia devant ---
+RewriteRule ^(?:ia/)?services/(?:agents-ia|automatisation|integrations|personnalisation)\.html$ /services/implementation.html [R=301,L]
+RewriteRule ^(?:ia/)?services/audit\.html$ /services/conseil.html [R=301,L]
+RewriteRule ^(?:ia/)?solutions/.*$ /services/implementation.html [R=301,L]
+RewriteRule ^(?:ia/)?en/services/(?:agents-ia|automatisation|integrations|personnalisation)\.html$ /en/services/implementation.html [R=301,L]
+RewriteRule ^(?:ia/)?en/services/audit\.html$ /en/services/conseil.html [R=301,L]
+RewriteRule ^(?:ia/)?en/solutions/.*$ /en/services/implementation.html [R=301,L]
+RewriteRule ^(?:ia/)?services/formation-ecoles\.html$ /services/formation.html [R=301,L]
+RewriteRule ^(?:ia/)?en/services/formation-ecoles\.html$ /en/services/formation.html [R=301,L]
+RewriteRule ^services/automatisation/?$ / [R=301,L]
 
-# Ancienne page service IA -> nouvelle agence finalyn.ch/ia (en ligne)
-RewriteRule ^services/automatisation/?$ /ia/ [R=301,L]
+# --- 5) Ancien site finalyn.ch/ia (jusqu'en décembre 2026) : les mêmes pages, à la racine (301) ---
+#     Sauf le serveur des rendez-vous et l'administration, qui restent sous /ia/.
+RewriteRule ^ia/?$ / [R=301,L]
+RewriteRule ^ia/(?!(?:api|admin)(?:/|$))(.*)$ /$1 [R=301,L]
 
-# Anciennes pages services / projets (plus de page dédiée pour l'instant) -> accueil
-RewriteRule ^(services|projets)(/.*)?$ / [R=301,L]
+# --- 6) Anciennes pages du hub et de l'ancien site React -> accueil ---
+RewriteRule ^(?:web|studio|projets)(?:/.*)?$ / [R=301,L]
+RewriteRule ^(?:devis|demande-audit|conditions-utilisation)/?$ / [R=301,L]
+RewriteRule ^mentions-legales/?$ /mentions-legales.html [R=301,L]
 
-# Anciens parcours devis / audit / pages légales -> accueil
-RewriteRule ^(devis|demande-audit|mentions-legales|conditions-utilisation)/?$ / [R=301,L]
+# --- 7) Page introuvable personnalisée ---
+ErrorDocument 404 /404.html
 
-# Ancien admin React -> accueil (l'admin du pôle IA est sur /ia/admin)
-RewriteRule ^admin/?$ / [R=301,L]
-
-# --- 4) Performance : cache navigateur + compression ---
-#     Les pages HTML sont toujours revalidees (mises a jour visibles tout de suite).
+# --- 8) Performance : cache navigateur + compression ---
+#     Les pages HTML sont toujours revalidées (mises à jour visibles tout de suite).
 #     Polices : 1 an (fichiers immuables). Images : 30 jours. CSS / JS : 1 jour.
 <IfModule mod_expires.c>
   ExpiresActive On

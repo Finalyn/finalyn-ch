@@ -1,0 +1,303 @@
+/* Finalyn : pages intérieures (blog, articles, services, pages légales), en plus de site.css.
+   Même grammaire que l'accueil : des cadres arrondis gris ou blancs, des titres en deux tons,
+   le menu dans le premier cadre comme dans le héros. */
+
+/* ---------- Premier cadre : le menu, puis l'en-tête de la page ---------- */
+.page-tete {
+  margin: var(--frame);
+  border-radius: var(--radius);
+  background: #f1f1f2;
+  overflow: hidden;
+}
+.page-tete-corps { padding: clamp(48px, 6vw, 96px) var(--pad) clamp(40px, 5vw, 72px); }
+.site-nav { padding-left: var(--pad); padding-right: var(--pad); }
+
+.fil { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+.fil a { color: var(--text); }
+.fil a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.page-titre { font-size: clamp(38px, 4.4vw, 72px); font-weight: 500; line-height: 1.03; letter-spacing: -.04em; }
+.page-titre .line { display: block; }
+.page-titre .muted { color: var(--muted); }
+.page-chapeau { margin-top: 22px; max-width: 34em; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.55; color: var(--text); }
+
+/* ---------- Liste des articles ---------- */
+.blog-index .blog-haut { align-items: end; }
+.blog-index .blog-titre { font-size: clamp(38px, 4.4vw, 72px); letter-spacing: -.04em; }
+.blog-grille--toutes { margin-top: clamp(36px, 4vw, 60px); }
+@media (max-width: 1100px) {
+  .blog-grille--toutes {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    margin: clamp(32px, 3.6vw, 52px) 0 0;
+    padding: 0;
+  }
+}
+@media (max-width: 640px) {
+  .blog-grille--toutes { grid-template-columns: 1fr; }
+}
+
+/* ---------- Article ---------- */
+.billet-tete {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+}
+.billet-titre { margin-top: 18px; font-size: clamp(32px, 3.4vw, 56px); font-weight: 500; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+.billet-chapeau { margin-top: 20px; max-width: 34em; font-size: clamp(15px, 1.15vw, 17.5px); line-height: 1.6; color: var(--text); }
+.billet-meta { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13.5px; color: var(--muted); }
+.billet-meta .team-faces img { width: 30px; height: 30px; border-color: #f1f1f2; }
+.billet-meta .team-faces img + img { margin-left: -9px; }
+.billet-meta strong { color: var(--ink); font-weight: 600; }
+.billet-image { overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 10; background: #e4e4e7; }
+.billet-image img { width: 100%; height: 100%; object-fit: cover; }
+
+/* corps de l'article : le texte à gauche (même départ que l'en-tête), le sommaire et la question à côté */
+.billet {
+  display: grid;
+  grid-template-columns: minmax(200px, 270px) minmax(0, 46rem);
+  gap: clamp(40px, 6vw, 112px);
+  align-items: start;
+  padding: clamp(48px, 6vw, 96px) calc(var(--frame) + var(--pad)) clamp(56px, 6vw, 96px);
+}
+.billet-cote { position: sticky; top: 28px; }
+.sommaire-titre { font-size: 12.5px; font-weight: 600; letter-spacing: .02em; color: var(--ink); }
+.sommaire ol { margin-top: 14px; list-style: none; border-left: 1px solid var(--line); }
+.sommaire a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 0 6px 16px;
+  border-left: 2px solid transparent;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  transition: color .2s, border-color .2s;
+}
+.sommaire a:hover { color: var(--ink); }
+.sommaire a.est-lu { color: var(--ink); border-left-color: var(--ink); }
+.billet-question { margin-top: 32px; padding: 20px; border-radius: 18px; background: #f4f4f5; }
+.billet-question .team-faces img { border-color: #f4f4f5; }
+.billet-question p { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.billet-question strong { display: block; color: var(--ink); font-weight: 600; }
+.billet-wa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  height: 42px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: border-color .2s;
+}
+.billet-wa:hover { border-color: #c4c4cc; }
+.billet-mail { display: block; margin-top: 10px; text-align: center; font-size: 13px; color: var(--text); }
+.billet-mail:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+.billet-corps,
+.texte-legal {
+  font-size: clamp(16px, 1.15vw, 17.5px);
+  line-height: 1.75;
+  color: var(--text);
+}
+.texte-legal { max-width: 46rem; padding: clamp(48px, 6vw, 96px) calc(var(--frame) + var(--pad)) clamp(56px, 6vw, 96px); }
+.billet-corps > * + *, .texte-legal > * + * { margin-top: 1.1em; }
+/* le premier paragraphe sert de chapeau */
+.billet-corps > p:first-child { font-size: 1.2em; line-height: 1.6; color: var(--ink); letter-spacing: -.01em; }
+.billet-corps h2, .texte-legal h2 {
+  margin-top: 2.2em;
+  padding-top: 1.1em;
+  border-top: 1px solid var(--line);
+  font-size: clamp(24px, 2vw, 30px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -.03em;
+  color: var(--ink);
+  scroll-margin-top: 24px;
+}
+.billet-corps h3, .texte-legal h3 { margin-top: 1.9em; font-size: clamp(18px, 1.35vw, 20px); font-weight: 600; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.billet-corps h2 + *, .billet-corps h3 + *, .texte-legal h2 + *, .texte-legal h3 + * { margin-top: .7em; }
+.billet-corps strong, .texte-legal strong { color: var(--ink); font-weight: 600; }
+.billet-corps a, .texte-legal a { color: var(--ink); text-decoration: underline; text-decoration-color: #c4c4cc; text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.billet-corps a:hover, .texte-legal a:hover { text-decoration-color: var(--ink); }
+.billet-corps ul, .billet-corps ol, .texte-legal ul, .texte-legal ol { padding-left: 1.3em; }
+.billet-corps li + li, .texte-legal li + li { margin-top: .5em; }
+.billet-corps li::marker, .texte-legal li::marker { color: var(--muted); }
+.billet-corps .callout {
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: #f4f4f5;
+  font-size: .95em;
+  line-height: 1.65;
+}
+.billet-corps .article-update { font-size: .9em; color: var(--muted); }
+.billet-corps .tableau { overflow-x: auto; }
+.billet-corps table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .9em; line-height: 1.5; }
+.billet-corps th { padding: 12px 14px 12px 0; text-align: left; font-weight: 600; color: var(--ink); border-bottom: 1px solid #d4d4d8; vertical-align: bottom; }
+.billet-corps td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.billet-corps pre { overflow-x: auto; padding: 18px 22px; border-radius: 14px; background: #f4f4f5; font-size: .85em; line-height: 1.6; }
+.billet-corps code { font-family: ui-monospace, 'SF Mono', Consolas, monospace; font-size: .92em; }
+
+/* « À lire aussi » : le bandeau du blog de l'accueil */
+.blog--suite .blog-titre { font-size: clamp(30px, 2.8vw, 46px); }
+
+@media (max-width: 1100px) {
+  .billet-tete { grid-template-columns: 1fr; }
+  .billet-image { max-width: 760px; }
+  /* plus étroit : le texte seul, la question passe sous l'article, sans le sommaire */
+  .billet { grid-template-columns: minmax(0, 46rem); }
+  .billet-cote { position: static; order: 2; max-width: 30rem; }
+  .sommaire { display: none; }
+  .billet-question { margin-top: 0; }
+}
+
+/* ---------- Pages légales ---------- */
+.texte-legal h2:first-child { margin-top: 0; }
+.texte-legal .maj { font-size: .9em; color: var(--muted); }
+
+/* ---------- Pages services (Former, Conseiller, Implémenter) ---------- */
+/* Les mêmes briques que l'accueil : en-tête gris avec l'illustration du service dans un cadre noir,
+   sections blanches, une section noire comme celle des services, la FAQ et le bas de page. */
+.service-tete { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 4vw, 72px); align-items: center; }
+.service-tete .page-titre { margin-top: 18px; text-wrap: balance; }
+.service-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 34px; }
+.service-actions .hero-team { margin-top: 0; }
+.service-illus { display: grid; place-items: center; aspect-ratio: 5 / 4; padding: clamp(28px, 4vw, 60px); border-radius: 22px; background: var(--ink); }
+.service-illus img { width: 100%; height: 100%; object-fit: contain; opacity: .9; }
+.service-points { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 24px; list-style: none; font-size: 14px; font-weight: 500; color: var(--ink); }
+.service-points li { display: flex; align-items: center; gap: 9px; }
+.service-points li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+
+.service-section { padding: clamp(56px, 7vw, 112px) calc(var(--frame) + var(--pad)); }
+/* deux sections blanches qui se suivent : un seul écart, pas deux */
+.service-section + .service-section, .faq + .service-section { padding-top: 0; }
+.service-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: start; }
+.service-titre { font-size: clamp(32px, 3vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; }
+.service-titre .line { display: block; }
+.service-titre .muted { color: var(--muted); }
+.service-texte p { max-width: 36em; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.6; color: var(--text); }
+.service-texte p + p { margin-top: 1em; }
+.service-texte strong { color: var(--ink); font-weight: 600; }
+
+/* cartes grises : formats, situations, exemples */
+.service-cartes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: clamp(36px, 4vw, 60px); list-style: none; }
+.service-cartes--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.service-carte { display: flex; flex-direction: column; min-height: 190px; padding: clamp(22px, 2vw, 30px); border-radius: 22px; background: #f4f4f5; }
+.service-carte h3 { font-size: clamp(19px, 1.45vw, 22px); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.service-carte p { margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: var(--text); }
+.service-logos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.service-logos img { box-sizing: content-box; width: auto; height: 22px; max-width: 96px; padding: 9px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(11, 11, 12, .06); }
+.service-logos img.mot { height: 15px; padding: 12.5px 12px; }   /* logos en toutes lettres : une tuile plus large */
+
+/* section noire : ce qui est compris */
+.service-sombre {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 4vw, 64px);
+  margin: 0 var(--frame) var(--frame);
+  padding: clamp(56px, 7vw, 104px) var(--pad);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+}
+.service-sombre .service-titre .muted { color: #6f6f78; }
+.service-sombre .service-texte p { margin-top: 22px; color: #a1a1aa; }
+.service-liste { list-style: none; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+.service-liste li {
+  display: grid;
+  grid-template-columns: 13em minmax(0, 1fr);
+  gap: 20px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  font-size: 15px;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+.service-liste strong { color: #fff; font-weight: 500; }
+
+/* déroulé : des étapes nommées sur une ligne, sans numéros */
+.etapes { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); margin-top: clamp(36px, 4vw, 60px); list-style: none; }
+.etape { position: relative; padding: 30px 24px 0 0; border-top: 1px solid #d4d4d8; }
+.etape::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.etape h3 { font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.etape .duree { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.etape p { margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: var(--text); }
+
+/* deux blocs gris côte à côte, alignés sur les cadres de la page */
+.service-section--cadre { padding-left: var(--frame); padding-right: var(--frame); }
+.service-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.service-duo > div { padding: clamp(28px, 3.4vw, 56px); border-radius: var(--radius); background: #f1f1f2; }
+.service-duo .service-titre { font-size: clamp(26px, 2.3vw, 38px); }
+.service-duo .service-texte { margin-top: 18px; }
+.service-liste--clair { margin-top: 26px; border-bottom-color: #dcdce0; }
+.service-liste--clair li { grid-template-columns: 11em minmax(0, 1fr); border-top-color: #dcdce0; font-size: 14.5px; color: var(--text); }
+.service-liste--clair strong { color: var(--ink); font-weight: 600; }
+
+/* une rangée de deux photos de personnes au travail (demande de Jack : plus d'humains dans les pages) */
+.service-photos { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; }
+.service-photos img { width: 100%; height: clamp(240px, 30vw, 460px); object-fit: cover; border-radius: var(--radius); background: #e4e4e7; }
+@media (max-width: 640px) {
+  .service-photos { grid-template-columns: 1fr; }
+  .service-photos img { height: 240px; }
+}
+
+/* l'interlocuteur (page Conseiller) */
+.interlocuteur { display: flex; align-items: center; gap: 18px; margin-top: 30px; }
+.interlocuteur img { flex: none; width: 68px; height: 68px; border-radius: 50%; object-fit: cover; }
+.interlocuteur p { font-size: 14.5px; line-height: 1.5; color: var(--text); }
+.interlocuteur strong { display: block; font-size: 16px; font-weight: 600; color: var(--ink); }
+
+/* la FAQ du service garde le blanc de la page */
+.service-faq { padding-top: 0; }
+
+/* les deux autres services */
+.autres-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: clamp(32px, 3.5vw, 52px); list-style: none; }
+.autre-service a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36%;
+  gap: 20px;
+  align-items: center;
+  height: 100%;
+  padding: clamp(24px, 2.4vw, 36px);
+  border-radius: 22px;
+  background: var(--ink);
+  color: #fff;
+  transition: background .3s;
+}
+.autre-service a:hover { background: #1d1d20; }
+.autre-service a:focus-visible { outline: 3px solid rgba(11, 11, 12, .35); outline-offset: 3px; }
+.autre-service h3 { font-size: clamp(26px, 2.2vw, 34px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; }
+.autre-service p { margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: #a1a1aa; }
+.autre-service .lien { display: inline-block; margin-top: 18px; font-size: 14.5px; font-weight: 500; }
+.autre-service .lien span { display: inline-block; transition: transform .3s var(--ressort); }
+.autre-service a:hover .lien span { transform: translateX(4px); }
+.autre-service img { width: 100%; height: clamp(130px, 13vw, 190px); object-fit: contain; opacity: .9; }
+
+@media (max-width: 1280px) {
+  .service-cartes--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 1100px) {
+  .service-tete, .service-haut, .service-sombre, .service-duo { grid-template-columns: 1fr; }
+  .service-illus { max-width: 560px; aspect-ratio: 16 / 10; }
+  .service-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .etapes { grid-template-columns: 1fr; }
+  .etape { padding: 0 0 28px 30px; border-top: 0; border-left: 1px solid #d4d4d8; }
+  .etape::before { top: 6px; left: -5px; }
+  .etape:last-child { padding-bottom: 0; border-left-color: transparent; }
+  .autres-services { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .service-cartes, .service-cartes--4 { grid-template-columns: 1fr; }
+  .service-carte { min-height: 0; }
+  .service-liste li { grid-template-columns: 1fr; gap: 4px; }
+  .autre-service a { grid-template-columns: 1fr; }
+  .autre-service img { order: -1; height: 150px; }
+}
+.texte-legal .maj + h2 { margin-top: 1.2em; }

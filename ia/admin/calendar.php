@@ -1,13 +1,47 @@
 <?php
 require __DIR__ . '/boot.php';
 require_once __DIR__ . '/../api/mail.php';
+require_once __DIR__ . '/../api/agendas.php';
 
 // ---------- Actions ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $back = 'calendar.php' . (!empty($_POST['m']) ? '?m=' . urlencode($_POST['m']) : '');
     if (!finalyn_csrf_ok($_POST['csrf'] ?? '')) { admin_flash_set('Jeton invalide.', true); admin_redirect($back); }
     $a = $_POST['action'] ?? '';
-    if ($a === 'cancel_booking' && !empty($_POST['id'])) {
+    if ($a === 'save_agendas' || $a === 'test_agendas') {
+        $back .= '#agendas';
+        if ($a === 'save_agendas') {
+            // Les lignes du formulaire suivent l'ordre de finalyn_agendas(), plus une ligne vide pour ajouter quelqu'un.
+            $anciens = finalyn_agendas();
+            $noms = is_array($_POST['nom'] ?? null) ? $_POST['nom'] : [];
+            $urls = is_array($_POST['url'] ?? null) ? $_POST['url'] : [];
+            $retirer = array_flip(is_array($_POST['retirer'] ?? null) ? $_POST['retirer'] : []);
+            $liste = []; $refusees = [];
+            foreach ($noms as $i => $nom) {
+                $nom = trim(mb_substr((string)$nom, 0, 40));
+                $nouvelle = trim((string)($urls[$i] ?? ''));
+                $garde = isset($retirer[(string)$i]) ? '' : ($anciens[$i]['url'] ?? '');
+                if ($nom === '' && $nouvelle === '' && $garde === '') continue;
+                if ($nom === '') $nom = 'Agenda ' . ($i + 1);
+                if ($nouvelle !== '') {
+                    $ok = finalyn_agenda_url_ok($nouvelle);
+                    if ($ok) $garde = $ok; else $refusees[] = $nom;
+                }
+                $liste[] = ['nom' => $nom, 'url' => $garde];
+            }
+            finalyn_agendas_save($liste);
+        }
+        // relecture immediate, pour dire tout de suite si l'adresse marche
+        $occ = finalyn_agendas_occupe(time(), time() + 30 * 86400, true);
+        $msg = []; $err = false;
+        foreach ($occ['etats'] as $e) {
+            if (empty($e['relie'])) continue;
+            if (!empty($e['ok'])) $msg[] = $e['nom'] . ' : agenda lu, ' . $e['plages'] . ' plage(s) occupée(s) sur les 30 prochains jours.';
+            else { $msg[] = $e['nom'] . ' : ' . $e['erreur']; $err = true; }
+        }
+        if (!empty($refusees)) { $msg[] = 'Adresse refusée pour ' . implode(', ', $refusees) . ' : collez le lien complet, qui commence par https:// ou webcal://.'; $err = true; }
+        admin_flash_set(($a === 'save_agendas' ? 'Agendas enregistrés. ' : '') . ($msg ? implode(' ', $msg) : 'Aucun agenda relié.'), $err);
+    } elseif ($a === 'cancel_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='cancelled' WHERE id=?")->execute([(int)$_POST['id']]);
         if ($row) finalyn_booking_notify('cancel_admin', $row);
@@ -74,6 +108,29 @@ $bk->execute([$todayStr]); $upcoming = $bk->fetchAll(PDO::FETCH_ASSOC);
 $bs = $pdo->prepare("SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ? ORDER BY slot_date, slot_time");
 $bs->execute([$todayStr]); $blockedSlots = $bs->fetchAll(PDO::FETCH_ASSOC);
 
+// Agendas relies : etat de chacun (lecture en cache, relue toutes les 5 minutes)
+$agendas = finalyn_agendas();
+$agEtats = finalyn_agendas_occupe(time(), time() + 30 * 86400)['etats'];
+$tzAff = new DateTimeZone(FINALYN_AGENDA_TZ);
+$joursCourts = [1 => 'lun.', 2 => 'mar.', 3 => 'mer.', 4 => 'jeu.', 5 => 'ven.', 6 => 'sam.', 7 => 'dim.'];
+function agenda_plage_txt($p, $tz, $jours) {
+    $d = (new DateTime('@' . $p[0]))->setTimezone($tz);
+    $f = (new DateTime('@' . $p[1]))->setTimezone($tz);
+    $memeJour = $d->format('Y-m-d') === $f->format('Y-m-d') || ($f->format('H:i') === '00:00' && $p[1] - $p[0] <= 86400);
+    if ($d->format('H:i') === '00:00' && $f->format('H:i') === '00:00') {
+        return $jours[(int)$d->format('N')] . ' ' . $d->format('d.m') . ($p[1] - $p[0] > 86400 ? ' au ' . (clone $f)->modify('-1 day')->format('d.m') : '') . ', toute la journée';
+    }
+    return $jours[(int)$d->format('N')] . ' ' . $d->format('d.m') . ' ' . $d->format('H:i') . '–' . ($memeJour ? '' : $f->format('d.m') . ' ') . $f->format('H:i');
+}
+function agenda_il_y_a($ts) {
+    if (!$ts) return '';
+    $s = max(0, time() - $ts);
+    if ($s < 90) return 'à l\'instant';
+    if ($s < 3600) return 'il y a ' . round($s / 60) . ' min';
+    if ($s < 86400) return 'il y a ' . round($s / 3600) . ' h';
+    return 'il y a ' . round($s / 86400) . ' jour(s)';
+}
+
 admin_header('calendar', 'Calendrier');
 flash_render();
 ?>
@@ -112,6 +169,62 @@ flash_render();
     <?php endfor; ?>
   </div>
   <p class="field-help">Gris = jour non ouvre · rose = jour bloque · pastille = nombre de RDV. Un jour se bloque/debloque directement sur sa case.</p>
+</div>
+
+<div class="adm-block card" id="agendas">
+  <h2>Agendas reliés</h2>
+  <p class="field-help">Reliez ici vos agendas (Google, Outlook, Infomaniak, iCloud…) : le site les relit toutes les 5 minutes, et une heure n'est proposée aux clients que si <strong>toutes les personnes reliées sont libres</strong>. Seules les plages occupées sont lues, jamais le titre ni le contenu de vos rendez-vous. Les événements marqués « disponible » ne bloquent rien.</p>
+  <form method="post" class="adm-form agendas-form" style="margin-top:1rem;max-width:none" autocomplete="off">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="save_agendas">
+    <?php foreach (array_merge($agendas, [['nom' => '', 'url' => '']]) as $i => $ag):
+      $e = $agEtats[$i] ?? null; $nouveau = $i >= count($agendas); ?>
+      <div class="agenda-ligne">
+        <div class="agenda-nom">
+          <label for="ag-nom-<?= $i ?>"><?= $nouveau ? 'Ajouter une personne' : 'Prénom' ?></label>
+          <input type="text" id="ag-nom-<?= $i ?>" name="nom[]" value="<?= h($ag['nom']) ?>" maxlength="40" <?= $nouveau ? 'placeholder="Prénom"' : '' ?>>
+        </div>
+        <div class="agenda-url">
+          <label for="ag-url-<?= $i ?>">Adresse privée de l'agenda (format iCal)</label>
+          <input type="text" inputmode="url" id="ag-url-<?= $i ?>" name="url[]" value="" spellcheck="false"
+                 placeholder="<?= $ag['url'] !== '' ? h('Reliée : ' . finalyn_agenda_url_masquee($ag['url']) . ' (laisser vide pour la garder)') : 'https://… ou webcal://…' ?>">
+          <?php if ($ag['url'] !== '' && $e): ?>
+            <p class="agenda-etat <?= !empty($e['ok']) ? 'ok' : 'err' ?>">
+              <?php if (!empty($e['ok'])): ?>
+                Relié, lu <?= h(agenda_il_y_a($e['lu_le'])) ?> · <?= (int)$e['plages'] ?> plage(s) occupée(s) sur les 30 prochains jours
+              <?php else: ?>
+                Problème : <?= h($e['erreur']) ?>
+                <?= !empty($e['copie']) ? ' On utilise la dernière copie lue ' . h(agenda_il_y_a($e['lu_le'])) . '.' : ' Cet agenda n\'est pas pris en compte tant qu\'il ne répond pas.' ?>
+              <?php endif; ?>
+            </p>
+            <?php if (!empty($e['apercu'])): ?>
+              <p class="field-help">Prochaines : <?= h(implode(' · ', array_map(function ($p) use ($tzAff, $joursCourts) { return agenda_plage_txt($p, $tzAff, $joursCourts); }, $e['apercu']))) ?></p>
+            <?php endif; ?>
+            <label class="agenda-retirer"><input type="checkbox" name="retirer[]" value="<?= $i ?>"> Délier cet agenda</label>
+          <?php elseif (!$nouveau): ?>
+            <p class="agenda-etat">Pas encore relié.</p>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endforeach; ?>
+    <div class="adm-actions">
+      <button class="btn dark" type="submit">Enregistrer</button>
+    </div>
+  </form>
+  <form method="post" style="margin-top:.6rem">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="test_agendas">
+    <button class="btn ghost" type="submit">Relire les agendas maintenant</button>
+  </form>
+  <details class="agenda-aide">
+    <summary>Où trouver l'adresse privée de mon agenda ?</summary>
+    <ul>
+      <li><strong>Google Agenda</strong> (sur ordinateur) : Paramètres (roue dentée), cliquez sur votre agenda dans la colonne de gauche, section « Intégrer l'agenda », copiez l'<em>Adresse secrète au format iCal</em>.</li>
+      <li><strong>Outlook / Microsoft 365</strong> (Outlook sur le web) : Paramètres, Calendrier, Calendriers partagés, « Publier un calendrier » : choisissez l'agenda et « Peut afficher quand je suis occupé », cliquez sur Publier, puis copiez le lien <em>ICS</em>. Si l'option manque, votre administrateur Microsoft 365 doit autoriser la publication.</li>
+      <li><strong>Infomaniak</strong> : dans l'agenda, ouvrez les options de partage et copiez le lien de partage au format <em>ICS</em> (lecture seule).</li>
+      <li><strong>Apple iCloud</strong> : sur iPhone, app Calendrier, « Calendriers » en bas, touchez ⓘ à côté de l'agenda, activez « Calendrier public », puis « Partager le lien » et « Copier ». Sur Mac, clic droit sur l'agenda dans la colonne de gauche, « Partager le calendrier », cochez « Calendrier public » et copiez l'adresse. Un lien par agenda : si vous en avez plusieurs (Domicile, Travail…), reliez chacun sur sa propre ligne. Les calendriers auxquels vous êtes seulement abonné (celui du Finalyn Hub, par exemple) ne passent pas par ce lien : reliez-les directement.</li>
+      <li><strong>Finalyn Hub</strong> : page Calendrier, bouton « S'abonner », copiez le lien. Les jours de télétravail ne bloquent rien, les congés et absences bloquent la journée.</li>
+    </ul>
+    <p class="field-help">Ces adresses donnent accès à votre agenda : ne les partagez nulle part ailleurs. Elles restent sur le serveur et ne sont jamais montrées aux visiteurs du site. Pour couper l'accès, cochez « Délier cet agenda » ou réinitialisez l'adresse dans votre agenda.</p>
+  </details>
 </div>
 
 <div class="adm-block">

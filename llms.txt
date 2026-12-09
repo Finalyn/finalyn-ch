@@ -1,42 +1,41 @@
-# Finalyn — Studio digital suisse
+# Finalyn
 
-> Finalyn est un studio digital suisse basé à Rolle (canton de Vaud, Suisse). Il réunit plusieurs expertises complémentaires sous une même marque : web et applications, intelligence artificielle, marketing digital et automatisation. Finalyn accompagne les PME, indépendants, startups et associations de Suisse romande et de la francophonie, de l'idée jusqu'au produit livré. Finalyn est à la fois une agence (services sur mesure pour ses clients) et un studio (qui crée et commercialise ses propres produits).
+> Agence IA basée à Rolle (Vaud), active dans toute la Suisse romande. On forme vos équipes, on vous conseille et on met l'IA en place dans vos outils.
 
-## À propos
+- Premier rendez-vous : audit offert de 30 minutes en visio, sans engagement : https://finalyn.ch/rdv/
+- Téléphone : +41 79 639 36 84 ; adresse e-mail dans les mentions légales : https://finalyn.ch/mentions-legales.html
+- Données : hébergement en Suisse ou 100 % local, au choix ; conformité nLPD et RGPD ; accord de traitement des données (DPA) fourni à chaque mission.
+- Équipe : Jack Guisolan (Fondateur, consultant IA) et Tania Monla (Business Developer).
+- Site en anglais : https://finalyn.ch/en/
 
-- **Nom** : Finalyn (studio)
-- **Localisation** : Rolle, Vaud, Suisse
-- **Zone d'intervention** : toute la Suisse romande (Vaud, Genève, Fribourg, Neuchâtel, Valais), en remote pour la francophonie
-- **Contact** : contact@finalyn.ch · +41 79 639 36 84
-- **Site** : https://finalyn.ch/
-- **LinkedIn** : https://www.linkedin.com/company/finalyn
-- **Instagram** : https://www.instagram.com/finalyn.ch/
+## Services
 
-## Les expertises du studio
+- [Formation IA en entreprise, en équipe ou individuelle](https://finalyn.ch/services/formation.html) : Formation IA en entreprise en Suisse romande, en équipe ou individuelle : sur vos cas d'usage réels, on construit les outils avec vous au fil de plusieurs séances. Sur site ou en visio.
+- [Conseil IA pour dirigeants et PME](https://finalyn.ch/services/conseil.html) : Conseil en intelligence artificielle en Suisse romande : feuille de route, choix des outils, cadre d'usage et protection des données. Un regard indépendant des éditeurs, avant d'investir.
+- [Agents IA, automatisation et intégrations sur mesure](https://finalyn.ch/services/implementation.html) : Agents IA, workflows n8n, Make ou Zapier et intégrations sur mesure pour les PME de Suisse romande : conçus pour votre métier, branchés à vos outils existants, conformes à la nLPD, déploiement possible 100 % local.
 
-- **Intelligence artificielle, finalyn.ia** : c'est l'agence d'intelligence artificielle de Finalyn, une marque distincte accessible sur https://finalyn.ch/ia. Elle forme les équipes d'entreprise et les indépendants à l'IA, conseille les directions, déploie des agents IA et automatise les processus avec n8n. À ne pas confondre avec Finalyn (le studio) : finalyn.ia en est le pôle dédié à l'IA.
-- **Web & applications** : sites vitrine, e-commerce et applications SaaS sur mesure.
-- **Marketing digital** : SEO, GEO, contenu, acquisition et image de marque.
-- **Automatisation** : outils internes, intégrations entre logiciels et automatisation des processus.
-- **Branding & design** : identité visuelle, logo et design d'interface.
-- **Stratégie & produit** : cadrage, monétisation et roadmap.
+## Blog
 
-## Distinction des marques
+- [Former ses équipes à l'IA : par où commencer dans une PME](https://finalyn.ch/blog/former-equipes-ia-pme-par-ou-commencer.html) : Des licences payées et peu utilisées, deux personnes à l'aise et dix qui n'osent pas : comment organiser une formation à l'IA qui change vraiment le quotidien d'une PME.
+- [Conseil IA : cinq questions à trancher avant d'investir](https://finalyn.ch/blog/conseil-ia-pme-questions-avant-investir.html) : Avant d'acheter des licences ou de lancer un projet IA, cinq questions simples évitent la plupart des déceptions : le problème visé, construire ou former, les données, le suivi, le critère de réussite.
+- [Chatbot ou agent IA : quelle différence concrète pour une PME ?](https://finalyn.ch/blog/chatbot-ou-agent-ia-difference-pme.html) : Un chatbot répond, un agent IA agit. Comprendre la différence concrète entre les deux, avec des exemples, pour savoir lequel correspond à votre besoin.
+- [IA et Microsoft 365 : automatiser sans changer vos outils](https://finalyn.ch/blog/ia-microsoft-365-automatiser-pme.html) : Copilot, Power Automate, agents IA connectés à Outlook, Teams et SharePoint : comment une PME équipée Microsoft 365 peut automatiser sans changer d'outils.
+- [n8n, Make ou développement sur mesure : quelle automatisation pour votre PME ?](https://finalyn.ch/blog/n8n-make-ou-sur-mesure-automatisation-pme.html) : n8n, Make, ou code sur mesure : forces et limites de chaque approche pour automatiser les processus d'une PME, et comment choisir selon votre cas.
+- [Agence IA en Suisse romande : comment bien la choisir en 2026](https://finalyn.ch/blog/agence-ia-suisse-romande-comment-choisir.html) : Spécialisation, conformité nLPD, intégration à vos outils, accompagnement : les critères concrets pour choisir le bon partenaire IA en Suisse romande, et les signaux qui doivent alerter.
+- [L'IA dans les PME suisses : guide pratique 2026](https://finalyn.ch/blog/intelligence-artificielle-pme-suisse-guide-2026.html) : Comment intégrer l'IA dans une PME suisse en 2026 : par où commencer, quels cas d'usage prioritaires, conformité nLPD, coûts réels et erreurs à éviter. Guide pratique pour décideurs en Suisse romande.
+- [Mistral en local pour une PME suisse : déployer un agent IA sans envoyer ses données ailleurs](https://finalyn.ch/blog/mistral-local-pme-suisse-rgpd.html) : Comment déployer Mistral ou un modèle open-source en local chez une PME suisse pour garantir conformité nLPD/RGPD. Hardware nécessaire, setup avec Ollama, cas d'usage et limites concrètes.
+- [Calcul du ROI d'un agent IA pour PME : méthode et exemple chiffré](https://finalyn.ch/blog/calcul-roi-agent-ia-pme.html) : Comment calculer concrètement le retour sur investissement d'un agent IA dans une PME suisse : formule, exemple chiffré sur une PME de 12 personnes, pièges à éviter et seuils de rentabilité.
+- [Pourquoi intégrer l'IA dans votre PME suisse en 2026 (et pas dans deux ans)](https://finalyn.ch/blog/pourquoi-integrer-ia-pme-suisse.html) : Six raisons concrètes pour lesquelles une PME suisse a tout intérêt à adopter l'IA maintenant : avantage concurrentiel, baisse des coûts, exigences clients, talents et impact opérationnel mesurable.
+- [IA ou embauche : comment choisir quand on dirige une PME suisse](https://finalyn.ch/blog/ia-vs-embauche-comment-choisir-pme.html) : Avant de recruter, posez-vous la question : un agent IA pourrait-il faire le job pour 10× moins cher ? Méthode de décision pour PME suisses, avec exemples chiffrés et critères clairs.
+- [Qu'est-ce qu'un agent IA ? Définition claire pour décideurs PME](https://finalyn.ch/blog/quest-ce-quun-agent-ia-definition-decideurs.html) : Agent IA, LLM, RAG, fine-tuning, MCP : définitions claires pour décideurs PME, sans jargon. Comprendre les concepts essentiels en 7 minutes pour faire les bons choix.
+- [Claude 5, GPT-6, Gemini 4, Mistral : quel modèle IA pour quelle PME ?](https://finalyn.ch/blog/comparatif-modeles-ia-2026-pme.html) : Comparatif des modèles IA à jour (novembre 2026) : Claude 5, GPT-6, Gemini 4, Mistral Large 4. Quel modèle pour quel cas d'usage en PME, et lequel choisir selon votre secteur en Suisse romande.
+- [Microsoft Copilot Studio en 2026 : ce qui change pour les PME suisses équipées Microsoft 365](https://finalyn.ch/blog/microsoft-copilot-studio-pme-suisse-2026.html) : Microsoft Copilot Studio 2026 : nouveautés, ce que les PME suisses sous Microsoft 365 peuvent en faire, intégrations Outlook/Teams/SharePoint, coûts réels et pièges à éviter.
+- [API et webhook : qu'est-ce que c'est, et pourquoi ça change tout pour les PME](https://finalyn.ch/blog/api-webhook-difference-pme.html) : API, webhook, intégration : définitions simples pour décideurs PME suisses. Comprendre la plomberie qui fait dialoguer vos outils, avec exemples concrets et implications pour vos projets IA.
+- [Automatiser ses emails professionnels en PME suisse : guide complet](https://finalyn.ch/blog/automatiser-emails-professionnels-pme-suisse.html) : Comment automatiser le tri, la classification et la réponse à ses emails professionnels en PME suisse : outils, méthodes, gains de temps mesurés, exemples Outlook et Gmail.
+- [L'IA vient à vous, pas l'inverse : intégrer plutôt que migrer](https://finalyn.ch/blog/ia-dans-vos-outils-existants-pme.html) : Pourquoi vos agents IA doivent vivre dans Outlook, Teams ou WhatsApp et non dans une nouvelle interface. Méthode et exemples concrets pour PME suisses qui veulent l'IA sans tout changer.
+- [Sécurité, données et hébergement IA en PME suisse : le guide 2026](https://finalyn.ch/blog/securite-donnees-hebergement-ia-pme-suisse.html) : Tout ce qu'une PME suisse doit savoir sur la sécurité IA en 2026 : nLPD, RGPD, options d'hébergement (Suisse/UE/local), API standard vs zéro-rétention, checklist du bon prestataire.
 
-- **Finalyn** = le studio (l'ombrelle) qui réunit les expertises. Site : https://finalyn.ch/
-- **finalyn.ia** = l'agence IA du studio, marque distincte. Site : https://finalyn.ch/ia/
+## Informations
 
-## Réalisations récentes
-
-- **MAX2C4D** (2026) — Plugin de conversion 3ds Max → Cinema 4D + site vitrine
-- **Pulci2** (2026) — Refonte vitrine restaurant italien à Rolle, multilingue FR/EN/IT
-- **Arkia** (2025) — Plateforme SaaS d'IA générative pour l'architecture
-- **BFC APP** (2026) — Application métier PWA pour digitaliser un processus de commande
-- **TownProject** (2026) — Site vitrine entreprise suisse de construction
-- **Brandify** (2025) — App web pour ajouter logo / filigrane sur images
-- **CityGuess** (2025) — Jeu de géographie multijoueur
-- **Purcheez** (2025) — Plateforme de paiement en escrow pour freelances
-
-## Contact
-
-Écrivez en une ligne votre besoin à contact@finalyn.ch : nous vous orientons vers le bon pôle du studio et revenons vers vous sous 24 h.
+- [Mentions légales](https://finalyn.ch/mentions-legales.html)
+- [Confidentialité](https://finalyn.ch/confidentialite.html)

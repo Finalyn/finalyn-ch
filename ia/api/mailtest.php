@@ -1,6 +1,6 @@
 <?php
 /**
- * Diagnostic e-mail finalyn.ia. A lancer en SSH UNIQUEMENT :
+ * Diagnostic e-mail Finalyn. A lancer en SSH UNIQUEMENT :
  *   php api/mailtest.php votre@email.com
  * Affiche la config (sans le mot de passe) + le dialogue SMTP + le resultat.
  */
@@ -30,6 +30,6 @@ echo 'notify_email: ' . ($cfg['notify_email'] ?? '') . "\n";
 echo "\n=== Envoi du test vers $to ===\n";
 
 $from = $cfg['from_email'] ?? ($cfg['smtp_user'] ?? 'noreply@finalyn.ch');
-$ok = finalyn_send_mail($to, 'Test finalyn.ia', "Ceci est un e-mail de test envoye depuis finalyn.ch/ia.\n", $from, $from, null);
+$ok = finalyn_send_mail($to, 'Test Finalyn', "Ceci est un e-mail de test envoye depuis finalyn.ch.\n", $from, $from, null);
 
 echo "\n=== Resultat : " . ($ok ? 'ENVOYE (verifie ta boite + le dossier spam)' : 'ECHEC (voir le dialogue ci-dessus)') . " ===\n";

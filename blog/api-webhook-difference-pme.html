@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API et webhook : qu&#x27;est-ce que c&#x27;est ? Guide PME · Finalyn</title>
+<meta name="description" content="API, webhook, intégration : définitions simples pour décideurs PME suisses. Comprendre la plomberie qui fait dialoguer vos outils, avec exemples concrets et implications pour vos projets IA.">
+<link rel="canonical" href="https://finalyn.ch/blog/api-webhook-difference-pme.html">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="fr_CH">
+<meta property="og:site_name" content="Finalyn">
+<meta property="og:title" content="API et webhook : qu&#x27;est-ce que c&#x27;est ? Guide PME · Finalyn">
+<meta property="og:description" content="API, webhook, intégration : définitions simples pour décideurs PME suisses. Comprendre la plomberie qui fait dialoguer vos outils, avec exemples concrets et implications pour vos projets IA.">
+<meta property="og:url" content="https://finalyn.ch/blog/api-webhook-difference-pme.html">
+<meta property="og:image" content="https://finalyn.ch/blog/img/api-webhook-difference-pme-1200.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/inter-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/pages.css">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "API et webhook : qu'est-ce que c'est, et pourquoi ça change tout pour les PME",
+ "description": "API, webhook, intégration : définitions simples pour décideurs PME suisses. Comprendre la plomberie qui fait dialoguer vos outils, avec exemples concrets et implications pour vos projets IA.",
+ "url": "https://finalyn.ch/blog/api-webhook-difference-pme.html",
+ "mainEntityOfPage": "https://finalyn.ch/blog/api-webhook-difference-pme.html",
+ "datePublished": "2026-05-19",
+ "dateModified": "2026-05-19",
+ "inLanguage": "fr-CH",
+ "image": "https://finalyn.ch/blog/img/api-webhook-difference-pme-1200.jpg",
+ "articleSection": "Fondamentaux",
+ "author": {
+  "@type": "Organization",
+  "name": "Finalyn",
+  "@id": "https://finalyn.ch/#organization",
+  "url": "https://finalyn.ch/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "Finalyn",
+  "@id": "https://finalyn.ch/#organization",
+  "url": "https://finalyn.ch/"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Accueil",
+   "item": "https://finalyn.ch/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Blog",
+   "item": "https://finalyn.ch/blog/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "API et webhook : qu'est-ce que c'est, et pourquoi ça change tout pour les PME",
+   "item": "https://finalyn.ch/blog/api-webhook-difference-pme.html"
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="page-tete">
+  <nav class="site-nav" aria-label="Navigation principale">
+    <a class="nav-logo" href="../index.html">
+      <img src="../assets/logo-finalyn.svg" alt="Finalyn" width="77" height="21">
+    </a>
+    <div class="nav-liens">
+      <div class="nav-deroulant">
+        <button class="nav-link nav-bouton" type="button" aria-expanded="false" aria-controls="nav-services">Services<svg class="nav-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-sous" id="nav-services">
+          <a href="../services/formation.html"><strong>Former</strong><span>Vos équipes, sur leurs cas réels</span></a>
+          <a href="../services/conseil.html"><strong>Conseiller</strong><span>Décider quoi faire, avant d'investir</span></a>
+          <a href="../services/implementation.html"><strong>Implémenter</strong><span>Agents IA, workflows, intégrations</span></a>
+        </div>
+      </div>
+      <a class="nav-link" href="../index.html#realisations">Réalisations</a>
+      <a class="nav-link" href="../index.html#confiance">Vos données</a>
+      <a class="nav-link" href="#contact">Contact</a>
+    </div>
+    <div class="nav-langues" aria-label="Langue">
+      <a href="../blog/api-webhook-difference-pme.html" lang="fr" hreflang="fr" aria-current="true">FR</a>
+      <a href="../en/index.html" lang="en" hreflang="en">EN</a>
+    </div>
+  </nav>
+  <header class="page-tete-corps billet-tete">
+    <div>
+      <p class="fil"><a href="index.html">Blog</a><span aria-hidden="true">/</span><span>Fondamentaux</span></p>
+      <h1 class="billet-titre">API et webhook : qu'est-ce que c'est, et pourquoi ça change tout pour les PME</h1>
+      <p class="billet-chapeau">API, webhook, intégration : définitions simples pour décideurs PME suisses. Comprendre la plomberie qui fait dialoguer vos outils, avec exemples concrets et implications pour vos projets IA.</p>
+      <p class="billet-meta">
+        <span class="team-faces">
+          <img src="../assets/equipe/jack-guisolan.webp" alt="" width="38" height="38">
+          <img src="../assets/equipe/tania-monla.jpg" alt="" width="38" height="38">
+        </span>
+        <span><strong>Finalyn</strong></span><span aria-hidden="true">·</span><time datetime="2026-05-19">19 mai 2026</time><span aria-hidden="true">·</span><span>6 min de lecture</span>
+      </p>
+    </div>
+    <div class="billet-image"><img src="img/api-webhook-difference-pme-1200.webp" srcset="img/api-webhook-difference-pme-640.webp 640w, img/api-webhook-difference-pme-1200.webp 1200w" sizes="(max-width: 1100px) 92vw, 46vw" alt="" width="1200" height="675" fetchpriority="high"></div>
+  </header>
+</div>
+
+<main>
+  <div class="billet">
+    <aside class="billet-cote">
+      <nav class="sommaire" aria-label="Dans cet article">
+        <p class="sommaire-titre">Dans cet article</p>
+        <ol>
+          <li><a href="#une-api-c-est-quoi-exactement">Une API, c'est quoi exactement ?</a></li>
+          <li><a href="#un-webhook-c-est-quoi-alors">Un webhook, c'est quoi alors ?</a></li>
+          <li><a href="#la-difference-en-une-image-mentale">La différence en une image mentale</a></li>
+          <li><a href="#tableau-comparatif">Tableau comparatif</a></li>
+          <li><a href="#pourquoi-ca-change-tout-pour-votre-pme">Pourquoi ça change tout pour votre PME</a></li>
+          <li><a href="#comment-savoir-si-vos-outils-ont-des-apis-ou-des">Comment savoir si vos outils ont des APIs ou des webhooks ?</a></li>
+          <li><a href="#et-si-mon-outil-n-a-pas-d-api">Et si mon outil n'a pas d'API ?</a></li>
+          <li><a href="#trois-questions-a-poser-a-votre-prestataire">Trois questions à poser à votre prestataire</a></li>
+          <li><a href="#l-essentiel-a-retenir">L'essentiel à retenir</a></li>
+        </ol>
+      </nav>
+      <div class="billet-question">
+        <span class="team-faces">
+          <img src="../assets/equipe/jack-guisolan.webp" alt="" width="38" height="38">
+          <img src="../assets/equipe/tania-monla.jpg" alt="" width="38" height="38">
+        </span>
+        <p><strong>Une question&nbsp;?</strong>Notre équipe vous répond.</p>
+        <a class="billet-wa" href="https://wa.me/41796393684?text=Bonjour%20Finalyn%2C%20"><img src="../assets/outils/whatsapp-icon.svg" alt="" width="20" height="20">Écrire sur WhatsApp</a>
+        <a class="billet-mail" href="../index.html#rdv" data-rdv>Prendre un rendez-vous</a>
+      </div>
+    </aside>
+    <article class="billet-corps">
+<p>« On peut le connecter à Bexio ?, Oui, si Bexio expose une API. Sinon on regarde s'il y a un webhook. » Si vous avez déjà entendu cette phrase et hoché la tête sans vraiment comprendre, ce guide est pour vous.</p>
+<p>API, webhook, intégration : trois mots qu'on entend partout dès qu'on parle d'automatisation ou d'IA en PME, mais qu'on n'explique presque jamais clairement. En 6 minutes, vous allez tout comprendre, et savoir poser les bonnes questions à votre prestataire.</p>
+<h2 id="une-api-c-est-quoi-exactement">Une API, c'est quoi exactement ?</h2>
+<p>API veut dire <strong>Application Programming Interface</strong>. En français très simple : <strong>une porte d'entrée par laquelle un logiciel peut parler à un autre logiciel</strong>.</p>
+<p>Analogie : imaginez un restaurant. Vous (l'application qui demande) ne pouvez pas rentrer en cuisine prendre votre plat directement. Vous parlez au serveur (l'API) qui transmet votre commande à la cuisine, et qui revient avec votre plat. La cuisine reste maîtresse de ses recettes et de sa façon de travailler, mais elle expose un menu (la liste des choses qu'on peut commander).</p>
+<p>Une API, c'est exactement ça : <strong>une liste d'opérations qu'un logiciel accepte de faire pour les autres logiciels qui lui demandent</strong>.</p>
+<h3>Exemple concret avec Bexio</h3>
+<p>Bexio (le logiciel de facturation suisse) expose une API. Cela signifie qu'un autre logiciel peut lui demander des choses comme :</p>
+<ul>
+  <li>« Donne-moi la liste des 10 dernières factures émises »</li>
+  <li>« Crée une nouvelle facture pour le client X avec ces lignes »</li>
+  <li>« Marque cette facture comme payée »</li>
+  <li>« Liste-moi tous les clients avec un solde impayé supérieur à 1 000 CHF »</li>
+</ul>
+<p>Bexio répond, et l'autre logiciel peut faire ce qu'il veut de la réponse (afficher, traiter, déclencher autre chose).</p>
+<h2 id="un-webhook-c-est-quoi-alors">Un webhook, c'est quoi alors ?</h2>
+<p>Un webhook fait <strong>l'inverse</strong> d'une API. Avec une API, c'est toujours vous qui demandez ("hé Bexio, donne-moi mes factures"). Avec un webhook, c'est <strong>Bexio qui vous prévient quand quelque chose se passe</strong>.</p>
+<p>Analogie : continuons avec le restaurant. Une API, c'est vous qui demandez : « Mon plat est prêt ? ». Vous devez demander encore et encore jusqu'à ce qu'il soit prêt. Un webhook, c'est le serveur qui vient vous prévenir à votre table dès que le plat sort de la cuisine, sans que vous ayez à demander. Beaucoup plus efficace.</p>
+<h3>Exemple concret avec Stripe</h3>
+<p>Vous vendez en ligne et acceptez des paiements via Stripe. Au lieu de demander à Stripe toutes les 30 secondes « est-ce qu'il y a un nouveau paiement ? » (gaspillage de ressources), vous configurez un webhook : <strong>Stripe vous notifie automatiquement à chaque paiement reçu</strong>.</p>
+<p>Cette notification peut alors déclencher :</p>
+<ul>
+  <li>L'enregistrement automatique du paiement dans Bexio</li>
+  <li>L'envoi d'un mail de confirmation au client</li>
+  <li>L'expédition automatique de la commande</li>
+  <li>Une notification Slack à l'équipe</li>
+  <li>L'inscription du client à votre newsletter</li>
+</ul>
+<p>Le tout, en quelques secondes, sans intervention humaine.</p>
+<h2 id="la-difference-en-une-image-mentale">La différence en une image mentale</h2>
+<div class="callout">
+<strong>API = vous tirez l'information quand vous en avez besoin.</strong> Vous demandez, on vous répond.<br><br>
+<strong>Webhook = on vous pousse l'information quand un événement se produit.</strong> Sans que vous demandiez.
+</div>
+<p>Dans la vraie vie, les deux fonctionnent souvent <strong>ensemble</strong> : un webhook vous notifie qu'un événement a eu lieu, et vous utilisez l'API pour récupérer les détails et agir.</p>
+<h2 id="tableau-comparatif">Tableau comparatif</h2>
+<div class="tableau"><table>
+<thead>
+<tr><th>Critère</th><th>API</th><th>Webhook</th></tr>
+</thead>
+<tbody>
+<tr><td>Qui initie ?</td><td>Vous (en demandant)</td><td>L'autre service (en notifiant)</td></tr>
+<tr><td>Quand ?</td><td>Quand vous décidez</td><td>Quand un événement se produit</td></tr>
+<tr><td>Coût en ressources</td><td>Élevé si vous demandez souvent</td><td>Faible, on ne vous appelle que quand utile</td></tr>
+<tr><td>Latence</td><td>Variable selon votre fréquence</td><td>Quasi temps réel</td></tr>
+<tr><td>Usage typique</td><td>Récupérer/modifier des données</td><td>Réagir à un événement</td></tr>
+</tbody>
+</table></div>
+<h2 id="pourquoi-ca-change-tout-pour-votre-pme">Pourquoi ça change tout pour votre PME</h2>
+<p>Voici la phrase magique : <strong>« Si un outil expose une API ou un webhook, on peut l'intégrer à n'importe quoi d'autre. »</strong></p>
+<p>Concrètement, cela signifie que :</p>
+<ul>
+  <li><strong>Vos outils peuvent enfin se parler.</strong> Plus de double saisie entre votre CRM et votre comptabilité. Plus de fichier Excel qui passe d'une boîte mail à l'autre.</li>
+  <li><strong>L'automatisation devient possible.</strong> Toutes les plateformes type n8n, Make, Zapier fonctionnent exclusivement avec des APIs et des webhooks. Sans ces deux briques, pas d'automatisation possible.</li>
+  <li><strong>Les agents IA peuvent agir réellement.</strong> Un agent IA qui ne peut que lire et répondre, c'est un chatbot. Un agent IA qui peut <em>agir</em> dans vos outils (créer une facture, envoyer un mail, mettre à jour une fiche client), c'est grâce aux APIs.</li>
+</ul>
+<h2 id="comment-savoir-si-vos-outils-ont-des-apis-ou-des">Comment savoir si vos outils ont des APIs ou des webhooks ?</h2>
+<p>La plupart des outils SaaS modernes en ont. Quelques exemples en PME suisse :</p>
+<ul>
+  <li><strong>API ET webhook</strong> : Bexio, HubSpot, Stripe, Shopify, WooCommerce, Mailchimp, Calendly, Pipedrive, Salesforce, Slack, Microsoft 365, Google Workspace, Airtable, Notion, Typeform…</li>
+  <li><strong>API seulement</strong> : QuickBooks, Xero, Sage, certains logiciels métier vieillissants</li>
+  <li><strong>Webhook seulement</strong> : certains outils minimalistes ou très récents</li>
+  <li><strong>Ni l'un ni l'autre</strong> : certains logiciels métier suisses très anciens ou très spécialisés</li>
+</ul>
+<p>Pour vérifier : tapez « [nom de l'outil] API documentation » ou « [nom de l'outil] webhook » sur Google. Si le résultat existe et est récent, c'est bon signe.</p>
+<h2 id="et-si-mon-outil-n-a-pas-d-api">Et si mon outil n'a pas d'API ?</h2>
+<p>Pas de panique, il y a toujours des solutions, classées du meilleur au moins bon :</p>
+<ol>
+  <li><strong>API non-officielle.</strong> Beaucoup d'outils ont une API utilisée par leur propre site web qu'on peut « écouter ». Ce n'est pas idéal (peut changer sans préavis) mais ça marche souvent.</li>
+  <li><strong>Export régulier (CSV, Excel).</strong> Vous configurez un export programmé de vos données dans un dossier, et un workflow d'automatisation lit ces fichiers. Moins fluide qu'une API mais largement viable.</li>
+  <li><strong>Automatisation d'interface (Selenium, Playwright).</strong> Le système simule un humain qui utilise l'interface graphique du logiciel. Solution de dernier recours, plus fragile.</li>
+  <li><strong>Changer d'outil.</strong> Parfois la meilleure solution est de migrer vers un outil moderne avec une vraie API. À évaluer au cas par cas.</li>
+</ol>
+<h2 id="trois-questions-a-poser-a-votre-prestataire">Trois questions à poser à votre prestataire</h2>
+<p>Quand on vous propose un projet d'automatisation ou d'IA en PME, posez systématiquement ces trois questions :</p>
+<ol>
+  <li><strong>« Mes outils actuels ont-ils une API ou des webhooks documentés ? »</strong> Si oui, le projet est faisable proprement. Si non, demandez quelle solution de contournement est prévue.</li>
+  <li><strong>« Qui gère les clés d'API (les codes d'accès) ? »</strong> Idéalement, vous. Pas votre prestataire. Vous devez pouvoir les révoquer en un clic si la relation se termine.</li>
+  <li><strong>« Que se passe-t-il si un outil change son API demain ? »</strong> Réponse acceptable : la maintenance prévue dans le contrat couvre les adaptations. Réponse à éviter : « on verra à ce moment-là ».</li>
+</ol>
+<h2 id="l-essentiel-a-retenir">L'essentiel à retenir</h2>
+<ul>
+  <li><strong>API</strong> = la porte d'entrée d'un logiciel par laquelle vous pouvez lui demander des choses</li>
+  <li><strong>Webhook</strong> = la notification qu'un logiciel vous envoie quand un événement se passe</li>
+  <li>Les <strong>deux fonctionnent souvent ensemble</strong> dans une intégration moderne</li>
+  <li>Sans API ni webhook, <strong>pas d'automatisation possible</strong> (ou alors via des contournements fragiles)</li>
+  <li>La quasi-totalité des outils SaaS modernes en ont, votre stack est probablement déjà prête</li>
+</ul>
+<p>Vous voulez savoir si vos outils sont intégrables et ce que ça permettrait concrètement chez vous ? <a href="../index.html#contact">L'audit Finalyn est gratuit</a>, on regarde votre stack en 30 minutes et on vous dit ce qui est branchable, comment, et à quel coût.</p>
+    </article>
+  </div>
+
+  <section class="blog blog--suite" aria-labelledby="suite-titre">
+    <div class="blog-haut">
+      <h2 class="blog-titre" id="suite-titre"><span class="line muted">À lire</span><span class="line">aussi.</span></h2>
+      <div class="blog-droite"><a class="blog-tous" href="index.html">Tous les articles <span aria-hidden="true">&rarr;</span></a></div>
+    </div>
+    <ul class="blog-grille">
+        <li>
+          <a class="article" href="quest-ce-quun-agent-ia-definition-decideurs.html">
+            <div class="article-image"><img src="img/quest-ce-quun-agent-ia-definition-decideurs-640.webp" srcset="img/quest-ce-quun-agent-ia-definition-decideurs-640.webp 640w, img/quest-ce-quun-agent-ia-definition-decideurs-1200.webp 1200w" sizes="(max-width: 640px) 90vw, (max-width: 1100px) 46vw, (max-width: 1280px) 46vw, 23vw" alt="" loading="lazy"></div>
+            <div class="article-corps">
+              <p class="article-meta">Fondamentaux · 7 min de lecture</p>
+              <h3 class="article-titre">Qu'est-ce qu'un agent IA ? Définition claire pour décideurs PME</h3>
+              <p class="article-texte">LLM, agent IA, RAG, fine-tuning, MCP : un glossaire clair en langage métier pour les décideurs PME qui veulent comprendre sans devenir ingénieur IA.</p>
+              <span class="article-lire">Lire l'article <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="article" href="former-equipes-ia-pme-par-ou-commencer.html">
+            <div class="article-image"><img src="img/former-equipes-ia-pme-par-ou-commencer-640.webp" srcset="img/former-equipes-ia-pme-par-ou-commencer-640.webp 640w, img/former-equipes-ia-pme-par-ou-commencer-1200.webp 1200w" sizes="(max-width: 640px) 90vw, (max-width: 1100px) 46vw, (max-width: 1280px) 46vw, 23vw" alt="" loading="lazy"></div>
+            <div class="article-corps">
+              <p class="article-meta">Formation · 6 min de lecture</p>
+              <h3 class="article-titre">Former ses équipes à l'IA : par où commencer dans une PME</h3>
+              <p class="article-texte">Des licences payées et peu utilisées, deux personnes à l'aise et dix qui n'osent pas : comment organiser une formation à l'IA qui change vraiment le quotidien d'une PME.</p>
+              <span class="article-lire">Lire l'article <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="article" href="conseil-ia-pme-questions-avant-investir.html">
+            <div class="article-image"><img src="img/conseil-ia-pme-questions-avant-investir-640.webp" srcset="img/conseil-ia-pme-questions-avant-investir-640.webp 640w, img/conseil-ia-pme-questions-avant-investir-1200.webp 1200w" sizes="(max-width: 640px) 90vw, (max-width: 1100px) 46vw, (max-width: 1280px) 46vw, 23vw" alt="" loading="lazy"></div>
+            <div class="article-corps">
+              <p class="article-meta">Conseil · 5 min de lecture</p>
+              <h3 class="article-titre">Conseil IA : cinq questions à trancher avant d'investir</h3>
+              <p class="article-texte">Avant d'acheter des licences ou de lancer un projet IA, cinq questions simples évitent la plupart des déceptions : le problème visé, construire ou former, les données, le suivi, le critère de réussite.</p>
+              <span class="article-lire">Lire l'article <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+        </li>
+        <li>
+          <a class="article" href="comparatif-modeles-ia-2026-pme.html">
+            <div class="article-image"><img src="img/comparatif-modeles-ia-2026-pme-640.webp" srcset="img/comparatif-modeles-ia-2026-pme-640.webp 640w, img/comparatif-modeles-ia-2026-pme-1200.webp 1200w" sizes="(max-width: 640px) 90vw, (max-width: 1100px) 46vw, (max-width: 1280px) 46vw, 23vw" alt="" loading="lazy"></div>
+            <div class="article-corps">
+              <p class="article-meta">Tech · 8 min de lecture</p>
+              <h3 class="article-titre">Claude 5, GPT-6, Gemini 4, Mistral : quel modèle IA pour quelle PME ?</h3>
+              <p class="article-texte">Claude 5 pour les agents, GPT-6 pour l'écosystème Microsoft, Gemini 4 pour le multimodal, Mistral pour la souveraineté et le local. Comparatif mis à jour en novembre 2026.</p>
+              <span class="article-lire">Lire l'article <span aria-hidden="true">&rarr;</span></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section>
+</main>
+
+<footer class="fin" id="contact">
+  <div class="fin-alpes" aria-hidden="true">
+    <img src="../assets/fonds/jaman-2000.webp" srcset="../assets/fonds/jaman-1200.webp 1200w, ../assets/fonds/jaman-2000.webp 2000w, ../assets/fonds/jaman-3000.webp 3000w" sizes="100vw" alt="" loading="lazy">
+  </div>
+
+  <div class="fin-appel">
+    <h2 class="fin-titre">
+      <span class="line muted">Parlons de</span>
+      <span class="line">votre projet.</span>
+    </h2>
+    <p class="fin-chapeau">Trente minutes pour savoir par où commencer. L'audit est offert et sans engagement.</p>
+    <a class="btn-rdv" href="#contact">
+      <span class="cta-slider" aria-hidden="true">
+        <svg class="cta-arrow" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>
+          <circle cx="14" cy="8" r="1.5"/><circle cx="10" cy="4" r="1.5"/>
+          <circle cx="14" cy="16" r="1.5"/><circle cx="10" cy="20" r="1.5"/>
+        </svg>
+        <svg class="cta-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15.05 5A5 5 0 0 1 19 8.95"/><path d="M15.05 1A9 9 0 0 1 23 8.94"/>
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </span>
+      <span class="cta-text">Prendre un rendez-vous</span>
+    </a>
+    <p class="hero-team">
+      <span class="team-faces">
+        <img src="../assets/equipe/jack-guisolan.webp" alt="" width="38" height="38">
+        <img src="../assets/equipe/tania-monla.jpg" alt="" width="38" height="38">
+      </span>
+      <span><strong>Notre équipe</strong> vous écoute.</span>
+    </p>
+  </div>
+
+  <div class="fin-pied">
+    <div class="fin-colonnes">
+      <div class="fin-marque">
+        <img src="../assets/logo-finalyn.svg" alt="Finalyn" width="77" height="21">
+        <p>Agence IA basée à Rolle, active dans toute la Suisse romande. On forme vos équipes, on vous conseille et on met l'IA en place dans vos outils.</p>
+        <div class="fin-contact"><a href="mailto:contact@finalyn.com">contact@finalyn.com</a><a href="tel:+41796393684">+41 79 639 36 84</a></div>
+        <ul class="fin-reseaux" aria-label="Nos réseaux">
+          <li><a href="https://www.linkedin.com/company/finalyn" aria-label="Finalyn sur LinkedIn"><img src="../assets/outils/linkedin-icon.svg" alt=""></a></li>
+          <li><a href="https://www.instagram.com/finalyn.ch/" aria-label="Finalyn sur Instagram"><img src="../assets/outils/instagram-icon.svg" alt=""></a></li>
+          <li><a href="https://wa.me/41796393684" aria-label="Écrire à Finalyn sur WhatsApp"><img src="../assets/outils/whatsapp-icon.svg" alt=""></a></li>
+        </ul>
+      </div>
+      <nav class="fin-colonne" aria-label="Services">
+        <h3>Services</h3>
+        <ul>
+          <li><a href="../services/formation.html">Former</a></li>
+          <li><a href="../services/conseil.html">Conseiller</a></li>
+          <li><a href="../services/implementation.html">Implémenter</a></li>
+        </ul>
+      </nav>
+      <nav class="fin-colonne" aria-label="Découvrir">
+        <h3>Découvrir</h3>
+        <ul>
+          <li><a href="../index.html#pourquoi">Pourquoi l'IA</a></li>
+          <li><a href="../index.html#confiance">Vos données</a></li>
+          <li><a href="../index.html#realisations">Réalisations</a></li>
+          <li><a href="../index.html#faq">Questions fréquentes</a></li>
+          <li><a href="../blog/index.html">Blog</a></li>
+        </ul>
+      </nav>
+      <div class="fin-colonne">
+        <h3>Nous trouver</h3>
+        <p>Rolle, Vaud, Suisse</p>
+        <p>Active dans toute la Suisse romande, en visio partout ailleurs.</p>
+      </div>
+    </div>
+    <div class="fin-mentions">
+      <p>&copy; 2026 Finalyn, tous droits réservés. Photo de la Dent de Jaman : <a href="https://commons.wikimedia.org/wiki/File:L05_254_Dent_de_Jaman.jpg">Falk2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, retouchée.</p>
+      <nav aria-label="Informations légales">
+        <a href="../mentions-legales.html">Mentions légales</a>
+        <a href="../confidentialite.html">Confidentialité</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-flottant est-cache" href="https://wa.me/41796393684?text=Bonjour%20Finalyn%2C%20" aria-label="Écrire à Finalyn sur WhatsApp"><img src="../assets/outils/whatsapp-icon.svg" alt="" width="26" height="26"><span>Écrivez-nous</span></a>
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
