@@ -12,9 +12,9 @@ $locked = $fails['until'] > $now;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($locked) {
-        $error = 'Trop de tentatives. Reessayez dans une minute.';
+        $error = 'Trop de tentatives. Réessayez dans une minute.';
     } elseif (!finalyn_password_configured()) {
-        $error = "Aucun mot de passe n'est defini dans api/config.php (champ admin_password).";
+        $error = "Aucun mot de passe n'est défini dans api/config.php (champ admin_password).";
     } elseif (finalyn_password_ok($_POST['password'] ?? '')) {
         session_regenerate_id(true);
         $_SESSION['finalyn_admin'] = true;
@@ -33,20 +33,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <!DOCTYPE html>
 <html lang="fr-CH">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="robots" content="noindex, nofollow" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
 <title>Connexion · Administration Finalyn</title>
-<link rel="stylesheet" href="style.css" />
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="login-body">
+  <header class="login-tete"><a href="/"><img src="/assets/logo-finalyn.svg" alt="Finalyn" width="92" height="25"></a></header>
   <form class="login-card" method="post" autocomplete="off">
-    <div class="login-brand">Finalyn</div>
-    <p class="login-sub">Back-office</p>
+    <h1 class="login-titre"><span class="muted">Administration</span><span>du site.</span></h1>
     <?php if ($error): ?><div class="login-error"><?= h($error) ?></div><?php endif; ?>
     <label class="login-label" for="password">Mot de passe</label>
-    <input class="login-input" type="password" name="password" id="password" required autofocus />
-    <button class="login-btn" type="submit">Se connecter</button>
+    <input class="login-input" type="password" name="password" id="password" required autofocus>
+    <button class="login-btn" type="submit">
+      <span class="pastille" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+      Se connecter
+    </button>
   </form>
+  <div class="login-alpes" aria-hidden="true"><img src="/assets/alpes-eiger-1200.webp" srcset="/assets/alpes-eiger-1200.webp 1200w, /assets/alpes-eiger-2000.webp 2000w" sizes="100vw" alt=""></div>
 </body>
 </html>

@@ -17,12 +17,11 @@ if (!$row || empty($row['token']) || !hash_equals((string)$row['token'], $t)) {
     http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); exit('Rendez-vous introuvable.');
 }
 
-$cfg = finalyn_config();
-$organizer = $cfg['notify_email'] ?? 'contact@finalyn.com';
-if (!filter_var($organizer, FILTER_VALIDATE_EMAIL)) { $organizer = 'contact@finalyn.com'; }
+$organizer = finalyn_contact_email();
 $duration = max(15, (int)(finalyn_avail()['duration'] ?? 30));
 
-$ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer);
+$ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer,
+    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr');
 if ($ics === '') { http_response_code(500); header('Content-Type: text/plain; charset=utf-8'); exit('Erreur de generation.'); }
 
 header('Content-Type: text/calendar; charset=utf-8; method=REQUEST');

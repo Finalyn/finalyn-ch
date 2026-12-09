@@ -101,6 +101,10 @@ function finalyn_db() {
     if (!in_array('token', $bcols, true)) {
         $pdo->exec("ALTER TABLE bookings ADD COLUMN token TEXT");
     }
+    // Migration : langue de la reservation ('fr' ou 'en'), pour ecrire au client dans sa langue
+    if (!in_array('lang', $bcols, true)) {
+        $pdo->exec("ALTER TABLE bookings ADD COLUMN lang TEXT");
+    }
 
     return $pdo;
 }

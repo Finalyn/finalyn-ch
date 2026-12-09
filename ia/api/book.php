@@ -78,103 +78,120 @@ if ($occupe) finalyn_die(409, finalyn_t('Ce creneau n\'est plus disponible. Merc
 
 $now = gmdate('Y-m-d H:i:s');
 $token = bin2hex(random_bytes(16));
-$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token)
-                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?)");
-$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token]);
+$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token, lang)
+                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?)");
+$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang]);
 $bookingId = (int)$pdo->lastInsertId();
 $cancelUrl = 'https://finalyn.ch/ia/api/cancel.php?id=' . $bookingId . '&t=' . $token;
 
 // ----- E-mails + invitation agenda (best effort, ne bloquent jamais la reservation) -----
-$cfg      = finalyn_config();
-$team     = $cfg['notify_email'] ?? '';
+$cfg       = finalyn_config();
+$equipe    = finalyn_equipe_emails(); // notify_email et Tania, ou la liste reglee dans l'admin
 $from      = $cfg['from_email'] ?? 'noreply@finalyn.com';
-$organizer = ($team !== '' && filter_var($team, FILTER_VALIDATE_EMAIL)) ? $team : 'contact@finalyn.com';
+$organizer = finalyn_contact_email() ?: ($equipe[0] ?? '');
 $duration  = max(15, (int)(finalyn_avail()['duration'] ?? 30));
+$nom       = $firstname . ' ' . $lastname;
+$h         = function ($s) { return htmlspecialchars((string)$s); };
+$fort      = function ($s) use ($h) { return '<strong style="color:#0b0b0c;font-weight:600;">' . $h($s) . '</strong>'; };
 
-$frMonths = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-$dts = strtotime($date);
-$dateFr = (int)date('j', $dts) . ' ' . $frMonths[(int)date('n', $dts)] . ' ' . date('Y', $dts);
+$jourFr = finalyn_date_longue($date, 'fr');
+$quandFr = $jourFr . ' à ' . $time;
 
 // Invitation .ics jointe + lien "Ajouter au calendrier" universel (sert le .ics : l'appareil choisit l'agenda ou met le defaut)
-$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer) ?: null;
+$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang) ?: null;
 $icsUrl = 'https://finalyn.ch/ia/api/ics.php?id=' . $bookingId . '&t=' . $token;
 
-// 1) Notification a l'equipe finalyn (Reply-To = client) - HTML + texte
-if ($team !== '') {
-    $tBody = "Nouvelle reservation d'audit via finalyn.ch\n\n"
-        . 'Nom        : ' . $firstname . ' ' . $lastname . "\n"
+// 1) Notification a l'equipe, un seul e-mail a toutes les adresses (Reply-To = client) - HTML + texte
+if ($equipe) {
+    $tBody = "Nouvelle réservation via finalyn.ch\n\n"
+        . 'Nom        : ' . $nom . "\n"
         . 'E-mail     : ' . $email . "\n"
         . 'Entreprise : ' . $company . "\n"
-        . 'Creneau    : ' . $dateFr . ' a ' . $time . " (heure de Zurich)\n";
+        . 'Créneau    : ' . $quandFr . " (heure suisse)\n";
     if ($lang === 'en') { $tBody .= "Langue     : anglais (réservé depuis la version anglaise du site)\n"; }
     if ($message !== '') { $tBody .= "\nMessage    : " . $message . "\n"; }
-    $tBody .= "\nAjouter au calendrier : " . $icsUrl . "\n";
+    $tBody .= "\nAjouter au calendrier : " . $icsUrl . "\nAdministration : https://finalyn.ch/admin\n";
 
-    $tPar = '<p style="margin:0 0 14px;">Nouvelle réservation d\'audit via <strong>finalyn.ch</strong>.</p>'
-        . '<p style="margin:0 0 6px;"><strong>Nom</strong> : ' . htmlspecialchars($firstname . ' ' . $lastname) . '<br>'
-        . '<strong>E-mail</strong> : ' . htmlspecialchars($email) . '<br>'
-        . '<strong>Entreprise</strong> : ' . htmlspecialchars($company) . '<br>'
-        . '<strong>Créneau</strong> : ' . htmlspecialchars($dateFr . ' à ' . $time) . ' (heure de Zurich)</p>'
-        . ($message !== '' ? '<p style="margin:14px 0 6px;background:#F4F0E9;border-radius:10px;padding:12px 14px;"><strong>Message</strong> : ' . nl2br(htmlspecialchars($message)) . '</p>' : '');
-    $tBtns = [['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true]];
-    $tHtml = finalyn_email_html('Nouvelle réservation', $tPar, $tBtns);
-    finalyn_send_mail($team, 'Nouvelle reservation : ' . $firstname . ' ' . $lastname . ' (' . $company . ')', $tBody, $from, $email, $ics, $tHtml);
+    $lignes = [
+        ['Créneau', $h($quandFr) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
+        ['Entreprise', $h($company)],
+        ['E-mail', '<a href="mailto:' . $h($email) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h($email) . '</a>'],
+    ];
+    if ($lang === 'en') $lignes[] = ['Langue', 'Anglais, réservé depuis la version anglaise du site'];
+    if ($message !== '') $lignes[] = ['Message', '<span style="font-weight:400;">' . nl2br($h($message)) . '</span>'];
+
+    $tPar = finalyn_email_p('Un nouveau rendez-vous vient d\'être pris sur ' . $fort('finalyn.ch') . '. Répondez à cet e-mail pour écrire directement à ' . $h($firstname) . '.')
+        . finalyn_email_details($lignes);
+    $tBtns = [
+        ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
+        ['label' => 'Ouvrir l\'administration', 'url' => 'https://finalyn.ch/admin', 'primary' => false],
+    ];
+    $tHtml = finalyn_email_html([$nom, 'a pris rendez-vous.'], $tPar, $tBtns, ['preheader' => $company . ' · ' . $quandFr]);
+    finalyn_send_mail($equipe, 'Nouvelle réservation : ' . $nom . ' (' . $company . ')', $tBody, $from, $email, $ics, $tHtml);
 }
 
 // 2) Confirmation au client (Reply-To = equipe finalyn) - HTML + texte
-$cBody = "Bonjour " . $firstname . ",\n\n"
-    . "Votre rendez-vous avec Finalyn est bien confirmé.\n\n"
-    . "Date : " . $dateFr . " à " . $time . " (heure de Zurich)\n"
-    . "Format : visioconférence, environ 30 minutes\n\n"
-    . "Pour l'ajouter à votre agenda, cliquez sur le lien ci-dessous : votre application (Apple, Outlook, Google...) vous proposera de l'enregistrer dans le calendrier de votre choix.\n"
-    . "Ajouter au calendrier : " . $icsUrl;
-$cBody .= "\n\nNous vous enverrons le lien de connexion peu avant le rendez-vous.\n"
-    . "Besoin d'annuler ou de décaler ? C'est ici, en un clic : " . $cancelUrl . "\n\n"
-    . "À très bientôt,\n"
-    . "L'équipe Finalyn\n"
-    . "contact@finalyn.com · +41 79 639 36 84";
-
-$cPar = '<p style="margin:0 0 14px;">Bonjour ' . htmlspecialchars($firstname) . ',</p>'
-    . '<p style="margin:0 0 14px;">Votre <strong>rendez-vous</strong> avec Finalyn est bien confirmé.</p>'
-    . '<p style="margin:0 0 14px;background:#F4F0E9;border-radius:10px;padding:14px 16px;">'
-    . '<strong>Date</strong> : ' . htmlspecialchars($dateFr . ' à ' . $time) . ' (heure de Zurich)<br>'
-    . '<strong>Format</strong> : visioconférence, environ 30 minutes</p>'
-    . '<p style="margin:0 0 6px;">Cliquez sur <strong>Ajouter au calendrier</strong> : votre application (Apple, Outlook, Google...) vous proposera de l\'enregistrer dans l\'agenda de votre choix. Nous vous enverrons le lien de connexion peu avant le rendez-vous.</p>';
-$cBtns = [
-    ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
-    ['label' => 'Annuler ou décaler', 'url' => $cancelUrl, 'primary' => false],
-];
-$cTitle   = 'Votre rendez-vous est confirmé';
-$cSubject = 'Votre rendez-vous est confirmé · Finalyn';
-
-// Version anglaise de la confirmation, pour une réservation faite depuis finalyn.ch/en/
+$contact = finalyn_contact_email();
 if ($lang === 'en') {
-    $dateEn = date('j F Y', $dts);
+    // Version anglaise, pour une réservation faite depuis finalyn.ch/en/
+    $jourEn = finalyn_date_longue($date, 'en');
     $cBody = "Hello " . $firstname . ",\n\n"
         . "Your call with Finalyn is confirmed.\n\n"
-        . "Date: " . $dateEn . " at " . $time . " (Zurich time)\n"
-        . "Format: video call, about 30 minutes\n\n"
+        . "Date: " . $jourEn . "\n"
+        . "Time: " . $time . " (Swiss time)\n"
+        . "Format: video call, " . $duration . " minutes\n\n"
         . "To add it to your calendar, use the link below: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.\n"
         . "Add to calendar: " . $icsUrl
         . "\n\nWe will send you the joining link shortly before the call.\n"
         . "Need to cancel or reschedule? One click here: " . $cancelUrl . "\n\n"
         . "Speak soon,\n"
         . "The Finalyn team\n"
-        . "+41 79 639 36 84";
-    $cPar = '<p style="margin:0 0 14px;">Hello ' . htmlspecialchars($firstname) . ',</p>'
-        . '<p style="margin:0 0 14px;">Your <strong>call</strong> with Finalyn is confirmed.</p>'
-        . '<p style="margin:0 0 14px;background:#F4F0E9;border-radius:10px;padding:14px 16px;">'
-        . '<strong>Date</strong>: ' . htmlspecialchars($dateEn . ' at ' . $time) . ' (Zurich time)<br>'
-        . '<strong>Format</strong>: video call, about 30 minutes</p>'
-        . '<p style="margin:0 0 6px;">Click <strong>Add to calendar</strong>: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice. We will send you the joining link shortly before the call.</p>';
+        . ($contact !== '' ? $contact . ' · ' : '') . "+41 79 639 36 84";
+    $cPar = finalyn_email_p('Hello ' . $h($firstname) . ',')
+        . finalyn_email_p('Your call with Finalyn is confirmed.')
+        . finalyn_email_details([
+            ['Date', $h($jourEn)],
+            ['Time', $h($time) . ' <span style="color:#96969d;font-weight:400;">(Swiss time)</span>'],
+            ['Format', 'Video call, ' . $duration . ' minutes'],
+        ])
+        . finalyn_email_p('Add it to your calendar: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice. We will send you the joining link shortly before the call.', true);
     $cBtns = [
         ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => true],
         ['label' => 'Cancel or reschedule', 'url' => $cancelUrl, 'primary' => false],
     ];
-    $cTitle   = 'Your call is confirmed';
+    $cTitle   = ['Your call', 'is confirmed.'];
     $cSubject = 'Your call is confirmed · Finalyn';
+    $cPre     = $jourEn . ' at ' . $time . ', video call.';
+} else {
+    $cBody = "Bonjour " . $firstname . ",\n\n"
+        . "Votre rendez-vous avec Finalyn est bien confirmé.\n\n"
+        . "Date : " . $jourFr . "\n"
+        . "Heure : " . $time . " (heure suisse)\n"
+        . "Format : visioconférence, " . $duration . " minutes\n\n"
+        . "Pour l'ajouter à votre agenda, cliquez sur le lien ci-dessous : votre application (Apple, Outlook, Google...) vous proposera de l'enregistrer dans le calendrier de votre choix.\n"
+        . "Ajouter au calendrier : " . $icsUrl
+        . "\n\nNous vous enverrons le lien de connexion peu avant le rendez-vous.\n"
+        . "Besoin d'annuler ou de décaler ? C'est ici, en un clic : " . $cancelUrl . "\n\n"
+        . "À très bientôt,\n"
+        . "L'équipe Finalyn\n"
+        . ($contact !== '' ? $contact . ' · ' : '') . "+41 79 639 36 84";
+    $cPar = finalyn_email_p('Bonjour ' . $h($firstname) . ',')
+        . finalyn_email_p('Votre rendez-vous avec Finalyn est bien confirmé.')
+        . finalyn_email_details([
+            ['Date', $h($jourFr)],
+            ['Heure', $h($time) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
+            ['Format', 'Visioconférence, ' . $duration . ' minutes'],
+        ])
+        . finalyn_email_p('Ajoutez-le à votre agenda : votre application (Apple, Outlook, Google...) vous proposera de l\'enregistrer dans le calendrier de votre choix. Nous vous enverrons le lien de connexion peu avant le rendez-vous.', true);
+    $cBtns = [
+        ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
+        ['label' => 'Annuler ou décaler', 'url' => $cancelUrl, 'primary' => false],
+    ];
+    $cTitle   = ['Votre rendez-vous', 'est confirmé.'];
+    $cSubject = 'Votre rendez-vous est confirmé · Finalyn';
+    $cPre     = $quandFr . ', en visioconférence.';
 }
-$cHtml = finalyn_email_html($cTitle, $cPar, $cBtns);
-finalyn_send_mail($email, $cSubject, $cBody, $from, $organizer, $ics, $cHtml);
+$cHtml = finalyn_email_html($cTitle, $cPar, $cBtns, ['lang' => $lang, 'preheader' => $cPre]);
+finalyn_send_mail($email, $cSubject, $cBody, $from, $organizer ?: $from, $ics, $cHtml);
 
 echo json_encode(['ok' => true, 'date' => $date, 'time' => $time, 'cancel' => $cancelUrl], JSON_UNESCAPED_UNICODE);

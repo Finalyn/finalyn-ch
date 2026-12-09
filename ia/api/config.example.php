@@ -13,8 +13,14 @@ return [
     // Commence par "sk-ant-...". Alternative : variable d'env ANTHROPIC_API_KEY.
     'api_key' => 'COLLEZ_VOTRE_CLEF_API_ICI',
 
-    // --- E-mail qui recoit les nouvelles reservations d'audit ---
+    // --- Premiere adresse prevenue des nouvelles reservations ---
+    // La liste complete des personnes prevenues (par defaut celle-ci et Tania) se regle dans
+    // l'administration, page Calendrier, « Qui reçoit les réservations ».
     'notify_email' => 'contact@finalyn.com',
+
+    // --- Adresse de contact affichee dans les e-mails (optionnel) ---
+    // Par defaut contact@finalyn.com, comme sur le site. Sert aussi de Reply-To et d'organisatrice des invitations.
+    // 'contact_email' => 'contact@finalyn.com',
 
     // --- Adresse expeditrice des e-mails (doit appartenir a votre domaine) ---
     // Idealement autorisee par votre SPF/DKIM pour ne pas tomber en spam.

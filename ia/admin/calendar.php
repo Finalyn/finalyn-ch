@@ -6,7 +6,7 @@ require_once __DIR__ . '/../api/agendas.php';
 // ---------- Actions ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $back = 'calendar.php' . (!empty($_POST['m']) ? '?m=' . urlencode($_POST['m']) : '');
-    if (!finalyn_csrf_ok($_POST['csrf'] ?? '')) { admin_flash_set('Jeton invalide.', true); admin_redirect($back); }
+    if (!finalyn_csrf_ok($_POST['csrf'] ?? '')) { admin_flash_set('Session expirée, recommencez.', true); admin_redirect($back); }
     $a = $_POST['action'] ?? '';
     if ($a === 'save_agendas' || $a === 'test_agendas') {
         $back .= '#agendas';
@@ -41,28 +41,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!empty($refusees)) { $msg[] = 'Adresse refusée pour ' . implode(', ', $refusees) . ' : collez le lien complet, qui commence par https:// ou webcal://.'; $err = true; }
         admin_flash_set(($a === 'save_agendas' ? 'Agendas enregistrés. ' : '') . ($msg ? implode(' ', $msg) : 'Aucun agenda relié.'), $err);
+    } elseif ($a === 'save_destinataires') {
+        $back .= '#destinataires';
+        $brut = preg_split('/[\s,;]+/', (string)($_POST['destinataires'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+        $liste = finalyn_emails_propres($brut);
+        $refusees = array_diff(array_map('strtolower', array_map('trim', $brut)), $liste);
+        if (!$liste) {
+            admin_flash_set('Gardez au moins une adresse : sinon plus personne n\'est prévenu des réservations.', true);
+        } else {
+            finalyn_equipe_emails_save($liste);
+            admin_flash_set('Destinataires enregistrés : ' . implode(', ', $liste) . '.'
+                . ($refusees ? ' Adresse(s) ignorée(s), format invalide : ' . implode(', ', $refusees) . '.' : ''), (bool)$refusees);
+        }
     } elseif ($a === 'cancel_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='cancelled' WHERE id=?")->execute([(int)$_POST['id']]);
         if ($row) finalyn_booking_notify('cancel_admin', $row);
-        admin_flash_set('Reservation annulee, e-mail envoye au client.');
+        admin_flash_set('Rendez-vous annulé. Le client a reçu un e-mail pour en reprendre un.');
     } elseif ($a === 'done_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='done' WHERE id=?")->execute([(int)$_POST['id']]);
         if ($row) finalyn_booking_notify('done', $row);
-        admin_flash_set('Reservation marquee comme faite, e-mail envoye au client.');
+        admin_flash_set('Rendez-vous marqué comme fait. Le client a reçu l\'e-mail de remerciement.');
     } elseif ($a === 'block_date' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_POST['date'] ?? '')) {
         $pdo->prepare('INSERT OR IGNORE INTO blocked_dates (slot_date, created_at) VALUES (?,?)')->execute([$_POST['date'], gmdate('Y-m-d H:i:s')]);
-        admin_flash_set('Jour bloque.');
+        admin_flash_set('Jour bloqué.');
     } elseif ($a === 'unblock_date' && !empty($_POST['date'])) {
         $pdo->prepare('DELETE FROM blocked_dates WHERE slot_date=?')->execute([$_POST['date']]);
-        admin_flash_set('Jour debloque.');
+        admin_flash_set('Jour débloqué.');
     } elseif ($a === 'block_slot' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_POST['date'] ?? '') && preg_match('/^\d{2}:\d{2}$/', $_POST['time'] ?? '')) {
         $pdo->prepare('INSERT OR IGNORE INTO blocked_slots (slot_date, slot_time, created_at) VALUES (?,?,?)')->execute([$_POST['date'], $_POST['time'], gmdate('Y-m-d H:i:s')]);
-        admin_flash_set('Creneau bloque (' . $_POST['date'] . ' a ' . $_POST['time'] . ').');
+        admin_flash_set('Créneau bloqué : ' . fr_jour_court($_POST['date']) . ' à ' . $_POST['time'] . '.');
     } elseif ($a === 'unblock_slot' && !empty($_POST['date']) && !empty($_POST['time'])) {
         $pdo->prepare('DELETE FROM blocked_slots WHERE slot_date=? AND slot_time=?')->execute([$_POST['date'], $_POST['time']]);
-        admin_flash_set('Creneau debloque.');
+        admin_flash_set('Créneau débloqué.');
     } elseif ($a === 'save_avail') {
         $days = isset($_POST['days']) && is_array($_POST['days']) ? array_values(array_map('intval', $_POST['days'])) : [];
         $slots = [];
@@ -74,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$days) $days = [1,2,3,4,5];
         if (!$slots) $slots = finalyn_avail_default()['slots'];
         finalyn_avail_save(['days' => $days, 'slots' => $slots, 'duration' => $dur]);
-        admin_flash_set('Disponibilites enregistrees.');
+        admin_flash_set('Disponibilités enregistrées.');
     }
     admin_redirect($back);
 }
@@ -88,7 +100,7 @@ $daysInMonth = (int)date('t', $firstTs);
 $startCol = ((int)date('N', $firstTs)) - 1; // 0=lundi
 $prevM = date('Y-m', mktime(0, 0, 0, $month - 1, 1, $year));
 $nextM = date('Y-m', mktime(0, 0, 0, $month + 1, 1, $year));
-$frMonths = ['', 'janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+$frMonths = ['', 'janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 $todayStr = gmdate('Y-m-d');
 
 $avail = finalyn_avail();
@@ -134,11 +146,43 @@ function agenda_il_y_a($ts) {
 admin_header('calendar', 'Calendrier');
 flash_render();
 ?>
+<div class="adm-block">
+  <div class="adm-bloc-tete">
+    <h2>Rendez-vous à venir</h2>
+    <span class="muted" style="font-size:14px">Lien à partager : <a href="/rdv" target="_blank" rel="noopener" style="color:var(--ink)">finalyn.ch/rdv</a></span>
+  </div>
+  <?php if (!$upcoming): ?>
+    <div class="card"><p class="adm-empty" style="margin:0">Aucun rendez-vous à venir.</p></div>
+  <?php else: ?>
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead><tr><th>Créneau</th><th>Personne</th><th class="cache-mobile">Contact</th><th></th></tr></thead>
+      <tbody>
+      <?php foreach ($upcoming as $b): ?>
+        <tr>
+          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?></span></td>
+          <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?><?= ($b['lang'] ?? '') === 'en' ? ' · en anglais' : '' ?></span></td>
+          <td class="cache-mobile"><a href="mailto:<?= h($b['email']) ?>"><?= h($b['email']) ?></a>
+            <?php if (trim((string)$b['message']) !== ''): ?><span class="sous" title="<?= h($b['message']) ?>">« <?= h(mb_strimwidth((string)$b['message'], 0, 70, '…')) ?> »</span><?php endif; ?></td>
+          <td>
+            <div class="adm-actions">
+              <form method="post" onsubmit="return confirm('Marquer ce rendez-vous comme fait ? <?= h(addslashes($b['firstname'])) ?> recevra l\'e-mail de remerciement.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="done_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn ghost" type="submit">Fait</button></form>
+              <form method="post" onsubmit="return confirm('Annuler ce rendez-vous ? <?= h(addslashes($b['firstname'])) ?> recevra un e-mail pour en reprendre un.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="cancel_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn danger" type="submit">Annuler</button></form>
+            </div>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+  </div>
+  <?php endif; ?>
+</div>
+
 <div class="adm-block card">
   <div class="cal-admin-head">
-    <a class="btn" href="?m=<?= $prevM ?>">&larr;</a>
     <h2><?= $frMonths[$month] . ' ' . $year ?></h2>
-    <a class="btn" href="?m=<?= $nextM ?>">&rarr;</a>
+    <a class="btn" href="?m=<?= $prevM ?>" aria-label="Mois précédent">&larr;</a>
+    <a class="btn" href="?m=<?= $nextM ?>" aria-label="Mois suivant">&rarr;</a>
   </div>
   <div class="cal-admin-grid-head"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span></div>
   <div class="cal-admin-grid">
@@ -153,14 +197,15 @@ flash_render();
     ?>
       <div class="<?= $cls ?>">
         <span class="cdate"><?= $d ?></span>
-        <?php if ($n > 0): ?><span class="cbook"><?= $n ?> RDV</span><?php endif; ?>
+        <?php if ($n > 0): ?><span class="cbook"><?= $n ?><span class="rdv-mot"> RDV</span></span><?php endif; ?>
+        <?php if ($isBlocked): ?><span class="cbloque">Bloqué</span><?php endif; ?>
         <?php if (!$isOff && $ds >= $todayStr): ?>
           <span class="cblock-btn">
-            <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="date" value="<?= $ds ?>">
+            <form method="post"<?= $isBlocked ? '' : ' onsubmit="return confirm(\'Bloquer le ' . h(fr_jour_court($ds)) . ' ? Plus aucun créneau ne sera proposé ce jour-là.\');"' ?>><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="date" value="<?= $ds ?>">
               <?php if ($isBlocked): ?>
-                <input type="hidden" name="action" value="unblock_date"><button type="submit">debloquer</button>
+                <input type="hidden" name="action" value="unblock_date"><button type="submit" aria-label="Débloquer le <?= h(fr_jour_court($ds)) ?>">Débloquer</button>
               <?php else: ?>
-                <input type="hidden" name="action" value="block_date"><button type="submit">bloquer</button>
+                <input type="hidden" name="action" value="block_date"><button type="submit" aria-label="Bloquer le <?= h(fr_jour_court($ds)) ?>">Bloquer</button>
               <?php endif; ?>
             </form>
           </span>
@@ -168,8 +213,67 @@ flash_render();
       </div>
     <?php endfor; ?>
   </div>
-  <p class="field-help">Gris = jour non ouvre · rose = jour bloque · pastille = nombre de RDV. Un jour se bloque/debloque directement sur sa case.</p>
+  <div class="cal-legende">
+    <span><i style="background:var(--soft)"></i>Jour fermé</span>
+    <span><i style="background:var(--danger-bg)"></i>Jour bloqué</span>
+    <span><i style="background:var(--ink)"></i>Rendez-vous pris</span>
+    <span class="aide-bureau">« Bloquer » dans une case ferme ce jour sur le site.</span><span class="aide-mobile">Touchez un jour ouvert pour le bloquer ou le débloquer.</span>
+  </div>
 </div>
+
+<div class="adm-block adm-cols">
+  <div class="card">
+    <h2>Disponibilités</h2>
+    <p class="field-help">Les jours ouverts, les heures proposées sur le site et la durée d'un rendez-vous.</p>
+    <form method="post" class="adm-form" style="margin-top:18px">
+      <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="save_avail"><input type="hidden" name="m" value="<?= h($m) ?>">
+      <div>
+        <label>Jours ouverts</label>
+        <div class="days-pick">
+          <?php $dn = [1=>'Lun',2=>'Mar',3=>'Mer',4=>'Jeu',5=>'Ven',6=>'Sam',7=>'Dim'];
+          foreach ($dn as $iso => $lbl): ?>
+            <label><input type="checkbox" name="days[]" value="<?= $iso ?>" <?= in_array($iso, $avail['days'], true) ? 'checked' : '' ?>> <?= $lbl ?></label>
+          <?php endforeach; ?>
+        </div>
+      </div>
+      <div>
+        <label for="slots">Heures proposées</label>
+        <input type="text" id="slots" name="slots" value="<?= h(implode(', ', $avail['slots'])) ?>">
+        <p class="field-help">Séparées par des virgules, au format 24 h. Par exemple : 08:00, 09:00, 14:00, 15:00.</p>
+      </div>
+      <div style="max-width:200px">
+        <label for="duration">Durée (minutes)</label>
+        <input type="number" id="duration" name="duration" min="5" step="5" value="<?= (int)$avail['duration'] ?>">
+      </div>
+      <div><button class="btn dark" type="submit">Enregistrer</button></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Bloquer un créneau précis</h2>
+    <p class="field-help">Pour « ce jour-là, je ne suis pas disponible à telle heure ». Le créneau disparaît du site. Les créneaux déjà réservés, ou occupés dans un agenda relié, sont retirés tout seuls.</p>
+    <form method="post" class="adm-inline-form" style="margin-top:18px">
+      <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="block_slot">
+      <input type="date" name="date" required aria-label="Jour">
+      <select name="time" required aria-label="Heure">
+        <?php foreach ($avail['slots'] as $s): ?><option value="<?= h($s) ?>"><?= h($s) ?></option><?php endforeach; ?>
+      </select>
+      <button class="btn dark" type="submit">Bloquer</button>
+    </form>
+    <?php if ($blockedSlots): ?>
+      <div class="adm-chips">
+        <?php foreach ($blockedSlots as $bsr): ?>
+          <span class="adm-chip"><?= h(fr_jour_court($bsr['slot_date'])) ?> · <?= h($bsr['slot_time']) ?>
+            <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="unblock_slot"><input type="hidden" name="date" value="<?= h($bsr['slot_date']) ?>"><input type="hidden" name="time" value="<?= h($bsr['slot_time']) ?>"><button type="submit" aria-label="Débloquer">&times;</button></form>
+          </span>
+        <?php endforeach; ?>
+      </div>
+    <?php else: ?>
+      <p class="adm-empty" style="margin-top:14px">Aucun créneau bloqué pour l'instant.</p>
+    <?php endif; ?>
+  </div>
+</div>
+
 
 <div class="adm-block card" id="agendas">
   <h2>Agendas reliés</h2>
@@ -227,77 +331,16 @@ flash_render();
   </details>
 </div>
 
-<div class="adm-block">
-  <h2>Rendez-vous a venir</h2>
-  <?php if (!$upcoming): ?><p class="adm-empty">Aucun rendez-vous a venir.</p>
-  <?php else: ?>
-  <table class="adm-table">
-    <thead><tr><th>Date</th><th>Heure</th><th>Personne</th><th>Entreprise</th><th>Contact</th><th></th></tr></thead>
-    <tbody>
-    <?php foreach ($upcoming as $b): ?>
-      <tr>
-        <td><?= fr_d($b['slot_date']) ?></td><td><?= h($b['slot_time']) ?></td>
-        <td><?= h($b['firstname'].' '.$b['lastname']) ?></td><td><?= h($b['company']) ?></td>
-        <td><a href="mailto:<?= h($b['email']) ?>"><?= h($b['email']) ?></a></td>
-        <td class="adm-actions">
-          <form method="post" onsubmit="return confirm('Marquer comme fait ?');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="done_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn ghost" type="submit">Fait</button></form>
-          <form method="post" onsubmit="return confirm('Annuler ?');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="cancel_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn danger" type="submit">Annuler</button></form>
-        </td>
-      </tr>
-    <?php endforeach; ?>
-    </tbody>
-  </table>
-  <?php endif; ?>
-</div>
-
-<div class="adm-block card">
-  <h2>Bloquer un creneau precis</h2>
-  <p class="field-help">Pour les cas « ce jour-la, je ne suis pas dispo a telle heure ». Le creneau disparait alors du calendrier public (les RDV deja pris sont aussi grises automatiquement).</p>
-  <form method="post" class="adm-inline-form" style="margin-top:.8rem">
-    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="block_slot">
-    <input type="date" name="date" required>
-    <select name="time" required style="padding:.5rem .7rem;border:1px solid var(--line);border-radius:10px;font-family:inherit">
-      <?php foreach ($avail['slots'] as $s): ?><option value="<?= h($s) ?>"><?= h($s) ?></option><?php endforeach; ?>
-    </select>
-    <button class="btn dark" type="submit">Bloquer ce creneau</button>
-  </form>
-  <?php if ($blockedSlots): ?>
-    <div class="adm-chips" style="margin-top:1rem">
-      <?php foreach ($blockedSlots as $bsr): ?>
-        <span class="adm-chip"><?= fr_d($bsr['slot_date']) ?> &middot; <?= h($bsr['slot_time']) ?>
-          <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="unblock_slot"><input type="hidden" name="date" value="<?= h($bsr['slot_date']) ?>"><input type="hidden" name="time" value="<?= h($bsr['slot_time']) ?>"><button type="submit" aria-label="Debloquer">&times;</button></form>
-        </span>
-      <?php endforeach; ?>
-    </div>
-  <?php else: ?>
-    <p class="adm-empty" style="margin-top:.8rem">Aucun creneau bloque pour l'instant.</p>
-  <?php endif; ?>
-</div>
-
-<div class="adm-block card">
-  <h2>Disponibilites (comme Calendly)</h2>
-  <p class="field-help">Ces reglages pilotent le calendrier public : jours ouverts, creneaux proposes et duree du rendez-vous.</p>
-  <form method="post" class="adm-form" style="margin-top:1rem">
-    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="save_avail"><input type="hidden" name="m" value="<?= h($m) ?>">
+<div class="adm-block card" id="destinataires">
+  <h2>Qui reçoit les réservations</h2>
+  <p class="field-help">Ces adresses reçoivent un e-mail à chaque réservation et à chaque annulation faite par un client, avec l'invitation pour l'agenda. Une adresse par ligne.</p>
+  <form method="post" class="adm-form" style="margin-top:1rem" autocomplete="off">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="save_destinataires">
     <div>
-      <label>Jours ouverts</label>
-      <div class="days-pick">
-        <?php $dn = [1=>'Lun',2=>'Mar',3=>'Mer',4=>'Jeu',5=>'Ven',6=>'Sam',7=>'Dim'];
-        foreach ($dn as $iso => $lbl): ?>
-          <label><input type="checkbox" name="days[]" value="<?= $iso ?>" <?= in_array($iso, $avail['days'], true) ? 'checked' : '' ?>> <?= $lbl ?></label>
-        <?php endforeach; ?>
-      </div>
+      <label for="destinataires">Adresses de l'équipe</label>
+      <textarea id="destinataires" name="destinataires" rows="3" spellcheck="false" style="min-height:0"><?= h(implode("\n", finalyn_equipe_emails())) ?></textarea>
     </div>
-    <div>
-      <label for="slots">Creneaux horaires</label>
-      <input type="text" id="slots" name="slots" value="<?= h(implode(', ', $avail['slots'])) ?>">
-      <p class="field-help">Heures separees par des virgules (format 24 h), ex : 08:00, 09:00, 14:00, 15:00.</p>
-    </div>
-    <div style="max-width:200px">
-      <label for="duration">Duree (minutes)</label>
-      <input type="number" id="duration" name="duration" min="5" step="5" value="<?= (int)$avail['duration'] ?>">
-    </div>
-    <div><button class="btn dark" type="submit">Enregistrer les disponibilites</button></div>
+    <div><button class="btn dark" type="submit">Enregistrer les destinataires</button></div>
   </form>
 </div>
 <?php

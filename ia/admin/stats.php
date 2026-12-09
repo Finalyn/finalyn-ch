@@ -2,74 +2,45 @@
 require __DIR__ . '/boot.php';
 
 $d30   = gmdate('Y-m-d H:i:s', strtotime('-29 days'));
-$d7    = gmdate('Y-m-d H:i:s', strtotime('-6 days'));
-$dprev = gmdate('Y-m-d H:i:s', strtotime('-13 days'));
 $since = gmdate('Y-m-d', strtotime('-29 days')) . ' 00:00:00';
 
-// ---- KPIs ----
-$views30   = scalar($pdo, 'SELECT COUNT(*) FROM pageviews WHERE created_at >= ?', [$d30]);
-$uniq30    = scalar($pdo, "SELECT COUNT(DISTINCT visitor_hash) FROM pageviews WHERE created_at >= ? AND visitor_hash != ''", [$d30]);
-$conv30    = scalar($pdo, 'SELECT COUNT(*) FROM conversations WHERE started_at >= ?', [$d30]);
-$msgTotal  = scalar($pdo, 'SELECT COUNT(*) FROM messages');
-$convTotal = scalar($pdo, 'SELECT COUNT(*) FROM conversations');
-$book30    = scalar($pdo, 'SELECT COUNT(*) FROM bookings WHERE created_at >= ?', [$d30]);
-$views7    = scalar($pdo, 'SELECT COUNT(*) FROM pageviews WHERE created_at >= ?', [$d7]);
-$viewsPrev = scalar($pdo, 'SELECT COUNT(*) FROM pageviews WHERE created_at >= ? AND created_at < ?', [$dprev, $d7]);
+// ---- Reservations ----
+$book30   = scalar($pdo, 'SELECT COUNT(*) FROM bookings WHERE created_at >= ?', [$d30]);
+$bookAll  = scalar($pdo, 'SELECT COUNT(*) FROM bookings');
+$doneAll  = scalar($pdo, "SELECT COUNT(*) FROM bookings WHERE status='done'");
+$cancAll  = scalar($pdo, "SELECT COUNT(*) FROM bookings WHERE status='cancelled'");
+$tauxAnnul = $bookAll > 0 ? round($cancAll / $bookAll * 100) : 0;
 
-$perVisitor = $uniq30 > 0 ? round($views30 / $uniq30, 1) : 0;
-$convRate   = $uniq30 > 0 ? round($book30 / $uniq30 * 100, 1) : 0;
-$avgMsg     = $convTotal > 0 ? round($msgTotal / $convTotal, 1) : 0;
-$trend7     = $viewsPrev > 0 ? round(($views7 - $viewsPrev) / $viewsPrev * 100) : ($views7 > 0 ? 100 : 0);
-
-// ---- Series 30 jours : vues + uniques + reservations ----
-$pv = $pdo->prepare("SELECT substr(created_at,1,10) d, COUNT(*) c FROM pageviews WHERE created_at >= ? GROUP BY d");
-$pv->execute([$since]); $pvMap = $pv->fetchAll(PDO::FETCH_KEY_PAIR);
-$uq = $pdo->prepare("SELECT substr(created_at,1,10) d, COUNT(DISTINCT visitor_hash) c FROM pageviews WHERE created_at >= ? AND visitor_hash != '' GROUP BY d");
-$uq->execute([$since]); $uqMap = $uq->fetchAll(PDO::FETCH_KEY_PAIR);
 $bk = $pdo->prepare("SELECT substr(created_at,1,10) d, COUNT(*) c FROM bookings WHERE created_at >= ? GROUP BY d");
 $bk->execute([$since]); $bkMap = $bk->fetchAll(PDO::FETCH_KEY_PAIR);
-
-$labels = []; $views = []; $uniques = []; $books = [];
+$labels = []; $books = [];
 for ($i = 29; $i >= 0; $i--) {
     $day = gmdate('Y-m-d', strtotime("-$i days"));
-    $labels[]  = substr($day, 8, 2) . '.' . substr($day, 5, 2);
-    $views[]   = (int)($pvMap[$day] ?? 0);
-    $uniques[] = (int)($uqMap[$day] ?? 0);
-    $books[]   = (int)($bkMap[$day] ?? 0);
+    $labels[] = substr($day, 8, 2) . '.' . substr($day, 5, 2);
+    $books[]  = (int)($bkMap[$day] ?? 0);
 }
 
-// ---- Par heure (UTC) ----
-$byHour = array_fill(0, 24, 0);
-$h = $pdo->prepare("SELECT substr(created_at,12,2) hh, COUNT(*) c FROM pageviews WHERE created_at >= ? GROUP BY hh");
-$h->execute([$d30]);
-foreach ($h->fetchAll(PDO::FETCH_ASSOC) as $r) { $byHour[(int)$r['hh']] = (int)$r['c']; }
-$hourLabels = []; for ($i = 0; $i < 24; $i++) { $hourLabels[] = $i . 'h'; }
-
-// ---- Par jour de semaine ----
-$dowRaw = [];
-$w = $pdo->prepare("SELECT strftime('%w', created_at) w, COUNT(*) c FROM pageviews WHERE created_at >= ? GROUP BY w");
-$w->execute([$d30]);
-foreach ($w->fetchAll(PDO::FETCH_ASSOC) as $r) { $dowRaw[(int)$r['w']] = (int)$r['c']; }
-$dowOrder = [1 => 'Lun', 2 => 'Mar', 3 => 'Mer', 4 => 'Jeu', 5 => 'Ven', 6 => 'Sam', 0 => 'Dim'];
-$dowLabels = array_values($dowOrder); $dowData = [];
-foreach (array_keys($dowOrder) as $k) { $dowData[] = (int)($dowRaw[$k] ?? 0); }
-
-// ---- Statut des reservations ----
 $st = $pdo->query("SELECT status, COUNT(*) c FROM bookings GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
 $statusData = [(int)($st['confirmed'] ?? 0), (int)($st['done'] ?? 0), (int)($st['cancelled'] ?? 0)];
 
-// ---- Creneaux les plus demandes ----
+// Heures et jours les plus demandes (hors annulations)
 $sl = $pdo->query("SELECT slot_time, COUNT(*) c FROM bookings WHERE status != 'cancelled' GROUP BY slot_time ORDER BY slot_time")->fetchAll(PDO::FETCH_ASSOC);
 $slotLabels = array_column($sl, 'slot_time');
 $slotData = array_map('intval', array_column($sl, 'c'));
+$jr = $pdo->query("SELECT strftime('%w', slot_date) w, COUNT(*) c FROM bookings WHERE status != 'cancelled' GROUP BY w")->fetchAll(PDO::FETCH_KEY_PAIR);
+$jourOrdre = [1 => 'Lun', 2 => 'Mar', 3 => 'Mer', 4 => 'Jeu', 5 => 'Ven', 6 => 'Sam', 0 => 'Dim'];
+$jourLabels = array_values($jourOrdre); $jourData = [];
+foreach (array_keys($jourOrdre) as $k) { $jourData[] = (int)($jr[(string)$k] ?? 0); }
 
-// ---- Top listes ----
-$topBlog = $pdo->prepare("SELECT path, COUNT(*) c FROM pageviews WHERE created_at >= ? AND path LIKE '/blog/%' GROUP BY path ORDER BY c DESC LIMIT 10");
-$topBlog->execute([$d30]); $topBlog = $topBlog->fetchAll(PDO::FETCH_ASSOC);
-$topPages = $pdo->prepare("SELECT path, COUNT(*) c FROM pageviews WHERE created_at >= ? GROUP BY path ORDER BY c DESC LIMIT 10");
+$comp = $pdo->query("SELECT company, COUNT(*) c FROM bookings WHERE status != 'cancelled' AND company != '' GROUP BY company ORDER BY c DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
+$langEn = scalar($pdo, "SELECT COUNT(*) FROM bookings WHERE lang = 'en'");
+
+// ---- Visites (mesurees par l'ancien site seulement) ----
+$views30 = scalar($pdo, 'SELECT COUNT(*) FROM pageviews WHERE created_at >= ?', [$d30]);
+$viewsAll = scalar($pdo, 'SELECT COUNT(*) FROM pageviews');
+$derniere = $pdo->query('SELECT MAX(created_at) FROM pageviews')->fetchColumn();
+$topPages = $pdo->prepare("SELECT path, COUNT(*) c FROM pageviews WHERE created_at >= ? GROUP BY path ORDER BY c DESC LIMIT 8");
 $topPages->execute([$d30]); $topPages = $topPages->fetchAll(PDO::FETCH_ASSOC);
-
-// Sources de trafic (referents externes)
 $refRows = $pdo->prepare("SELECT referrer, COUNT(*) c FROM pageviews WHERE referrer != '' AND created_at >= ? GROUP BY referrer");
 $refRows->execute([$d30]);
 $hosts = [];
@@ -78,93 +49,82 @@ foreach ($refRows->fetchAll(PDO::FETCH_ASSOC) as $r) {
     if ($host === 'localhost' || strpos($host, 'finalyn') !== false) continue;
     $hosts[$host] = ($hosts[$host] ?? 0) + (int)$r['c'];
 }
-arsort($hosts); $topRef = array_slice($hosts, 0, 10, true);
+arsort($hosts); $topRef = array_slice($hosts, 0, 8, true);
 
-// Entreprises ayant reserve
-$comp = $pdo->query("SELECT company, COUNT(*) c FROM bookings WHERE status != 'cancelled' AND company != '' GROUP BY company ORDER BY c DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
-
-admin_header('stats', 'Stats site & blog');
+admin_header('stats', 'Statistiques');
 flash_render();
-$trendArrow = $trend7 >= 0 ? '&uarr;' : '&darr;';
 ?>
-<p class="muted" style="font-size:.85rem;margin-top:-.3rem">Donnees des 30 derniers jours (heures en UTC). Le suivi demarre une fois le site en ligne et le consentement accepte.</p>
-
-<div class="adm-kpis" style="margin:1rem 0 1.4rem">
-  <div class="kpi"><span class="kpi-num"><?= $views30 ?></span><span class="kpi-lbl">Pages vues</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $uniq30 ?></span><span class="kpi-lbl">Visiteurs uniques</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $perVisitor ?></span><span class="kpi-lbl">Pages / visiteur</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $trendArrow ?> <?= abs($trend7) ?>%</span><span class="kpi-lbl">Trafic 7 j vs 7 j</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $conv30 ?></span><span class="kpi-lbl">Conversations</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $avgMsg ?></span><span class="kpi-lbl">Msg / conversation</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $book30 ?></span><span class="kpi-lbl">Reservations</span></div>
-  <div class="kpi"><span class="kpi-num"><?= $convRate ?>%</span><span class="kpi-lbl">Taux de conversion</span></div>
+<div class="adm-kpis">
+  <div class="kpi"><span class="kpi-num"><?= $book30 ?></span><span class="kpi-lbl">Réservations sur 30 jours</span></div>
+  <div class="kpi"><span class="kpi-num"><?= $bookAll ?></span><span class="kpi-lbl">Réservations au total</span></div>
+  <div class="kpi"><span class="kpi-num"><?= $doneAll ?></span><span class="kpi-lbl">Rendez-vous faits</span></div>
+  <div class="kpi"><span class="kpi-num"><?= $tauxAnnul ?> %</span><span class="kpi-lbl">Taux d'annulation</span></div>
 </div>
 
 <div class="adm-block">
-  <h2>Trafic (30 jours)</h2>
-  <div class="chart-wrap"><canvas id="chartViews"></canvas></div>
+  <div class="adm-bloc-tete"><h2>Réservations reçues sur 30 jours</h2></div>
+  <div class="chart-wrap"><canvas id="chartBooks" role="img" aria-label="Réservations reçues par jour sur 30 jours"></canvas></div>
 </div>
 
 <div class="adm-block adm-cols">
-  <div><h2>Affluence par heure</h2><div class="chart-wrap"><canvas id="chartHour"></canvas></div></div>
-  <div><h2>Affluence par jour</h2><div class="chart-wrap"><canvas id="chartDow"></canvas></div></div>
-</div>
-
-<div class="adm-block adm-cols">
-  <div><h2>Reservations recues (30 j)</h2><div class="chart-wrap"><canvas id="chartBooks"></canvas></div></div>
-  <div><h2>Statut des reservations</h2><div class="chart-wrap"><canvas id="chartStatus"></canvas></div></div>
-</div>
-
-<?php if ($slotData): ?>
-<div class="adm-block">
-  <h2>Creneaux les plus demandes</h2>
-  <div class="chart-wrap"><canvas id="chartSlots"></canvas></div>
-</div>
-<?php endif; ?>
-
-<div class="adm-block adm-cols">
-  <div>
-    <h2>Articles de blog les plus lus</h2>
-    <?php if (!$topBlog): ?><p class="adm-empty">Aucune vue d'article (30 j).</p><?php else: ?>
-    <ol class="adm-rank"><?php foreach ($topBlog as $r): ?><li><span class="rk-path"><?= h($r['path']) ?></span><span class="rk-c"><?= (int)$r['c'] ?></span></li><?php endforeach; ?></ol>
-    <?php endif; ?>
+  <div><div class="adm-bloc-tete"><h2>Heures les plus demandées</h2></div>
+    <?php if ($slotData): ?><div class="chart-wrap"><canvas id="chartSlots" role="img" aria-label="Réservations par heure"></canvas></div>
+    <?php else: ?><div class="card"><p class="adm-empty" style="margin:0">Pas encore de réservation.</p></div><?php endif; ?>
   </div>
-  <div>
-    <h2>Pages les plus vues</h2>
-    <?php if (!$topPages): ?><p class="adm-empty">Aucune vue (30 j).</p><?php else: ?>
-    <ol class="adm-rank"><?php foreach ($topPages as $r): ?><li><span class="rk-path"><?= h($r['path']) ?></span><span class="rk-c"><?= (int)$r['c'] ?></span></li><?php endforeach; ?></ol>
-    <?php endif; ?>
+  <div><div class="adm-bloc-tete"><h2>Jours les plus demandés</h2></div>
+    <?php if (array_sum($jourData)): ?><div class="chart-wrap"><canvas id="chartJours" role="img" aria-label="Réservations par jour de la semaine"></canvas></div>
+    <?php else: ?><div class="card"><p class="adm-empty" style="margin:0">Pas encore de réservation.</p></div><?php endif; ?>
   </div>
 </div>
 
 <div class="adm-block adm-cols">
   <div>
-    <h2>Sources de trafic</h2>
-    <?php if (!$topRef): ?><p class="adm-empty">Pas encore de referent externe (trafic direct ou suivi non demarre).</p><?php else: ?>
-    <ol class="adm-rank"><?php foreach ($topRef as $host => $c): ?><li><span class="rk-path"><?= h($host) ?></span><span class="rk-c"><?= (int)$c ?></span></li><?php endforeach; ?></ol>
-    <?php endif; ?>
+    <div class="adm-bloc-tete"><h2>Statut des réservations</h2></div>
+    <ol class="adm-rank">
+      <li><span class="rk-path"><?= statut_badge('confirmed') ?> à venir ou passées sans suite</span><span class="rk-c"><?= $statusData[0] ?></span></li>
+      <li><span class="rk-path"><?= statut_badge('done') ?> rendez-vous faits</span><span class="rk-c"><?= $statusData[1] ?></span></li>
+      <li><span class="rk-path"><?= statut_badge('cancelled') ?> par vous ou par le client</span><span class="rk-c"><?= $statusData[2] ?></span></li>
+      <li><span class="rk-path">Réservées depuis la version anglaise</span><span class="rk-c"><?= $langEn ?></span></li>
+    </ol>
   </div>
   <div>
-    <h2>Entreprises ayant reserve</h2>
-    <?php if (!$comp): ?><p class="adm-empty">Aucune reservation pour l'instant.</p><?php else: ?>
+    <div class="adm-bloc-tete"><h2>Entreprises ayant réservé</h2></div>
+    <?php if (!$comp): ?><div class="card"><p class="adm-empty" style="margin:0">Aucune réservation pour l'instant.</p></div><?php else: ?>
     <ol class="adm-rank"><?php foreach ($comp as $r): ?><li><span class="rk-path"><?= h($r['company']) ?></span><span class="rk-c"><?= (int)$r['c'] ?></span></li><?php endforeach; ?></ol>
     <?php endif; ?>
   </div>
 </div>
+
+<div class="adm-block card">
+  <h2>Visites du site</h2>
+  <p class="field-help">Le nouveau site ne mesure pas les visites : sa page de confidentialité promet de ne le faire qu'avec l'accord du visiteur, et il n'y a pas de bandeau de consentement pour l'instant.
+    <?= $viewsAll ? 'Les chiffres ci-dessous viennent de l\'ancien site' . ($derniere ? ', dernière visite comptée le ' . h(fr_dt($derniere)) : '') . '.' : '' ?></p>
+  <?php if ($viewsAll): ?>
+  <div class="adm-cols" style="margin-top:18px">
+    <div>
+      <h3>Pages les plus vues (30 jours, <?= $views30 ?> vues)</h3>
+      <?php if (!$topPages): ?><p class="adm-empty">Aucune vue sur 30 jours.</p><?php else: ?>
+      <ol class="adm-rank" style="background:var(--soft)"><?php foreach ($topPages as $r): ?><li><span class="rk-path"><?= h($r['path']) ?></span><span class="rk-c"><?= (int)$r['c'] ?></span></li><?php endforeach; ?></ol>
+      <?php endif; ?>
+    </div>
+    <div>
+      <h3>Sites qui envoient des visiteurs</h3>
+      <?php if (!$topRef): ?><p class="adm-empty">Aucun sur 30 jours.</p><?php else: ?>
+      <ol class="adm-rank" style="background:var(--soft)"><?php foreach ($topRef as $host => $c): ?><li><span class="rk-path"><?= h($host) ?></span><span class="rk-c"><?= (int)$c ?></span></li><?php endforeach; ?></ol>
+      <?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+</div>
 <?php
-$L = json_encode($labels);
+// Graphiques en noir sur blanc, une seule série chacun, grille discrète (DA du site)
 $scripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>(function(){if(!window.Chart)return;'
-. 'Chart.defaults.font.family="Inter";Chart.defaults.font.size=11;'
-. 'var noLeg={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxTicksLimit:12,autoSkip:true}}}};'
-. 'var leg={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{boxWidth:12}}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxTicksLimit:12,autoSkip:true}}}};'
-. 'function mk(id,cfg){var c=document.getElementById(id);if(c)new Chart(c,cfg);}'
-. 'mk("chartViews",{type:"line",data:{labels:' . $L . ',datasets:['
-. '{label:"Pages vues",data:' . json_encode($views) . ',borderColor:"#8b5cf6",backgroundColor:"rgba(139,92,246,.12)",fill:true,tension:.35,borderWidth:2,pointRadius:1},'
-. '{label:"Visiteurs uniques",data:' . json_encode($uniques) . ',borderColor:"#0ea5e9",backgroundColor:"rgba(14,165,233,.10)",fill:true,tension:.35,borderWidth:2,pointRadius:1}]},options:leg});'
-. 'mk("chartHour",{type:"bar",data:{labels:' . json_encode($hourLabels) . ',datasets:[{data:' . json_encode(array_values($byHour)) . ',backgroundColor:"#8b5cf6",borderRadius:3}]},options:noLeg});'
-. 'mk("chartDow",{type:"bar",data:{labels:' . json_encode($dowLabels) . ',datasets:[{data:' . json_encode($dowData) . ',backgroundColor:"#7c4def",borderRadius:4}]},options:noLeg});'
-. 'mk("chartBooks",{type:"bar",data:{labels:' . $L . ',datasets:[{data:' . json_encode($books) . ',backgroundColor:"#d97706",borderRadius:4}]},options:noLeg});'
-. 'mk("chartStatus",{type:"doughnut",data:{labels:["Confirmees","Faites","Annulees"],datasets:[{data:' . json_encode($statusData) . ',backgroundColor:["#8b5cf6","#16a34a","#cbb9b2"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12}}}}});'
-. ($slotData ? 'mk("chartSlots",{type:"bar",data:{labels:' . json_encode($slotLabels) . ',datasets:[{data:' . json_encode($slotData) . ',backgroundColor:"#0ea5e9",borderRadius:4}]},options:noLeg});' : '')
+. 'Chart.defaults.font.family="Inter, system-ui, sans-serif";Chart.defaults.font.size=12;Chart.defaults.color="#96969d";'
+. 'var opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:"#0b0b0c",padding:10,cornerRadius:10,displayColors:false}},'
+. 'scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#ececef"},border:{display:false}},x:{grid:{display:false},border:{color:"#ececef"},ticks:{maxTicksLimit:10,autoSkip:true}}}};'
+. 'function barres(id,labels,data){var c=document.getElementById(id);if(c)new Chart(c,{type:"bar",data:{labels:labels,datasets:[{label:"Réservations",data:data,backgroundColor:"#0b0b0c",borderRadius:{topLeft:4,topRight:4},borderSkipped:"bottom",maxBarThickness:28}]},options:opts});}'
+. 'barres("chartBooks",' . json_encode($labels) . ',' . json_encode($books) . ');'
+. ($slotData ? 'barres("chartSlots",' . json_encode($slotLabels) . ',' . json_encode($slotData) . ');' : '')
+. (array_sum($jourData) ? 'barres("chartJours",' . json_encode($jourLabels) . ',' . json_encode($jourData) . ');' : '')
 . '})();</script>';
 admin_footer($scripts);

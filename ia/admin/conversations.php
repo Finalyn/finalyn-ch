@@ -22,7 +22,7 @@ $convs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $pages = max(1, (int)ceil($total / $per));
 $msgStmt = $pdo->prepare('SELECT role, content, created_at FROM messages WHERE conversation_id=? ORDER BY id');
 
-admin_header('conversations', 'Conversations');
+admin_header('conversations', 'Anciennes conversations du chat');
 flash_render();
 ?>
 <div class="adm-block">
@@ -59,7 +59,7 @@ flash_render();
   <?php if ($pages > 1): ?>
     <div class="adm-inline-form" style="margin-top:1.2rem;justify-content:center">
       <?php $qs = $q !== '' ? '&q=' . urlencode($q) : ''; ?>
-      <?php if ($page > 1): ?><a class="btn" href="?p=<?= $page - 1 ?><?= $qs ?>">&larr; Precedent</a><?php endif; ?>
+      <?php if ($page > 1): ?><a class="btn" href="?p=<?= $page - 1 ?><?= $qs ?>">&larr; Précédent</a><?php endif; ?>
       <span class="muted" style="font-size:.85rem">Page <?= $page ?> / <?= $pages ?></span>
       <?php if ($page < $pages): ?><a class="btn" href="?p=<?= $page + 1 ?><?= $qs ?>">Suivant &rarr;</a><?php endif; ?>
     </div>

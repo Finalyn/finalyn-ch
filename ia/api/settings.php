@@ -1,6 +1,44 @@
 <?php
-/** Reglages de disponibilite du calendrier (style Calendly), stockes en base. */
+/** Reglages de disponibilite du calendrier (style Calendly) et destinataires de l'equipe, stockes en base. */
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/config_load.php';
+
+/** Adresses par defaut de l'equipe : notify_email de la config, et Tania. */
+function finalyn_equipe_defaut() {
+    $cfg = finalyn_config();
+    return finalyn_emails_propres([(string)($cfg['notify_email'] ?? ''), 'tania@finalyn.com']);
+}
+
+/** Nettoie une liste d'adresses : valides, en minuscules, sans doublon. */
+function finalyn_emails_propres($liste) {
+    $out = [];
+    foreach ((array)$liste as $e) {
+        $e = strtolower(trim((string)$e));
+        if ($e !== '' && filter_var($e, FILTER_VALIDATE_EMAIL) && !in_array($e, $out, true)) $out[] = $e;
+    }
+    return $out;
+}
+
+/** Adresses de l'equipe qui recoivent les reservations et les annulations (reglees dans l'admin, sinon par defaut). */
+function finalyn_equipe_emails() {
+    try {
+        $s = finalyn_db()->prepare('SELECT sval FROM settings WHERE skey = ?');
+        $s->execute(['destinataires']);
+        $raw = $s->fetchColumn();
+        if ($raw) {
+            $j = finalyn_emails_propres(json_decode($raw, true));
+            if ($j) return $j;
+        }
+    } catch (Throwable $e) {
+        error_log('finalyn destinataires: ' . $e->getMessage());
+    }
+    return finalyn_equipe_defaut();
+}
+
+function finalyn_equipe_emails_save($liste) {
+    finalyn_db()->prepare('INSERT INTO settings (skey, sval) VALUES (?, ?) ON CONFLICT(skey) DO UPDATE SET sval = excluded.sval')
+        ->execute(['destinataires', json_encode(array_values(finalyn_emails_propres($liste)))]);
+}
 
 function finalyn_avail_default() {
     return [
