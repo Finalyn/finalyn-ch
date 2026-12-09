@@ -1,6 +1,8 @@
 # Finalyn
 
-> Agence IA basée à Rolle (Vaud), active dans toute la Suisse romande. On forme vos équipes, on vous conseille et on met l'IA en place dans vos outils.
+> Finalyn est une agence IA suisse basée à Rolle (Vaud), active dans toute la Suisse romande (Vaud, Genève, Fribourg, Neuchâtel, Valais, Jura) et en visio ailleurs. L'agence forme les équipes à l'IA, conseille les entreprises en intelligence artificielle, et met en place des agents IA et des automatisations dans les outils qu'elles utilisent déjà (Microsoft 365, Google Workspace, CRM, comptabilité).
+
+L'activité IA de Finalyn était auparavant présentée sous le nom « finalyn.ia » ; il n'y a plus aujourd'hui qu'une marque, Finalyn, et l'IA est son métier. Site : https://finalyn.ch/
 
 - Premier rendez-vous : audit offert de 30 minutes en visio, sans engagement : https://finalyn.ch/rdv/
 - Téléphone : +41 79 639 36 84 ; adresse e-mail dans les mentions légales : https://finalyn.ch/mentions-legales.html
@@ -13,6 +15,44 @@
 - [Formation IA en entreprise, en équipe ou individuelle](https://finalyn.ch/services/formation.html) : Formation IA en entreprise en Suisse romande, en équipe ou individuelle : sur vos cas d'usage réels, on construit les outils avec vous au fil de plusieurs séances. Sur site ou en visio.
 - [Conseil IA pour dirigeants et PME](https://finalyn.ch/services/conseil.html) : Conseil en intelligence artificielle en Suisse romande : feuille de route, choix des outils, cadre d'usage et protection des données. Un regard indépendant des éditeurs, avant d'investir.
 - [Agents IA, automatisation et intégrations sur mesure](https://finalyn.ch/services/implementation.html) : Agents IA, workflows n8n, Make ou Zapier et intégrations sur mesure pour les PME de Suisse romande : conçus pour votre métier, branchés à vos outils existants, conformes à la nLPD, déploiement possible 100 % local.
+
+## Cas d'usage réalisés
+
+- De la boîte mail au devis (pour un dirigeant qui mène plusieurs projets) : Plus de 200 e-mails par jour lus dans Outlook et triés par priorité. L'agent crée les tâches, met l'agenda à jour et prépare les devis.
+- Prospection LinkedIn et Google (pour un cabinet de conseil B2B) : Un agent repère sur le web les entreprises qui pourraient avoir besoin de vous. Sur LinkedIn, l'extension qualifie les profils et propose un message d'accroche.
+- Diagnostic et métrés du bâtiment (pour Diagly, app de diagnostic du bâtiment) : Une vision IA évalue l'état des matériaux sur de simples photos, et les plans sont lus pour sortir les métrés.
+- Des commandes aux encaissements (pour un cabinet de conseil B2B) : L'export Excel de l'ERP est analysé : délai d'encaissement, commandes parfaites, anomalies, suivi mois par mois. L'IA rédige la synthèse et le plan d'action à partir des chiffres agrégés, sans aucun nom de client.
+- Agents IA marketing (pour une équipe marketing dans le sport) : Neuf agents spécialisés suivent les campagnes, le SEO, le contenu et le CRM. Un coordinateur fait la synthèse et envoie les rapports.
+
+## Questions fréquentes
+
+### Comment se déroule l'audit gratuit ?
+
+Trente minutes en visio, sans engagement. On passe en revue vos processus et on repère les tâches où l'IA vous fera gagner le plus de temps. Vous recevez ensuite une feuille de route avec les priorités, les options techniques et une estimation du temps gagné.
+
+### Combien de temps pour mettre en place une automatisation ?
+
+La plupart des automatisations sont livrées en 2 à 4 semaines. Le délai dépend de la complexité du processus et du nombre d'outils à relier ; un cadrage d'une à deux semaines permet de fixer le périmètre au départ.
+
+### Mes données restent-elles confidentielles ?
+
+Oui. On travaille dans votre environnement : vos données restent chez vous et vos outils restent les vôtres. Hébergement en Suisse ou 100 % local selon vos exigences, dans le respect de la nLPD.
+
+### Avec quels outils travaillez-vous ?
+
+Avec ceux que vous utilisez déjà : Microsoft 365 ou Google Workspace, votre comptabilité (bexio, Sage…), votre CRM (HubSpot, Salesforce…), vos agendas et votre boutique en ligne. On s'y branche avec n8n, Make ou directement par API. Tant qu'un outil permet une connexion ou un export, on peut s'y brancher.
+
+### Proposez-vous des formations à l'IA ?
+
+Oui. On forme vos équipes sur leurs tâches réelles et dans leurs propres outils : un parcours sur plusieurs séances où l'on construit les outils ensemble, des ateliers par métier ou une formation individuelle. Sur site en Suisse romande ou en visio.
+
+### Qu'est-ce qu'un agent IA sur mesure ?
+
+Un assistant qui exécute une tâche précise de votre métier : trier des e-mails, préparer des devis, suivre des prospects, répondre à vos clients. Il s'appuie sur des modèles comme Claude ou GPT, reliés à vos propres données.
+
+### Qui est derrière Finalyn ?
+
+Jack Guisolan, fondateur et consultant IA. Dessinateur en bâtiment de formation, il est passé au logiciel puis à l'IA : il conçoit les agents et les automatisations, forme les équipes et conseille les directions. Tania Monla, business developer, vous accompagne du premier échange à la mise en place.
 
 ## Blog
 
