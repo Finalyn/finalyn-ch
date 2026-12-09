@@ -566,10 +566,13 @@
     .hero-title { font-size: clamp(34px, 9.6vw, 46px); letter-spacing: -.04em; }
     .hero-title .line { white-space: normal; }
     .hero-foot { left: var(--pad); }
-    .hero-partners { flex-wrap: wrap; justify-content: flex-start; gap: 10px 16px; }
+    /* les quatre logos sur une seule ligne jusqu'aux plus petits téléphones : tailles et écarts suivent l'écran */
+    .hero-partners { flex-wrap: wrap; justify-content: flex-start; gap: 10px min(16px, 2.8vw); }
     .hero-partners .partners-label { flex-basis: 100%; padding-right: 0; border-right: 0; font-size: 12.5px; }
-    .hero-partners li { font-size: 13px; gap: 7px; }
-    .hero-partners img { height: 16px; }
+    .hero-partners li { font-size: min(13px, 3.2vw); gap: min(7px, 1.7vw); }
+    .hero-partners img { height: min(16px, 4vw); }
+    /* téléphone : sans Meta, les logos tiennent sur une ligne (demande de Jack du 9 déc.) */
+    .hero-partners .partenaire-meta { display: none; }
   }
   /* Fenêtres larges et basses (navigateur sur écran 16:9) : l'image remonte
      un peu pour que la vallée garde de la place en bas à gauche. */
@@ -1105,7 +1108,7 @@
       <li><img src="../assets/logos/anthropic.svg" alt="" width="20" height="20">Anthropic</li>
       <li><img src="../assets/logos/openai.svg" alt="" width="20" height="20">OpenAI</li>
       <li><img src="../assets/logos/google.svg" alt="" width="20" height="20">Google</li>
-      <li><img src="../assets/logos/meta.svg" alt="" width="23" height="20">Meta</li>
+      <li class="partenaire-meta"><img src="../assets/logos/meta.svg" alt="" width="23" height="20">Meta</li>
     </ul>
   </div>
 
