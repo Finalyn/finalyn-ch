@@ -194,4 +194,5 @@ if ($lang === 'en') {
 $cHtml = finalyn_email_html($cTitle, $cPar, $cBtns, ['lang' => $lang, 'preheader' => $cPre]);
 finalyn_send_mail($email, $cSubject, $cBody, $from, $organizer ?: $from, $ics, $cHtml);
 
-echo json_encode(['ok' => true, 'date' => $date, 'time' => $time, 'cancel' => $cancelUrl], JSON_UNESCAPED_UNICODE);
+// ics : le bouton « Ajouter à mon agenda » de l'écran de confirmation (le même lien que dans l'e-mail du client)
+echo json_encode(['ok' => true, 'date' => $date, 'time' => $time, 'cancel' => $cancelUrl, 'ics' => $icsUrl], JSON_UNESCAPED_UNICODE);

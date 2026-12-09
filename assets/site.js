@@ -74,7 +74,8 @@
     confirmer: 'Confirm the call', envoi: 'Sending…',
     note: 'Your details are only used to organise this call. ', confid: 'Privacy',
     fait: "It's booked.", faitTexte: function (p, q) { return p + ', your call is confirmed for ' + q + ' (Zurich time).'; },
-    faitNote: 'A confirmation e-mail is on its way, with a link to add the call to your calendar. The video call link will follow shortly before.',
+    faitNote: 'A confirmation e-mail is on its way. The video call link will follow shortly before.',
+    ajouter: 'Add to my calendar',
     echec: 'The booking did not go through. Please try again, or write to contact@finalyn.com.',
     reseau: 'No connection right now. Please try again in a moment.', a: ' at '
   } : {
@@ -87,7 +88,8 @@
     confirmer: 'Confirmer le rendez-vous', envoi: 'Envoi…',
     note: 'Vos coordonnées servent uniquement à organiser ce rendez-vous. ', confid: 'Confidentialité',
     fait: "C'est réservé.", faitTexte: function (p, q) { return p + ', votre rendez-vous est confirmé pour le ' + q + ' (heure de Zurich).'; },
-    faitNote: "Un e-mail de confirmation vient de partir, avec un lien pour l'ajouter à votre agenda. Le lien de la visio suit peu avant le rendez-vous.",
+    faitNote: 'Un e-mail de confirmation vient de partir. Le lien de la visio suit peu avant le rendez-vous.',
+    ajouter: 'Ajouter à mon agenda',
     echec: "La réservation n'a pas abouti. Réessayez, ou écrivez-nous à contact@finalyn.com.",
     reseau: 'Connexion impossible pour le moment. Réessayez dans un instant.', a: ' à '
   };
@@ -207,7 +209,11 @@
       el('h3', { 'class': 'rdv-etape-titre', texte: T.fait, tabindex: '-1' }),
       el('p', { 'class': 'rdv-fait-texte' }),
       el('p', { 'class': 'rdv-fait-note', texte: T.faitNote }),
-      el('button', { type: 'button', 'class': 'rdv-fin', texte: T.fermer })
+      el('div', { 'class': 'rdv-fait-actions' }, [
+        // le fichier agenda du rendez-vous : le téléphone ou l'ordinateur propose de l'enregistrer
+        el('a', { 'class': 'rdv-ajouter', href: '#', hidden: '', texte: T.ajouter }),
+        el('button', { type: 'button', 'class': 'rdv-fin', texte: T.fermer })
+      ])
     ]);
 
     boite = el('dialog', { 'class': 'rdv', 'aria-labelledby': 'rdv-titre', lang: en ? 'en' : 'fr' }, [
@@ -313,6 +319,10 @@
         // l'heure est prise : on la retire pour la suite
         (dispo.taken[ymd(jourChoisi)] = dispo.taken[ymd(jourChoisi)] || []).push(heureChoisie);
         boite.querySelector('.rdv-fait-texte').textContent = T.faitTexte(v('firstname'), longue(jourChoisi) + T.a + heureChoisie);
+        var ajouter = boite.querySelector('.rdv-ajouter');
+        var lienIcs = r.d.ics && /^https:\/\/finalyn\.ch\//.test(r.d.ics) ? r.d.ics : '';
+        ajouter.href = lienIcs || '#';
+        ajouter.hidden = !lienIcs;
         etape('fait');
         boite.querySelector('.rdv-fait .rdv-etape-titre').focus();
         f.reset();
@@ -363,10 +373,74 @@
   }
 
   window.finalynOpenCal = ouvrir;
+
+  // Téléphone et tablette : pas de survol. Un toucher sur « Prendre un rendez-vous » joue d'abord
+  // l'animation de la pastille, puis ouvre la fenêtre ; on peut aussi glisser la pastille vers la
+  // droite : au-delà de la moitié, le rendez-vous s'ouvre, sinon elle revient en place.
+  var pointeur = 'mouse', finGlisse = 0;
+  var lent = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function remettre(btn) {
+    btn.classList.remove('est-actif', 'glisse');
+    btn.style.removeProperty('--p');
+    var s = btn.querySelector('.cta-slider');
+    if (s) s.style.width = '';
+  }
+  function lancer(btn) {
+    btn.classList.add('est-actif');
+    setTimeout(function () {
+      ouvrir();
+      setTimeout(function () { remettre(btn); }, 600);
+    }, lent ? 0 : 380);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    pointeur = e.pointerType || 'mouse';
+    if (pointeur === 'mouse') return;
+    var btn = e.target.closest && e.target.closest('a.btn-rdv');
+    var pastille = btn && btn.querySelector('.cta-slider');
+    if (!pastille || btn.classList.contains('est-actif')) return;
+    var x0 = e.clientX, y0 = e.clientY, w0 = pastille.offsetWidth, max = btn.clientWidth - 10, glisse = false;
+    function bouge(ev) {
+      var dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if (!glisse) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) return fin();     // l'utilisateur fait défiler la page
+        if (Math.abs(dx) < 8) return;
+        glisse = true;
+        btn.classList.add('glisse');
+      }
+      var w = Math.max(w0, Math.min(max, w0 + dx));
+      pastille.style.width = w + 'px';
+      btn.style.setProperty('--p', ((w - w0) / Math.max(1, max - w0)).toFixed(3));
+    }
+    function fin() {
+      document.removeEventListener('pointermove', bouge);
+      document.removeEventListener('pointerup', fin);
+      document.removeEventListener('pointercancel', fin);
+      if (!glisse) return;
+      finGlisse = Date.now();
+      var p = parseFloat(btn.style.getPropertyValue('--p')) || 0;
+      btn.classList.remove('glisse');
+      if (p > .5) {
+        pastille.style.width = '';
+        btn.style.removeProperty('--p');
+        lancer(btn);
+      } else {
+        remettre(btn);
+      }
+    }
+    document.addEventListener('pointermove', bouge, { passive: true });
+    document.addEventListener('pointerup', fin);
+    document.addEventListener('pointercancel', fin);
+  }, { passive: true });
+
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.btn-rdv, [data-rdv], a[href="#rdv"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
+    if (Date.now() - finGlisse < 600) return;              // le glissé a déjà décidé
+    if (pointeur !== 'mouse' && e.detail !== 0 && a.querySelector('.cta-slider')) {
+      if (!a.classList.contains('est-actif')) lancer(a);   // toucher : l'animation, puis la fenêtre
+      return;
+    }
     ouvrir();
   });
   function depuisAdresse() { if (location.hash === '#rdv') ouvrir(); }

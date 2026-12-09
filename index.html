@@ -732,6 +732,10 @@
     border-radius: var(--radius);
     background: #f1f1f2;
     padding: clamp(56px, 7vw, 104px) var(--pad) clamp(var(--pad), 3vw, 48px);
+    /* les anneaux du système solaire sont des carrés qui tournent : vers 45° leurs coins (vides)
+       débordaient de l'écran du téléphone et la page bougeait sur les côtés */
+    overflow: hidden;
+    overflow: clip;
   }
   .pourquoi-haut { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(32px, 4vw, 72px); align-items: center; }
   .pourquoi-titre { font-size: clamp(30px, 3.1vw, 52px); font-weight: 500; line-height: 1.08; letter-spacing: -.035em; color: var(--ink); }

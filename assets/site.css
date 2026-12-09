@@ -31,7 +31,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; }
+html, body { background: #fff; overflow-x: clip; }   /* filet de sécurité : rien ne doit élargir la page sur téléphone */
 body {
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
@@ -128,6 +128,11 @@ img { display: block; max-width: 100%; }
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   box-shadow: 0 1px 2px rgba(0, 0, 0, .2), 0 14px 28px -14px rgba(0, 0, 0, .5);
+  /* téléphone : la pastille se glisse vers la droite (le défilement vertical reste possible) */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .cta-slider {
   position: absolute;
@@ -163,14 +168,31 @@ img { display: block; max-width: 100%; }
   z-index: 1;
   transition: opacity .35s ease, transform .5s var(--ressort);
 }
-.btn-rdv:hover .cta-slider,
-.btn-rdv:focus-visible .cta-slider { width: calc(100% - 12px); }
-.btn-rdv:hover .cta-arrow,
-.btn-rdv:focus-visible .cta-arrow { opacity: 0; transform: translateX(40px); }
-.btn-rdv:hover .cta-phone,
-.btn-rdv:focus-visible .cta-phone { opacity: 1; transform: none; }
-.btn-rdv:hover .cta-text,
-.btn-rdv:focus-visible .cta-text { opacity: 0; transform: translateX(-15px); }
+/* l'animation : au survol et au clavier sur ordinateur (sur téléphone, ces états restent collés après
+   un toucher ou à la fermeture de la fenêtre), et partout au toucher ou une fois la pastille glissée
+   jusqu'au bout (.est-actif, posé par site.js) */
+@media (hover: hover) {
+  .btn-rdv:hover .cta-slider,
+  .btn-rdv:focus-visible .cta-slider { width: calc(100% - 12px); }
+  .btn-rdv:hover .cta-arrow,
+  .btn-rdv:focus-visible .cta-arrow { opacity: 0; transform: translateX(40px); }
+  .btn-rdv:hover .cta-phone,
+  .btn-rdv:focus-visible .cta-phone { opacity: 1; transform: none; }
+  .btn-rdv:hover .cta-text,
+  .btn-rdv:focus-visible .cta-text { opacity: 0; transform: translateX(-15px); }
+}
+.btn-rdv.est-actif .cta-slider { width: calc(100% - 12px); }
+.btn-rdv.est-actif .cta-arrow { opacity: 0; transform: translateX(40px); }
+.btn-rdv.est-actif .cta-phone { opacity: 1; transform: none; }
+.btn-rdv.est-actif .cta-text { opacity: 0; transform: translateX(-15px); }
+/* pendant le glissé, la pastille suit le doigt (--p : de 0 au repos à 1 au bout) */
+.btn-rdv.glisse .cta-slider,
+.btn-rdv.glisse .cta-arrow,
+.btn-rdv.glisse .cta-phone,
+.btn-rdv.glisse .cta-text { transition: none; }
+.btn-rdv.glisse .cta-arrow { opacity: calc(1 - var(--p, 0) * 1.4); }
+.btn-rdv.glisse .cta-phone { opacity: calc(var(--p, 0) * 1.4 - .4); transform: none; }
+.btn-rdv.glisse .cta-text { opacity: calc(1 - var(--p, 0) * 1.6); transform: translateX(calc(var(--p, 0) * -15px)); }
 .btn-rdv:focus-visible { outline: 3px solid rgba(11, 11, 12, .35); outline-offset: 3px; }
 /* version claire, pour les fonds sombres */
 .btn-rdv--clair { background: #fff; color: var(--ink); box-shadow: 0 14px 28px -16px rgba(255, 255, 255, .25); }
@@ -668,7 +690,11 @@ html.rdv-ouvert { overflow: hidden; }
 .rdv-fait .rdv-etape-titre { font-size: 30px; letter-spacing: -.035em; }
 .rdv-fait-texte { margin-top: 12px; font-size: 17px; line-height: 1.5; color: var(--ink); }
 .rdv-fait-note { margin-top: 10px; font-size: 14.5px; line-height: 1.55; color: var(--text); }
-.rdv-fin { margin-top: 28px; height: 48px; padding: 0 26px; border: 1px solid #e4e4e7; border-radius: 999px; background: #fff; font-weight: 600; }
+.rdv-fait-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.rdv-ajouter { display: inline-flex; align-items: center; height: 48px; padding: 0 26px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; }
+.rdv-ajouter[hidden] { display: none; }
+.rdv-ajouter:hover { background: #26262a; }
+.rdv-fin { height: 48px; padding: 0 26px; border: 1px solid #e4e4e7; border-radius: 999px; background: #fff; font-weight: 600; }
 .rdv-fin:hover { border-color: var(--ink); }
 
 @media (max-width: 860px) {
