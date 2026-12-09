@@ -176,6 +176,9 @@ button.btn:hover, .btn:hover { background: #e7e7ea; }
 .lien-partage { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .lien-partage code { flex: 1; min-width: 0; height: 38px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; background: var(--soft);
   font-family: inherit; font-size: 14px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abonnement-apple { margin-top: 14px; }
+.abonnement-apple .field-help { margin-top: 8px; }
+#abonnement .lien-partage { margin-top: 16px; }
 .etat-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .etat-liste li { display: flex; align-items: center; gap: 8px; color: var(--text); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex-shrink: 0; }

@@ -2,6 +2,7 @@
 require __DIR__ . '/boot.php';
 require_once __DIR__ . '/../api/mail.php';
 require_once __DIR__ . '/../api/agendas.php';
+require_once __DIR__ . '/../api/abonnement.php';
 
 // ---------- Actions ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -41,6 +42,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (!empty($refusees)) { $msg[] = 'Adresse refusée pour ' . implode(', ', $refusees) . ' : collez le lien complet, qui commence par https:// ou webcal://.'; $err = true; }
         admin_flash_set(($a === 'save_agendas' ? 'Agendas enregistrés. ' : '') . ($msg ? implode(' ', $msg) : 'Aucun agenda relié.'), $err);
+    } elseif ($a === 'nouveau_flux') {
+        $back .= '#abonnement';
+        finalyn_flux_nouvelle_cle();
+        admin_flash_set('Nouveau lien créé : l\'ancien ne marche plus. Chacun doit se réabonner avec le nouveau.');
     } elseif ($a === 'save_destinataires') {
         $back .= '#destinataires';
         $brut = preg_split('/[\s,;]+/', (string)($_POST['destinataires'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
@@ -275,6 +280,30 @@ flash_render();
 </div>
 
 
+<?php
+// Calendrier « Rendez-vous Finalyn » : les réservations arrivent toutes seules dans l'agenda de chacun
+$fluxHttps = finalyn_flux_adresse(finalyn_flux_cle());
+$fluxWebcal = 'webcal://' . substr($fluxHttps, strlen('https://'));
+?>
+<div class="adm-block card" id="abonnement">
+  <h2>Les rendez-vous dans votre agenda</h2>
+  <p class="field-help">Abonnez-vous une fois à ce calendrier : chaque rendez-vous pris sur le site y apparaît tout seul, avec le nom, l'entreprise et l'e-mail du client, et disparaît s'il est annulé. À faire une fois par personne.</p>
+  <div class="abonnement-apple">
+    <a class="btn dark" href="<?= h($fluxWebcal) ?>">S'abonner dans Apple Calendrier</a>
+    <p class="field-help">Ouvrez cette page sur votre iPhone ou votre Mac et touchez le bouton : Calendrier propose de s'abonner. Sur Mac, choisissez l'emplacement « iCloud » pour l'avoir aussi sur l'iPhone, et l'actualisation la plus fréquente (toutes les 5 minutes).</p>
+  </div>
+  <div class="lien-partage">
+    <code id="lien-flux"><?= h($fluxHttps) ?></code>
+    <button class="btn" type="button" data-copier="lien-flux">Copier</button>
+  </div>
+  <p class="field-help">Google Agenda : « Autres agendas », +, « À partir de l'URL », collez le lien (Google ne le relit que toutes les quelques heures). Outlook : « Ajouter un calendrier », « S'abonner à partir du web ». Les nouveaux rendez-vous arrivent avec un petit délai : c'est votre agenda qui décide quand il relit le calendrier.</p>
+  <p class="field-help">Ce lien donne les noms et e-mails des clients : gardez-le pour l'équipe. S'il a circulé, changez-le : l'ancien cesse aussitôt de marcher et chacun doit se réabonner.</p>
+  <form method="post" style="margin-top:.6rem" onsubmit="return confirm('Changer le lien ? L\'ancien ne marchera plus et chacun devra se réabonner.');">
+    <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="nouveau_flux">
+    <button class="btn ghost" type="submit">Changer le lien</button>
+  </form>
+</div>
+
 <div class="adm-block card" id="agendas">
   <h2>Agendas reliés</h2>
   <p class="field-help">Reliez ici vos agendas (Google, Outlook, Infomaniak, iCloud…) : le site les relit toutes les 5 minutes, et une heure n'est proposée aux clients que si <strong>toutes les personnes reliées sont libres</strong>. Seules les plages occupées sont lues, jamais le titre ni le contenu de vos rendez-vous. Les événements marqués « disponible » ne bloquent rien.</p>
@@ -344,4 +373,7 @@ flash_render();
   </form>
 </div>
 <?php
-admin_footer();
+$scripts = '<script>document.querySelectorAll("[data-copier]").forEach(function(b){b.addEventListener("click",function(){'
+. 'var t=document.getElementById(b.dataset.copier).textContent;'
+. 'navigator.clipboard.writeText(t).then(function(){b.textContent="Copié";setTimeout(function(){b.textContent="Copier"},1600);});});});</script>';
+admin_footer($scripts);

@@ -64,6 +64,10 @@ flash_render();
         </div>
       </div>
       <div class="raccourci">
+        <h3>Les rendez-vous dans votre agenda</h3>
+        <p>Abonnez-vous une fois : chaque réservation arrive toute seule dans votre agenda. <a href="calendar.php#abonnement">S'abonner</a></p>
+      </div>
+      <div class="raccourci">
         <h3>Agendas reliés</h3>
         <?php if (!$agendas): ?>
           <p>Aucun agenda relié : le site propose tous les créneaux ouverts. <a href="calendar.php#agendas">Relier un agenda</a></p>
