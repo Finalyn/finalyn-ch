@@ -160,6 +160,13 @@ header('Referrer-Policy: no-referrer');
   .btn-annuler { height: 56px; padding: 0 26px; border: 0; border-radius: 999px; background: #f4f4f5; color: var(--ink);
     font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: background .2s; }
   .btn-annuler:hover, .btn-annuler:focus-visible { background: #e9e9ec; }
+  /* Petit téléphone : pilule plus serrée, pour que « Déplacer le rendez-vous » garde sa marge à droite */
+  @media (max-width: 380px) {
+    .btn-rdv { padding: 0 22px 0 74px; font-size: 15px; }
+    .btn-rdv .pastille { width: 58px; }
+    .btn-rdv:hover .pastille, .btn-rdv:focus-visible .pastille { width: 66px; }
+    .btn-annuler { padding: 0 22px; font-size: 15px; }
+  }
   .alpes { margin: 0 var(--frame) var(--frame); border-radius: var(--radius); overflow: hidden; line-height: 0; }
   .alpes img { display: block; width: 100%; height: clamp(180px, 34vh, 380px); object-fit: cover; object-position: 62% 30%; }
   /* Sur grand écran, l'Eiger occupe le bas de la page comme sur l'accueil, le texte se pose sur le ciel */

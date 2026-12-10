@@ -239,12 +239,14 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
     // hauteur de ligne ni des marges de l'image, et la flèche finissait en haut à gauche de la pastille.
     $tab = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
     $txt = 'font-family:' . $police . ';font-weight:600;font-size:15px;line-height:20px;letter-spacing:-0.01em;'
-        . 'text-decoration:none;white-space:nowrap;';
+        . 'text-decoration:none;'; // pas de nowrap : un libellé long passe sur deux lignes sur un petit écran
     $btns = '';
     foreach ($boutons as $b) {
         if (empty($b['url']) || empty($b['label'])) continue;
         $url = htmlspecialchars($b['url']);
         $lab = htmlspecialchars($b['label']);
+        // un mot à trait d'union (« rendez-vous ») ne se coupe pas en fin de ligne
+        $lab = preg_replace('/\S+-\S+/u', '<span style="white-space:nowrap;">$0</span>', $lab);
         if (!empty($b['primary'])) {
             // Pilule noire et sa pastille blanche avec la flèche en points du site (mail-img/fleche.png),
             // comme « Prendre un rendez-vous » sur le site
@@ -282,7 +284,12 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
     return '<!DOCTYPE html><html lang="' . ($en ? 'en' : 'fr-CH') . '"><head><meta charset="UTF-8">'
         . '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
         . '<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light">'
-        . '<title>' . htmlspecialchars($titreTexte) . '</title></head>'
+        . '<title>' . htmlspecialchars($titreTexte) . '</title>'
+        // Téléphone : marges de la carte réduites, pour que les boutons (« Reprendre un rendez-vous »)
+        // tiennent sur une ligne dès 360 px. Sans ce style (messageries qui l'enlèvent), le libellé
+        // passe simplement sur deux lignes.
+        . '<style>@media only screen and (max-width:440px){.fl-c{padding-left:22px!important;padding-right:22px!important}}</style>'
+        . '</head>'
         . '<body style="margin:0;padding:0;background:#f4f4f5;-webkit-text-size-adjust:100%;">' . $pre
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f5;font-family:' . $police . ';">'
         . '<tr><td align="center" style="padding:28px 12px 4px;">'
@@ -290,14 +297,14 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
         // Carte
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" '
         . 'style="max-width:560px;background:#ffffff;border-radius:28px;overflow:hidden;">'
-        . '<tr><td style="padding:32px 36px 0;">'
+        . '<tr><td class="fl-c" style="padding:32px 36px 0;">'
         . '<img src="cid:finalyn-logo@finalyn.ch" width="96" height="27" alt="Finalyn" style="display:block;border:0;outline:none;width:96px;height:27px;">'
         . '</td></tr>'
-        . '<tr><td style="padding:34px 36px 0;"><h1 style="margin:0;font-family:' . $police . ';font-size:30px;line-height:1.12;'
+        . '<tr><td class="fl-c" style="padding:34px 36px 0;"><h1 style="margin:0;font-family:' . $police . ';font-size:30px;line-height:1.12;'
         . 'font-weight:500;letter-spacing:-0.03em;color:#0b0b0c;">' . $h1 . '</h1></td></tr>'
-        . '<tr><td style="padding:18px 36px 0;font-family:' . $police . ';font-size:15px;line-height:1.65;color:#3f3f46;">' . $corpsHtml . '</td></tr>'
-        . ($btns !== '' ? '<tr><td style="padding:14px 36px 0;">' . $btns . '</td></tr>' : '')
-        . (!empty($opts['signature']) ? '<tr><td style="padding:' . ($btns !== '' ? '14px' : '22px') . ' 36px 0;">' . $opts['signature'] . '</td></tr>' : '')
+        . '<tr><td class="fl-c" style="padding:18px 36px 0;font-family:' . $police . ';font-size:15px;line-height:1.65;color:#3f3f46;">' . $corpsHtml . '</td></tr>'
+        . ($btns !== '' ? '<tr><td class="fl-c" style="padding:14px 36px 0;">' . $btns . '</td></tr>' : '')
+        . (!empty($opts['signature']) ? '<tr><td class="fl-c" style="padding:' . ($btns !== '' ? '14px' : '22px') . ' 36px 0;">' . $opts['signature'] . '</td></tr>' : '')
         . '<tr><td style="padding:24px 0 0;line-height:0;font-size:0;">'
         . '<img src="cid:finalyn-alpes@finalyn.ch" width="560" alt="" style="display:block;border:0;outline:none;width:100%;max-width:560px;'
         . 'height:auto;border-radius:0 0 28px 28px;">'
@@ -306,7 +313,7 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
 
         // Pied, sous la carte
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">'
-        . '<tr><td style="padding:22px 36px 28px;font-family:' . $police . ';font-size:13px;line-height:1.65;color:#96969d;">'
+        . '<tr><td class="fl-c" style="padding:22px 36px 28px;font-family:' . $police . ';font-size:13px;line-height:1.65;color:#96969d;">'
         . '<span style="color:#3f3f46;font-weight:600;">' . $equipe . '</span><br>'
         . ($contact !== '' ? '<a href="mailto:' . htmlspecialchars($contact) . '" style="' . $lien . '">' . htmlspecialchars($contact) . '</a> · ' : '')
         . '<a href="tel:+41796393684" style="' . $lien . '">+41 79 639 36 84</a><br>'
