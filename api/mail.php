@@ -354,7 +354,7 @@ function finalyn_email_signature($slug, $lang = 'fr') {
  *         'meet' (le lien de la visio).
  * $b : ligne bookings (tableau associatif).
  * $opts : 'signe' => mot du lien de qui signe (done, meet ; par defaut la personne du rendez-vous),
- *         'note' => mot personnel ajoute au milieu (done), 'suite' => proposer un prochain rendez-vous (done, oui par defaut).
+ *         'note' => message personnalise, qui remplace le texte de base (done), 'suite' => proposer un prochain rendez-vous (done, oui par defaut).
  * Retourne ['sujet', 'texte', 'html', 'ics'], ou null.
  */
 function finalyn_booking_mail($type, $b, $opts = []) {
@@ -426,12 +426,10 @@ function finalyn_booking_mail($type, $b, $opts = []) {
         $btns = $suite ? [['label' => $en ? 'Book a follow-up call' : 'Prendre un prochain rendez-vous', 'url' => finalyn_personne_lien($suiteAvec, $lang), 'primary' => true]] : [];
         $avecQui = $suiteAvec === $signe ? ($en ? 'me' : 'moi') : $personnes[$suiteAvec] ?? '';
 
+        // message personnalise : il REMPLACE le texte de base (demande de Jack) ; restent le « Bonjour X, »,
+        // le bouton du prochain rendez-vous (si coche) et la signature
         $note = trim(str_replace("\r", '', mb_substr((string)($opts['note'] ?? ''), 0, 2000)));
-        $noteHtml = '';
-        foreach ($note !== '' ? preg_split("/\n\s*\n/", $note) : [] as $bloc) {
-            if (trim($bloc) !== '') $noteHtml .= finalyn_email_p(nl2br(htmlspecialchars(trim($bloc)), false));
-        }
-        $noteTxt = $note !== '' ? $note . "\n\n" : '';
+        $blocs = array_values(array_filter(array_map('trim', $note !== '' ? preg_split("/\n\s*\n/", $note) : []), 'strlen'));
         // premier appel (lien commun) : on reprend le nom de l'entreprise
         $societe = trim((string)($b['company'] ?? ''));
         $premier = $avec === '' && $societe !== '';
@@ -451,14 +449,23 @@ function finalyn_booking_mail($type, $b, $opts = []) {
             $question = 'Une question vous vient ? Répondez simplement à cet e-mail, il nous arrive directement.';
             $suiteTxt = 'Et pour la suite, réservez un moment avec ' . $avecQui . ' quand vous le souhaitez, 30 minutes ou une heure :';
         }
-        $text = ($en ? 'Hello ' : 'Bonjour ') . $first . ",\n\n" . $merci . "\n\n" . $noteTxt . $question
-            . ($suite ? "\n\n" . $suiteTxt . ' ' . finalyn_personne_lien($suiteAvec, $lang) : '')
-            . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
-        $par = finalyn_email_p(($en ? 'Hello ' : 'Bonjour ') . $f . ',')
-            . finalyn_email_p(htmlspecialchars($merci))
-            . $noteHtml
-            . finalyn_email_p(htmlspecialchars($question), !$suite)
-            . ($suite ? finalyn_email_p(htmlspecialchars($suiteTxt), true) : '');
+        if ($blocs) {
+            $text = ($en ? 'Hello ' : 'Bonjour ') . $first . ",\n\n" . implode("\n\n", $blocs)
+                . ($suite ? "\n\n" . ($en ? 'Book a follow-up call: ' : 'Prendre un prochain rendez-vous : ') . finalyn_personne_lien($suiteAvec, $lang) : '')
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+            $par = finalyn_email_p(($en ? 'Hello ' : 'Bonjour ') . $f . ',');
+            foreach ($blocs as $i => $bloc) {
+                $par .= finalyn_email_p(nl2br(htmlspecialchars($bloc), false), $i === count($blocs) - 1);
+            }
+        } else {
+            $text = ($en ? 'Hello ' : 'Bonjour ') . $first . ",\n\n" . $merci . "\n\n" . $question
+                . ($suite ? "\n\n" . $suiteTxt . ' ' . finalyn_personne_lien($suiteAvec, $lang) : '')
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+            $par = finalyn_email_p(($en ? 'Hello ' : 'Bonjour ') . $f . ',')
+                . finalyn_email_p(htmlspecialchars($merci))
+                . finalyn_email_p(htmlspecialchars($question), !$suite)
+                . ($suite ? finalyn_email_p(htmlspecialchars($suiteTxt), true) : '');
+        }
     } elseif ($type === 'meet') {
         $lien = (string)($b['meet'] ?? '');
         if ($lien === '') return null;

@@ -449,10 +449,10 @@ flash_render();
         </div>
         <?php endif; ?>
         <div>
-          <label for="fait-<?= (int)$b['id'] ?>-note">Un mot personnel (facultatif)</label>
-          <textarea id="fait-<?= (int)$b['id'] ?>-note" name="note" rows="4" maxlength="2000" style="min-height:0"
-                    placeholder="Par exemple : comme convenu, je vous envoie notre proposition d'ici vendredi."></textarea>
-          <p class="field-help">Ajouté tel quel au milieu de l'e-mail, après le remerciement.</p>
+          <label for="fait-<?= (int)$b['id'] ?>-note">Votre message (facultatif)</label>
+          <textarea id="fait-<?= (int)$b['id'] ?>-note" name="note" rows="6" maxlength="2000" style="min-height:0"
+                    placeholder="Par exemple : merci pour cet échange. Comme convenu, je vous envoie notre proposition d'ici vendredi."></textarea>
+          <p class="field-help">Rempli, il remplace le texte de base de l'e-mail : restent seulement « Bonjour <?= h($b['firstname']) ?>, », votre message, le bouton du prochain rendez-vous (si coché) et la signature. Vide, c'est le texte habituel. Une ligne vide sépare deux paragraphes.</p>
         </div>
         <label class="adm-check"><input type="checkbox" name="suite" value="1" checked> Proposer un prochain rendez-vous (lien de la personne qui signe, 30 min ou 1 h)</label>
       </div>
