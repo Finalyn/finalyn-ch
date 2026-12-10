@@ -53,8 +53,9 @@ RewriteRule ^ia/(?!(?:api|admin)(?:/|$))(.*)$ /$1 [R=301,L]
 
 # --- 6) Anciennes pages du hub et de l'ancien site React -> accueil ---
 RewriteRule ^(?:web|studio|projets)(?:/.*)?$ / [R=301,L]
-RewriteRule ^(?:devis|demande-audit|conditions-utilisation)/?$ / [R=301,L]
-RewriteRule ^mentions-legales/?$ /mentions-legales.html [R=301,L]
+RewriteRule ^(?:devis|demande-audit)/?$ / [R=301,L]
+# Pages légales tapées sans « .html » (Google les demande pour l'application Google Agenda)
+RewriteRule ^(en/)?(mentions-legales|confidentialite|conditions-utilisation)/?$ /$1$2.html [R=301,L]
 
 # --- 7) Page introuvable personnalisée ---
 ErrorDocument 404 /404.html
