@@ -233,27 +233,39 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
         : htmlspecialchars($titre);
     $titreTexte = is_array($titre) ? implode(' ', $titre) : $titre;
 
+    // Chaque bouton est un petit tableau aligné à gauche : les boutons se suivent sur une ligne et
+    // passent à la ligne suivante sur un écran étroit. Tout est placé par des cellules (align, valign)
+    // et des hauteurs fixes, comme le bouton des signatures : Mail sur Mac ne tenait compte ni de la
+    // hauteur de ligne ni des marges de l'image, et la flèche finissait en haut à gauche de la pastille.
+    $tab = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
+    $txt = 'font-family:' . $police . ';font-weight:600;font-size:15px;line-height:20px;letter-spacing:-0.01em;'
+        . 'text-decoration:none;white-space:nowrap;';
     $btns = '';
     foreach ($boutons as $b) {
         if (empty($b['url']) || empty($b['label'])) continue;
         $url = htmlspecialchars($b['url']);
         $lab = htmlspecialchars($b['label']);
-        $commun = 'display:inline-block;text-decoration:none;font-family:' . $police . ';font-weight:600;font-size:15px;'
-            . 'line-height:20px;letter-spacing:-0.01em;border-radius:999px;margin:0 8px 10px 0;';
         if (!empty($b['primary'])) {
-            // Pilule noire et sa pastille blanche, comme « Prendre un rendez-vous » sur le site
-            $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#0b0b0c;color:#ffffff;padding:5px 24px 5px 5px;">'
-                // la flèche en points du site, en image (mail-img/fleche.png) : la même dans toutes les messageries.
-                // Centrée par des marges fixes (10 px en haut, auto sur les côtés), pas par la hauteur de ligne :
-                // Mail sur Mac ignorait line-height et la flèche remontait en haut de la pastille.
-                . '<span style="display:inline-block;width:48px;height:38px;border-radius:999px;background:#ffffff;'
-                . 'font-size:0;line-height:0;margin-right:14px;vertical-align:middle;">'
+            // Pilule noire et sa pastille blanche avec la flèche en points du site (mail-img/fleche.png),
+            // comme « Prendre un rendez-vous » sur le site
+            $btn = '<table ' . $tab . ' style="border-collapse:separate;"><tr>'
+                . '<td bgcolor="#0b0b0c" style="background:#0b0b0c;border-radius:999px;padding:5px 24px 5px 5px;">'
+                . '<table ' . $tab . ' style="border-collapse:separate;"><tr>'
+                . '<td width="48" height="38" align="center" valign="middle" bgcolor="#ffffff" '
+                . 'style="width:48px;height:38px;background:#ffffff;border-radius:999px;line-height:0;font-size:0;">'
+                . '<a href="' . $url . '" style="display:block;text-decoration:none;">'
                 . '<img src="cid:finalyn-fleche@finalyn.ch" width="18" height="18" alt="" '
-                . 'style="display:block;width:18px;height:18px;border:0;margin:10px auto 0 auto;"></span>'
-                . '<span style="vertical-align:middle;color:#ffffff;">' . $lab . '</span></a>';
+                . 'style="display:block;width:18px;height:18px;border:0;margin:0 auto;"></a></td>'
+                . '<td valign="middle" style="padding:0 0 0 14px;">'
+                . '<a href="' . $url . '" style="' . $txt . 'color:#ffffff;">' . $lab . '</a></td>'
+                . '</tr></table></td></tr></table>';
         } else {
-            $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#f4f4f5;color:#0b0b0c;padding:14px 24px;">' . $lab . '</a>';
+            $btn = '<table ' . $tab . ' style="border-collapse:separate;"><tr>'
+                . '<td bgcolor="#f4f4f5" style="background:#f4f4f5;border-radius:999px;">'
+                . '<a href="' . $url . '" style="display:block;padding:14px 24px;' . $txt . 'color:#0b0b0c;">' . $lab . '</a>'
+                . '</td></tr></table>';
         }
+        $btns .= '<table ' . $tab . ' align="left"><tr><td style="padding:0 8px 10px 0;">' . $btn . '</td></tr></table>';
     }
 
     $pre = '';
