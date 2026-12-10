@@ -1,13 +1,20 @@
 <?php
-/** Disponibilites du calendrier public : jours ouvres, creneaux, dates bloquees/completes. */
+/**
+ * Disponibilites du calendrier public : jours ouvres, creneaux, dates bloquees/completes.
+ * Sans parametre : le lien commun (finalyn.ch/rdv), toute l'equipe doit etre libre.
+ * Avec ?avec=jack : le lien de Jack seul (finalyn.ch/rdv/jack), seuls son agenda et ses rendez-vous comptent.
+ */
 require __DIR__ . '/guard.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/settings.php';
 require __DIR__ . '/agendas.php';
 
-finalyn_json_out();
-header('Cache-Control: public, max-age=60');
+finalyn_json_out();   // Cache-Control: no-store : un creneau pris ou un agenda modifie se voit a la visite suivante
 finalyn_check_origin();
+
+$avec = finalyn_personne_demandee(is_string($_GET['avec'] ?? null) ? $_GET['avec'] : '');
+if ($avec === null) finalyn_die(404, 'Lien de rendez-vous inconnu.');
+[$sqlAvec, $parAvec] = finalyn_reservations_de($avec);
 
 $avail = finalyn_avail();
 $today = gmdate('Y-m-d');
@@ -22,9 +29,9 @@ try {
     $stmt->execute([$today]);
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $d) { $blocked[$d] = true; }
 
-    // Creneaux deja reserves
-    $stmt = $pdo->prepare("SELECT slot_date, slot_time FROM bookings WHERE status != 'cancelled' AND slot_date >= ?");
-    $stmt->execute([$today]);
+    // Creneaux deja reserves (lien d'une personne : les siens et ceux de toute l'equipe)
+    $stmt = $pdo->prepare("SELECT slot_date, slot_time FROM bookings WHERE status != 'cancelled' AND slot_date >= ?" . $sqlAvec);
+    $stmt->execute(array_merge([$today], $parAvec));
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) { $taken[$r['slot_date']][] = $r['slot_time']; }
 
     // Creneaux bloques a la main par l'admin
@@ -37,12 +44,12 @@ try {
 }
 
 // Agendas relies de l'equipe (admin > Calendrier > Agendas relies) : une heure n'est proposee
-// que si toutes les personnes reliees sont libres sur toute la duree du rendez-vous.
+// que si les personnes concernees (toutes, ou celle du lien) sont libres sur toute la duree du rendez-vous.
 try {
     $tzZ = new DateTimeZone(FINALYN_AGENDA_TZ);
     $jour = new DateTimeImmutable('today', $tzZ);
     $limite = $jour->modify('+190 days'); // le calendrier public va jusqu'a six mois
-    $occ = finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp());
+    $occ = finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp(), false, $avec);
     if ($occ['plages']) {
         for (; $jour < $limite; $jour = $jour->modify('+1 day')) {
             if (!in_array((int)$jour->format('N'), $avail['days'], true)) continue;
@@ -70,4 +77,5 @@ echo json_encode([
     'days'     => $avail['days'],
     'slots'    => $avail['slots'],
     'duration' => $avail['duration'],
+    'avec'     => $avec !== '' ? ['id' => $avec, 'nom' => finalyn_personnes()[$avec]] : null,
 ], JSON_UNESCAPED_UNICODE);

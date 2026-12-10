@@ -125,8 +125,9 @@ $bk->execute([$todayStr]); $upcoming = $bk->fetchAll(PDO::FETCH_ASSOC);
 $bs = $pdo->prepare("SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ? ORDER BY slot_date, slot_time");
 $bs->execute([$todayStr]); $blockedSlots = $bs->fetchAll(PDO::FETCH_ASSOC);
 
-// Agendas relies : etat de chacun (lecture en cache, relue toutes les 5 minutes)
+// Agendas relies : etat de chacun (lecture en cache, relue au plus toutes les minutes)
 $agendas = finalyn_agendas();
+$personnes = finalyn_personnes();   // [mot du lien => prenom] : un lien de rendez-vous chacun, cree tout seul
 $agEtats = finalyn_agendas_occupe(time(), time() + 30 * 86400)['etats'];
 $tzAff = new DateTimeZone(FINALYN_AGENDA_TZ);
 $joursCourts = [1 => 'lun.', 2 => 'mar.', 3 => 'mer.', 4 => 'jeu.', 5 => 'ven.', 6 => 'sam.', 7 => 'dim.'];
@@ -154,7 +155,7 @@ flash_render();
 <div class="adm-block">
   <div class="adm-bloc-tete">
     <h2>Rendez-vous à venir</h2>
-    <span class="muted" style="font-size:14px">Lien à partager : <a href="/rdv" target="_blank" rel="noopener" style="color:var(--ink)">finalyn.ch/rdv</a></span>
+    <a class="btn" href="#liens">Liens à partager</a>
   </div>
   <?php if (!$upcoming): ?>
     <div class="card"><p class="adm-empty" style="margin:0">Aucun rendez-vous à venir.</p></div>
@@ -165,7 +166,7 @@ flash_render();
       <tbody>
       <?php foreach ($upcoming as $b): ?>
         <tr>
-          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?></span></td>
+          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></td>
           <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?><?= ($b['lang'] ?? '') === 'en' ? ' · en anglais' : '' ?></span></td>
           <td class="cache-mobile"><a href="mailto:<?= h($b['email']) ?>"><?= h($b['email']) ?></a>
             <?php if (trim((string)$b['message']) !== ''): ?><span class="sous" title="<?= h($b['message']) ?>">« <?= h(mb_strimwidth((string)$b['message'], 0, 70, '…')) ?> »</span><?php endif; ?></td>
@@ -181,6 +182,24 @@ flash_render();
     </table>
   </div>
   <?php endif; ?>
+</div>
+
+<div class="adm-block card" id="liens">
+  <h2>Liens de rendez-vous</h2>
+  <p class="field-help">Le lien commun ne propose une heure que si toute l'équipe est libre. Le lien d'une personne ne regarde que son agenda et ses rendez-vous : le client prend rendez-vous avec elle seule. Chaque personne ajoutée dans «&nbsp;Agendas reliés&nbsp;» a son lien tout de suite.</p>
+  <div class="liens-rdv">
+    <div class="lien-rdv">
+      <span class="lien-rdv-qui">Toute l'équipe<span>lien commun</span></span>
+      <div class="lien-partage"><code id="lien-rdv-commun"><?= h(finalyn_personne_lien('')) ?></code><button class="btn" type="button" data-copier="lien-rdv-commun">Copier</button></div>
+    </div>
+    <?php foreach ($personnes as $slug => $prenom): ?>
+      <div class="lien-rdv">
+        <span class="lien-rdv-qui"><?= h($prenom) ?><span>seulement <?= h($prenom) ?></span></span>
+        <div class="lien-partage"><code id="lien-rdv-<?= h($slug) ?>"><?= h(finalyn_personne_lien($slug)) ?></code><button class="btn" type="button" data-copier="lien-rdv-<?= h($slug) ?>">Copier</button></div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <p class="field-help" style="margin-top:12px">Pour un client anglophone, ajoutez /en après finalyn.ch : finalyn.ch/en/rdv<?= $personnes ? ' ou finalyn.ch/en/rdv/' . h(array_key_first($personnes)) : '' ?>.</p>
 </div>
 
 <div class="adm-block card">
@@ -306,7 +325,8 @@ $fluxWebcal = 'webcal://' . substr($fluxHttps, strlen('https://'));
 
 <div class="adm-block card" id="agendas">
   <h2>Agendas reliés</h2>
-  <p class="field-help">Reliez ici vos agendas (Google, Outlook, Infomaniak, iCloud…) : le site les relit toutes les 5 minutes, et une heure n'est proposée aux clients que si <strong>toutes les personnes reliées sont libres</strong>. Seules les plages occupées sont lues, jamais le titre ni le contenu de vos rendez-vous. Les événements marqués « disponible » ne bloquent rien.</p>
+  <p class="field-help">Reliez ici vos agendas (Google, Outlook, Infomaniak, iCloud…) : le site les relit au plus toutes les minutes. Sur le lien commun, une heure n'est proposée aux clients que si <strong>toutes les personnes reliées sont libres</strong> ; sur le lien d'une personne, seul son agenda compte. Seules les plages occupées sont lues, jamais le titre ni le contenu de vos rendez-vous. Les événements marqués « disponible » ne bloquent rien.</p>
+  <p class="field-help">Chaque prénom a son lien de rendez-vous, créé tout seul. Plusieurs agendas d'une même personne (Domicile, Travail…) : mettez le même prénom sur chaque ligne.</p>
   <form method="post" class="adm-form agendas-form" style="margin-top:1rem;max-width:none" autocomplete="off">
     <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="save_agendas">
     <?php foreach (array_merge($agendas, [['nom' => '', 'url' => '']]) as $i => $ag):
@@ -315,6 +335,9 @@ $fluxWebcal = 'webcal://' . substr($fluxHttps, strlen('https://'));
         <div class="agenda-nom">
           <label for="ag-nom-<?= $i ?>"><?= $nouveau ? 'Ajouter une personne' : 'Prénom' ?></label>
           <input type="text" id="ag-nom-<?= $i ?>" name="nom[]" value="<?= h($ag['nom']) ?>" maxlength="40" <?= $nouveau ? 'placeholder="Prénom"' : '' ?>>
+          <?php if (!$nouveau && ($sl = finalyn_personne_slug($ag['nom'])) !== ''): ?>
+            <p class="agenda-lien">Son lien : <a href="/rdv/<?= h($sl) ?>" target="_blank" rel="noopener">finalyn.ch/rdv/<?= h($sl) ?></a></p>
+          <?php endif; ?>
         </div>
         <div class="agenda-url">
           <label for="ag-url-<?= $i ?>">Adresse privée de l'agenda (format iCal)</label>

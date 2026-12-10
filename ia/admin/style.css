@@ -179,6 +179,17 @@ button.btn:hover, .btn:hover { background: #e7e7ea; }
 .abonnement-apple { margin-top: 14px; }
 .abonnement-apple .field-help { margin-top: 8px; }
 #abonnement .lien-partage { margin-top: 16px; }
+/* liens de rendez-vous : le commun, puis un par personne */
+.liens-rdv { display: grid; gap: 10px; margin-top: 16px; }
+.lien-rdv { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 12px; }
+.lien-rdv .lien-partage { margin-top: 0; }
+.lien-rdv-qui { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.lien-rdv-qui span { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+.raccourci .liens-rdv { margin-top: 10px; gap: 8px; }
+.raccourci .lien-rdv { grid-template-columns: 1fr; gap: 4px; }
+.agenda-lien { margin: 8px 0 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.agenda-lien a { color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 860px) { .lien-rdv { grid-template-columns: 1fr; gap: 6px; } }
 .etat-liste { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
 .etat-liste li { display: flex; align-items: center; gap: 8px; color: var(--text); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex-shrink: 0; }

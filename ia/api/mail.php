@@ -321,6 +321,9 @@ function finalyn_booking_notify($type, $b) {
     $f     = htmlspecialchars($first);
     $q     = htmlspecialchars($quand);
     $rebook = $en ? 'https://finalyn.ch/en/#rdv' : 'https://finalyn.ch/#rdv';
+    // rendez-vous pris sur le lien d'une personne : on le reprend avec elle (un lien devenu inconnu ouvre le calendrier commun)
+    $avec = (string)($b['avec'] ?? '');
+    if (preg_match('/^[a-z0-9-]{1,60}$/', $avec)) $rebook = 'https://finalyn.ch/' . ($en ? 'en/' : '') . 'rdv/' . $avec;
     $contact = finalyn_contact_email();
     $sign  = $en
         ? "\n\nSpeak soon,\nThe Finalyn team\n" . ($contact !== '' ? $contact . ' · ' : '') . '+41 79 639 36 84'
@@ -391,7 +394,7 @@ function finalyn_booking_notify($type, $b) {
 }
 
 /** Genere l'invitation .ics (METHOD:REQUEST) pour un rendez-vous. Compatible Apple, Outlook, Google, etc. */
-function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr') {
+function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr', $avecNom = '') {
     try {
         $tz = new DateTimeZone('Europe/Zurich'); $utc = new DateTimeZone('UTC');
         $start = new DateTime($date . ' ' . $time . ':00', $tz);
@@ -405,11 +408,11 @@ function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duratio
     $min = max(15, (int)$duration);
     if ($lang === 'en') {
         $sum  = 'Finalyn call (video) - ' . $firstname . ' ' . $lastname;
-        $desc = $min . '-minute video call with Finalyn. The joining link will be sent to you before the call.';
+        $desc = $min . '-minute video call with ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. The joining link will be sent to you before the call.';
         $lieu = 'Video call';
     } else {
         $sum  = 'Rendez-vous Finalyn (visio) - ' . $firstname . ' ' . $lastname;
-        $desc = 'Rendez-vous de ' . $min . ' min en visioconférence avec Finalyn. Le lien de connexion vous sera envoyé avant le rendez-vous.';
+        $desc = 'Rendez-vous de ' . $min . ' min en visioconférence avec ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. Le lien de connexion vous sera envoyé avant le rendez-vous.';
         $lieu = 'Visioconférence';
     }
     $uid = 'audit-' . $date . '-' . str_replace(':', '', $time) . '-' . substr(md5($email), 0, 8) . '@finalyn.com';

@@ -105,6 +105,10 @@ function finalyn_db() {
     if (!in_array('lang', $bcols, true)) {
         $pdo->exec("ALTER TABLE bookings ADD COLUMN lang TEXT");
     }
+    // Migration : avec qui (mot du lien de la personne, ex. 'jack') ; vide = toute l'equipe (lien commun)
+    if (!in_array('avec', $bcols, true)) {
+        $pdo->exec("ALTER TABLE bookings ADD COLUMN avec TEXT");
+    }
 
     return $pdo;
 }

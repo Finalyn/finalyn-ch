@@ -29,6 +29,12 @@ RewriteRule ^(.+/)?index\.html$ /%1 [R=301,L]
 # --- 3) Administration : finalyn.ch/admin mène au back-office ---
 RewriteRule ^admin/?$ /ia/admin/ [R=302,L]
 
+# --- 3b) Lien de rendez-vous d'une personne : finalyn.ch/rdv/jack ouvre le calendrier de Jack seul ---
+#     Le mot vient du prénom saisi dans l'admin (Calendrier > Agendas reliés), rien à ajouter ici pour une
+#     nouvelle personne. Un mot inconnu ouvre le calendrier commun. NE : garder le « # » de l'adresse.
+RewriteRule ^rdv/([A-Za-z0-9-]+)/?$ /?avec=$1#rdv [R=302,NE,L]
+RewriteRule ^en/rdv/([A-Za-z0-9-]+)/?$ /en/?avec=$1#rdv [R=302,NE,L]
+
 # --- 4) Pages de l'ancien site sans équivalent -> la page la plus proche (301), avec ou sans /ia devant ---
 RewriteRule ^(?:ia/)?services/(?:agents-ia|automatisation|integrations|personnalisation)\.html$ /services/implementation.html [R=301,L]
 RewriteRule ^(?:ia/)?services/audit\.html$ /services/conseil.html [R=301,L]

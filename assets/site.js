@@ -65,7 +65,8 @@
   var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var locale = en ? 'en-GB' : 'fr-CH';
   var T = en ? {
-    fermer: 'Close', sur: 'First call with Finalyn', titre: 'Thirty minutes to know where to start.',
+    fermer: 'Close', sur: 'First call with Finalyn', surAvec: function (n) { return 'First call with ' + n; },
+    titre: 'Thirty minutes to know where to start.',
     duree: '30 min', visio: 'Video call', fuseau: 'Zurich time',
     texte: 'We go over your tasks and your tools. No commitment.',
     jour: 'Choose a day', avant: 'Previous month', apres: 'Next month', semaine: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
@@ -79,7 +80,8 @@
     echec: 'The booking did not go through. Please try again, or write to contact@finalyn.com.',
     reseau: 'No connection right now. Please try again in a moment.', a: ' at '
   } : {
-    fermer: 'Fermer', sur: 'Premier appel avec Finalyn', titre: 'Trente minutes pour savoir par où commencer.',
+    fermer: 'Fermer', sur: 'Premier appel avec Finalyn', surAvec: function (n) { return 'Premier appel avec ' + n; },
+    titre: 'Trente minutes pour savoir par où commencer.',
     duree: '30 min', visio: 'En visio', fuseau: 'Heure de Zurich',
     texte: 'On fait le point sur vos tâches et vos outils. Sans engagement.',
     jour: 'Choisissez un jour', avant: 'Mois précédent', apres: 'Mois suivant', semaine: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
@@ -95,7 +97,13 @@
   };
   var DELAI = 12 * 3600 * 1000;   // au moins une demi-journée à l'avance, comme le vérifie book.php
   var dispo = { days: [1, 2, 3, 4, 5], slots: ['08:00', '09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'], blocked: {}, taken: {} };
-  var charge = null;
+  var charge = null, chargeA = 0;
+  // Lien d'une personne : finalyn.ch/rdv/jack mène ici avec ?avec=jack (voir .htaccess). Seuls son agenda et
+  // ses rendez-vous comptent, et le rendez-vous est pris avec elle. Un nom inconnu : le calendrier commun.
+  var avec = '';
+  try { avec = (new URLSearchParams(location.search).get('avec') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60); } catch (e) {}
+  var avecNom = avec ? majuscule(avec.replace(/-/g, ' ')) : '';   // remplacé par le prénom exact dès la réponse du serveur
+  var PHOTOS = { jack: 'assets/equipe/jack-guisolan.webp', tania: 'assets/equipe/tania-monla.jpg' };
   var boite, vue, jourChoisi, heureChoisie, dernierFocus;
 
   function el(tag, attrs, enfants) {
@@ -133,11 +141,22 @@
     return dispo.days.indexOf(iso) !== -1 && !dispo.blocked[ymd(d)] && heuresLibres(d).length > 0;
   }
 
+  // les disponibilités sont relues à chaque ouverture, au plus une fois par minute
   function chargerDispo() {
-    if (charge) return charge;
-    charge = fetch(API + 'availability.php', { headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
+    if (charge && Date.now() - chargeA < 60000) return charge;
+    chargeA = Date.now();
+    var url = API + 'availability.php';
+    var opts = { headers: { Accept: 'application/json' }, cache: 'no-store' };
+    charge = fetch(url + (avec ? '?avec=' + encodeURIComponent(avec) : ''), opts)
+      .then(function (r) {
+        if (r.status === 404 && avec) {   // personne de ce nom : on propose le calendrier de toute l'équipe
+          avec = ''; avecNom = ''; enTete();
+          return fetch(url, opts).then(function (r2) { return r2.json(); });
+        }
+        return r.json();
+      })
       .then(function (d) {
+        if (avec && d.avec && d.avec.nom) { avecNom = d.avec.nom; enTete(); }
         if (Array.isArray(d.days) && d.days.length) dispo.days = d.days;
         if (Array.isArray(d.slots) && d.slots.length) dispo.slots = d.slots;
         dispo.blocked = {};
@@ -158,11 +177,19 @@
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
   };
 
+  // haut de la fenêtre : toute l'équipe, ou la personne du lien (sa photo si on l'a)
+  function enTete() {
+    if (!boite) return;
+    var photos = avec ? (PHOTOS[avec] ? [PHOTOS[avec]] : []) : [PHOTOS.jack, PHOTOS.tania];
+    var v = boite.querySelector('.team-faces');
+    v.innerHTML = '';
+    photos.forEach(function (src) { v.appendChild(el('img', { src: racine + src, alt: '', width: 38, height: 38 })); });
+    v.style.display = photos.length ? '' : 'none';
+    boite.querySelector('.rdv-sur').textContent = avec ? T.surAvec(avecNom) : T.sur;
+  }
+
   function construire() {
-    var visages = el('span', { 'class': 'team-faces' }, [
-      el('img', { src: racine + 'assets/equipe/jack-guisolan.webp', alt: '', width: 38, height: 38 }),
-      el('img', { src: racine + 'assets/equipe/tania-monla.jpg', alt: '', width: 38, height: 38 })
-    ]);
+    var visages = el('span', { 'class': 'team-faces' });
     var details = el('ul', { 'class': 'rdv-details' }, ['duree', 'visio', 'fuseau'].map(function (k) {
       return el('li', { html: ICONES[k] + '<span></span>' });
     }));
@@ -230,6 +257,7 @@
       ])
     ]);
     document.body.appendChild(boite);
+    enTete();
 
     boite.querySelector('.rdv-fermer').addEventListener('click', fermer);
     fait.querySelector('.rdv-fin').addEventListener('click', fermer);
@@ -310,7 +338,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email'), company: v('company'),
-        date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr' })
+        date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr', avec: avec })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, statut: r.status, d: d }; });
     }).then(function (r) {

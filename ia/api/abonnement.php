@@ -11,6 +11,7 @@
  * et e-mails des clients, elle n'est montree que dans l'administration. « Changer le lien » coupe l'ancienne.
  */
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/agendas.php';
 
 const FINALYN_FLUX_PASSE = 90;   // jours d'historique gardes dans le calendrier
 
@@ -70,7 +71,11 @@ function finalyn_flux_ics($dureeMin) {
           // demande aux agendas qui le respectent de relire souvent
           'REFRESH-INTERVAL;VALUE=DURATION:PT15M', 'X-PUBLISHED-TTL:PT15M'];
     $maintenant = (new DateTime('now', $utc))->format('Ymd\THis\Z');
+    $personnes = finalyn_personnes();
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $b) {
+        // pris sur le lien d'une personne (finalyn.ch/rdv/jack) : son prenom dans le titre
+        $avec = (string)($b['avec'] ?? '');
+        $avecNom = $avec !== '' ? ($personnes[$avec] ?? ucfirst($avec)) : '';
         try {
             $debut = new DateTime($b['slot_date'] . ' ' . $b['slot_time'] . ':00', $tz);
         } catch (Throwable $e) { continue; }
@@ -81,6 +86,7 @@ function finalyn_flux_ics($dureeMin) {
         $recu = '';
         try { $recu = (new DateTime($b['created_at'], $utc))->setTimezone($tz)->format('d.m.Y à H:i'); } catch (Throwable $e) {}
         $desc = 'Rendez-vous pris sur finalyn.ch' . ($recu ? ' le ' . $recu : '') . ".\n"
+              . ($avecNom !== '' ? 'Avec : ' . $avecNom . ' (son lien de rendez-vous)' . "\n" : 'Avec : toute l\'équipe' . "\n")
               . 'Personne : ' . $nom . "\n"
               . ($societe !== '' ? 'Entreprise : ' . $societe . "\n" : '')
               . 'E-mail : ' . $b['email'] . "\n"
@@ -93,7 +99,7 @@ function finalyn_flux_ics($dureeMin) {
         $l[] = 'DTSTAMP:' . $maintenant;
         $l[] = 'DTSTART:' . $debut->format('Ymd\THis\Z');
         $l[] = 'DTEND:' . $fin->format('Ymd\THis\Z');
-        $l[] = 'SUMMARY:' . finalyn_flux_texte('Audit Finalyn : ' . $nom . ($societe !== '' ? ', ' . $societe : ''));
+        $l[] = 'SUMMARY:' . finalyn_flux_texte('Audit Finalyn' . ($avecNom !== '' ? ' avec ' . $avecNom : '') . ' : ' . $nom . ($societe !== '' ? ', ' . $societe : ''));
         $l[] = 'DESCRIPTION:' . finalyn_flux_texte($desc);
         $l[] = 'LOCATION:' . finalyn_flux_texte('Visio');
         $l[] = 'URL:https://finalyn.ch/ia/admin/calendar.php';

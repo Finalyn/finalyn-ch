@@ -4,18 +4,21 @@
  *
  * Chaque personne colle dans l'admin (Calendrier > Agendas relies) l'adresse privee de son agenda
  * au format iCal (Google Agenda, Outlook / Microsoft 365, Infomaniak, iCloud...). Le serveur lit
- * ces agendas (cache de 5 minutes) et n'en garde que les plages occupees : ni titre, ni lieu,
+ * ces agendas (cache d'une minute) et n'en garde que les plages occupees : ni titre, ni lieu,
  * ni participants ne sont conserves.
  *
- * Regle choisie par Jack le 9 dec. 2026 : une heure n'est proposee sur le site que si TOUTES les
- * personnes reliees sont libres.
+ * Regle choisie par Jack le 9 dec. 2026 : sur le lien commun (finalyn.ch/rdv), une heure n'est
+ * proposee que si TOUTES les personnes reliees sont libres.
+ * Depuis le 10 dec. 2026, chaque personne a aussi son lien (finalyn.ch/rdv/jack) : seul son agenda
+ * compte, et ses rendez-vous. Le lien vient du prenom saisi dans l'admin ; plusieurs lignes au meme
+ * prenom (Domicile, Travail...) sont la meme personne.
  *
  * Les adresses sont des secrets : elles restent en base (api/.data, jamais committee) et ne sont
  * jamais renvoyees au navigateur.
  */
 require_once __DIR__ . '/db.php';
 
-const FINALYN_AGENDA_TTL     = 300;            // relecture d'un agenda toutes les 5 minutes
+const FINALYN_AGENDA_TTL     = 60;             // relecture d'un agenda au plus toutes les minutes
 const FINALYN_AGENDA_PERIME  = 7 * 86400;      // si l'agenda ne repond plus : derniere copie gardee 7 jours
 const FINALYN_AGENDA_MAX     = 8 * 1024 * 1024; // 8 Mo par fichier au plus
 const FINALYN_AGENDA_TZ      = 'Europe/Zurich';
@@ -44,6 +47,50 @@ function finalyn_agendas() {
 function finalyn_agendas_save(array $liste) {
     finalyn_db()->prepare('INSERT INTO settings (skey, sval) VALUES (?, ?) ON CONFLICT(skey) DO UPDATE SET sval = excluded.sval')
         ->execute(['agendas', json_encode(array_values($liste))]);
+}
+
+/* ---------------------------------------------------------------- Personnes et liens de rendez-vous */
+
+/** Le mot d'une personne dans son lien de rendez-vous : « Jack » donne « jack », « Zoé Müller » donne « zoe-muller ». */
+function finalyn_personne_slug($nom) {
+    $s = mb_strtolower(trim((string)$nom), 'UTF-8');
+    $s = strtr($s, ['à' => 'a', 'á' => 'a', 'â' => 'a', 'ä' => 'a', 'ã' => 'a', 'å' => 'a', 'æ' => 'ae', 'ç' => 'c',
+        'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n',
+        'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o', 'õ' => 'o', 'ø' => 'o', 'œ' => 'oe', 'ù' => 'u', 'ú' => 'u',
+        'û' => 'u', 'ü' => 'u', 'ý' => 'y', 'ÿ' => 'y', 'ß' => 'ss']);
+    return trim(preg_replace('/[^a-z0-9]+/', '-', $s), '-');
+}
+
+/** Les personnes de l'equipe, dans l'ordre de l'admin : [mot du lien => prenom affiche]. */
+function finalyn_personnes() {
+    $out = [];
+    foreach (finalyn_agendas() as $ag) {
+        $s = finalyn_personne_slug($ag['nom']);
+        if ($s !== '' && !isset($out[$s])) $out[$s] = $ag['nom'];
+    }
+    return $out;
+}
+
+/** La personne demandee par un lien (?avec=jack) : '' pour le lien commun, null si personne ne porte ce nom. */
+function finalyn_personne_demandee($brut) {
+    $s = finalyn_personne_slug($brut);
+    if ($s === '') return '';
+    return isset(finalyn_personnes()[$s]) ? $s : null;
+}
+
+/** Adresse publique du lien de rendez-vous ('' = toute l'equipe). */
+function finalyn_personne_lien($slug, $lang = 'fr') {
+    return 'https://finalyn.ch/' . ($lang === 'en' ? 'en/' : '') . 'rdv' . ($slug !== '' ? '/' . $slug : '');
+}
+
+/**
+ * Condition SQL (a ajouter apres un WHERE) des reservations qui rendent la personne indisponible :
+ * les siennes et celles de toute l'equipe. Pour le lien commun (''), toutes les reservations comptent.
+ * Renvoie [texte SQL, parametres].
+ */
+function finalyn_reservations_de($personne) {
+    if ($personne === '') return ['', []];
+    return [" AND (avec IS NULL OR avec = '' OR avec = ?)", [$personne]];
 }
 
 /** Verifie et normalise une adresse collee (webcal:// devient https://). Renvoie null si invalide. */
@@ -457,13 +504,15 @@ function finalyn_ics_occupe($ics, $de, $a) {
 /* ---------------------------------------------------------------- Pour le calendrier public */
 
 /**
- * Plages occupees de tous les agendas relies, et l'etat de chacun (pour l'admin).
+ * Plages occupees des agendas relies, et l'etat de chacun (pour l'admin). Avec $personne (mot du
+ * lien, ex. 'jack'), seulement les agendas de cette personne ; sinon ceux de toute l'equipe.
  * Renvoie ['plages' => [[debut, fin], ...], 'etats' => [rang => [...]]] (meme ordre que finalyn_agendas()).
  */
-function finalyn_agendas_occupe($de, $a, $forcer = false) {
+function finalyn_agendas_occupe($de, $a, $forcer = false, $personne = '') {
     $plages = [];
     $etats = [];
     foreach (finalyn_agendas() as $i => $ag) {
+        if ($personne !== '' && finalyn_personne_slug($ag['nom']) !== $personne) continue;
         if ($ag['url'] === '') { $etats[$i] = ['nom' => $ag['nom'], 'relie' => false]; continue; }
         $l = finalyn_agenda_lire($ag['url'], $forcer);
         $p = [];

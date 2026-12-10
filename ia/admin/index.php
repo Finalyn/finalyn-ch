@@ -18,8 +18,9 @@ $upcoming = $upcoming->fetchAll(PDO::FETCH_ASSOC);
 
 $recentes = $pdo->query('SELECT * FROM bookings ORDER BY id DESC LIMIT 6')->fetchAll(PDO::FETCH_ASSOC);
 
-$agendas = finalyn_agendas();
-$equipe  = finalyn_equipe_emails();
+$agendas   = finalyn_agendas();
+$personnes = finalyn_personnes();
+$equipe    = finalyn_equipe_emails();
 
 admin_header('dashboard', "Vue d'ensemble");
 flash_render();
@@ -43,7 +44,7 @@ flash_render();
       <ul class="rdv-liste">
         <?php foreach ($upcoming as $b): ?>
           <li>
-            <span class="rdv-date"><b><?= h(fr_jour_court($b['slot_date'])) ?></b><span><?= h($b['slot_time']) ?></span></span>
+            <span class="rdv-date"><b><?= h(fr_jour_court($b['slot_date'])) ?></b><span><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></span>
             <span class="rdv-qui"><b><?= h($b['firstname'] . ' ' . $b['lastname']) ?></b><span><?= h($b['company']) ?> · <a href="mailto:<?= h($b['email']) ?>" style="color:inherit"><?= h($b['email']) ?></a></span></span>
             <?php if (($b['lang'] ?? '') === 'en'): ?><span class="badge" title="Réservé depuis la version anglaise du site">Anglais</span><?php else: ?><span></span><?php endif; ?>
           </li>
@@ -56,11 +57,19 @@ flash_render();
     <div class="adm-bloc-tete"><h2>Raccourcis</h2></div>
     <div class="card raccourcis">
       <div class="raccourci">
-        <h3>Lien à partager</h3>
-        <p>Il ouvre le site directement sur la prise de rendez-vous.</p>
-        <div class="lien-partage">
-          <code id="lien-rdv">https://finalyn.ch/rdv</code>
-          <button class="btn" type="button" data-copier="lien-rdv">Copier</button>
+        <h3>Liens à partager</h3>
+        <p>Ils ouvrent le site directement sur la prise de rendez-vous : avec toute l'équipe, ou avec une seule personne.</p>
+        <div class="liens-rdv">
+          <div class="lien-rdv">
+            <span class="lien-rdv-qui">Toute l'équipe</span>
+            <div class="lien-partage"><code id="lien-rdv"><?= h(finalyn_personne_lien('')) ?></code><button class="btn" type="button" data-copier="lien-rdv">Copier</button></div>
+          </div>
+          <?php foreach ($personnes as $slug => $prenom): ?>
+            <div class="lien-rdv">
+              <span class="lien-rdv-qui"><?= h($prenom) ?></span>
+              <div class="lien-partage"><code id="lien-rdv-<?= h($slug) ?>"><?= h(finalyn_personne_lien($slug)) ?></code><button class="btn" type="button" data-copier="lien-rdv-<?= h($slug) ?>">Copier</button></div>
+            </div>
+          <?php endforeach; ?>
         </div>
       </div>
       <div class="raccourci">
@@ -103,7 +112,7 @@ flash_render();
       <?php foreach ($recentes as $b): ?>
         <tr class="status-<?= h($b['status']) ?>">
           <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?></span></td>
-          <td><?= h(fr_jour_court($b['slot_date'])) ?> · <?= h($b['slot_time']) ?></td>
+          <td><?= h(fr_jour_court($b['slot_date'])) ?> · <?= h($b['slot_time']) ?><?php if (!empty($b['avec'])): ?><span class="sous">avec <?= h($personnes[$b['avec']] ?? ucfirst($b['avec'])) ?></span><?php endif; ?></td>
           <td><?= statut_badge($b['status']) ?></td>
           <td class="cache-mobile muted"><?= fr_dt($b['created_at']) ?></td>
         </tr>

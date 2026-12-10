@@ -61,6 +61,14 @@ Modules :
   L'expéditeur est `from_email` (doit appartenir à votre domaine). L'admin peut annuler/marquer
   fait + bloquer des jours/créneaux.
   Les jours bloqués/complets sont grisés sur le calendrier public (via `api/availability.php`).
+- **Liens de rendez-vous** : `finalyn.ch/rdv` est le lien commun (une heure n'est proposée que si
+  toutes les personnes reliées sont libres). Chaque prénom saisi dans Calendrier > Agendas reliés a
+  aussi son lien, `finalyn.ch/rdv/<prénom>` (ex. `/rdv/jack`) : le `.htaccess` le renvoie vers
+  `/?avec=jack#rdv`, `availability.php?avec=jack` ne tient compte que de son agenda et de ses
+  rendez-vous, et `book.php` enregistre `avec` dans la réservation. Une réservation commune bloque
+  tout le monde ; celle d'une personne bloque cette personne et le lien commun.
+- **Agendas reliés** : relus au plus toutes les minutes (`FINALYN_AGENDA_TTL` dans `agendas.php`),
+  le reste du délai vient du service d'agenda lui-même (Google, iCloud...).
 - **Conversations** : chaque échange du chat est journalisé (`api/chat.php` -> base) et consultable.
 - **Stats** : pages vues (traceur `api/track.php` déclenché par `assets/consent.js`,
   uniquement si le visiteur accepte la mesure d'audience), top pages et top articles de blog.

@@ -4,6 +4,7 @@ require __DIR__ . '/config_load.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/settings.php';
 require __DIR__ . '/mail.php';
+require __DIR__ . '/agendas.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $t  = isset($_GET['t']) ? preg_replace('/[^a-f0-9]/', '', (string)$_GET['t']) : '';
@@ -21,7 +22,7 @@ $organizer = finalyn_contact_email();
 $duration = max(15, (int)(finalyn_avail()['duration'] ?? 30));
 
 $ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer,
-    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr');
+    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '');
 if ($ics === '') { http_response_code(500); header('Content-Type: text/plain; charset=utf-8'); exit('Erreur de generation.'); }
 
 header('Content-Type: text/calendar; charset=utf-8; method=REQUEST');

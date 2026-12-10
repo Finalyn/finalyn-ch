@@ -4,6 +4,7 @@ require __DIR__ . '/config_load.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/settings.php';
 require __DIR__ . '/mail.php';
+require_once __DIR__ . '/agendas.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $t  = isset($_GET['t']) ? preg_replace('/[^a-f0-9]/', '', (string)$_GET['t']) : '';
@@ -35,14 +36,16 @@ if ($id > 0 && $t !== '') {
                 $nom   = $row['firstname'] . ' ' . $row['lastname'];
                 $quand = finalyn_date_longue($row['slot_date'], 'fr') . ' à ' . $row['slot_time'];
                 $h = function ($s) { return htmlspecialchars((string)$s); };
+                $avecNom = finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '';
                 $texte = "Le client a annulé son rendez-vous via le lien de son e-mail.\n\n"
+                    . ($avecNom !== '' ? 'Avec       : ' . $avecNom . "\n" : '')
                     . 'Nom        : ' . $nom . "\n"
                     . 'E-mail     : ' . $row['email'] . "\n"
                     . 'Entreprise : ' . ($row['company'] ?? '') . "\n"
                     . 'Créneau    : ' . $quand . "\n\nLe créneau est de nouveau libre sur le site.\n";
                 $par = finalyn_email_p($h($row['firstname']) . ' a annulé son rendez-vous depuis le lien de son e-mail de confirmation. Le créneau est de nouveau libre sur le site.')
                     . finalyn_email_details([
-                        ['Créneau annulé', $h($quand)],
+                        ['Créneau annulé', $h($quand) . ($avecNom !== '' ? ', avec ' . $h($avecNom) : '')],
                         ['Entreprise', $h($row['company'] ?? '')],
                         ['E-mail', '<a href="mailto:' . $h($row['email']) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h($row['email']) . '</a>'],
                     ]);
@@ -85,6 +88,8 @@ $titre  = $titres[$state];
 $msg    = $messages[$state];
 $bouton = $en ? 'Book a call' : 'Prendre un rendez-vous';
 $rdv    = $en ? '/en/#rdv' : '/#rdv';
+// pris sur le lien d'une personne : on reprend rendez-vous avec elle
+if ($row && preg_match('/^[a-z0-9-]{1,60}$/', (string)($row['avec'] ?? ''))) $rdv = ($en ? '/en/' : '/') . 'rdv/' . $row['avec'];
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!DOCTYPE html>
