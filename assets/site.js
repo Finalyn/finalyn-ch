@@ -254,7 +254,7 @@
       el('p', { 'class': 'rdv-erreur', role: 'alert', hidden: '' }),
       el('button', { type: 'submit', 'class': 'rdv-valider', texte: T.confirmer }),
       el('p', { 'class': 'rdv-note' }, [document.createTextNode(T.note),
-        el('a', { href: racine + (en ? 'en/' : '') + 'confidentialite.html', texte: T.confid })])
+        el('a', { href: racine + (en ? 'en/' : '') + 'confidentialite', texte: T.confid })])
     ]);
     formulaire.querySelector('.rdv-retour span').textContent = T.changer;
 

@@ -36,14 +36,14 @@ RewriteRule ^rdv/([A-Za-z0-9-]+)/?$ /?avec=$1#rdv [R=302,NE,L]
 RewriteRule ^en/rdv/([A-Za-z0-9-]+)/?$ /en/?avec=$1#rdv [R=302,NE,L]
 
 # --- 4) Pages de l'ancien site sans équivalent -> la page la plus proche (301), avec ou sans /ia devant ---
-RewriteRule ^(?:ia/)?services/(?:agents-ia|automatisation|integrations|personnalisation)\.html$ /services/implementation.html [R=301,L]
-RewriteRule ^(?:ia/)?services/audit\.html$ /services/conseil.html [R=301,L]
-RewriteRule ^(?:ia/)?solutions/.*$ /services/implementation.html [R=301,L]
-RewriteRule ^(?:ia/)?en/services/(?:agents-ia|automatisation|integrations|personnalisation)\.html$ /en/services/implementation.html [R=301,L]
-RewriteRule ^(?:ia/)?en/services/audit\.html$ /en/services/conseil.html [R=301,L]
-RewriteRule ^(?:ia/)?en/solutions/.*$ /en/services/implementation.html [R=301,L]
-RewriteRule ^(?:ia/)?services/formation-ecoles\.html$ /services/formation.html [R=301,L]
-RewriteRule ^(?:ia/)?en/services/formation-ecoles\.html$ /en/services/formation.html [R=301,L]
+RewriteRule ^(?:ia/)?services/(?:agents-ia|automatisation|integrations|personnalisation)(?:\.html)?$ /services/implementation [R=301,L]
+RewriteRule ^(?:ia/)?services/audit(?:\.html)?$ /services/conseil [R=301,L]
+RewriteRule ^(?:ia/)?solutions/.*$ /services/implementation [R=301,L]
+RewriteRule ^(?:ia/)?en/services/(?:agents-ia|automatisation|integrations|personnalisation)(?:\.html)?$ /en/services/implementation [R=301,L]
+RewriteRule ^(?:ia/)?en/services/audit(?:\.html)?$ /en/services/conseil [R=301,L]
+RewriteRule ^(?:ia/)?en/solutions/.*$ /en/services/implementation [R=301,L]
+RewriteRule ^(?:ia/)?services/formation-ecoles(?:\.html)?$ /services/formation [R=301,L]
+RewriteRule ^(?:ia/)?en/services/formation-ecoles(?:\.html)?$ /en/services/formation [R=301,L]
 RewriteRule ^services/automatisation/?$ / [R=301,L]
 
 # --- 5) Ancien site finalyn.ch/ia (jusqu'en décembre 2026) : les mêmes pages, à la racine (301) ---
@@ -54,8 +54,24 @@ RewriteRule ^ia/(?!(?:api|admin)(?:/|$))(.*)$ /$1 [R=301,L]
 # --- 6) Anciennes pages du hub et de l'ancien site React -> accueil ---
 RewriteRule ^(?:web|studio|projets)(?:/.*)?$ / [R=301,L]
 RewriteRule ^(?:devis|demande-audit)/?$ / [R=301,L]
-# Pages légales tapées sans « .html » (Google les demande pour l'application Google Agenda)
-RewriteRule ^(en/)?(mentions-legales|confidentialite|conditions-utilisation)/?$ /$1$2.html [R=301,L]
+
+# --- 6b) Adresses sans « .html » (depuis le 10 déc. 2026) : finalyn.ch/confidentialite, /blog/mon-article ---
+#     outils/publier.py écrit déjà tous les liens du site sans .html. Ici :
+#     a) une ancienne adresse en .html est redirigée (301) vers l'adresse propre. THE_REQUEST = ce que le
+#        navigateur a demandé, pour ne pas reboucler sur la réécriture interne c) ;
+#        La page d'erreur (ErrorDocument, redirection interne) n'est pas concernée.
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.html[?\s]
+RewriteCond %{REQUEST_URI} !^/(?:ia|assets)/
+RewriteRule ^ /%1 [R=301,NE,L]
+#     b) une barre finale en trop sur une page (finalyn.ch/confidentialite/) est retirée ;
+RewriteCond %{REQUEST_URI} !^/(?:ia|assets)/
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+#     c) l'adresse propre sert la page .html qui va avec, sans changer l'adresse affichée.
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ $1.html [L]
 
 # --- 7) Page introuvable personnalisée ---
 ErrorDocument 404 /404.html
