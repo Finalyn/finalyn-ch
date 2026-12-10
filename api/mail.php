@@ -243,11 +243,13 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
         if (!empty($b['primary'])) {
             // Pilule noire et sa pastille blanche, comme « Prendre un rendez-vous » sur le site
             $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#0b0b0c;color:#ffffff;padding:5px 24px 5px 5px;">'
-                // la flèche en points du site, en image (mail-img/fleche.png) : la même dans toutes les messageries
-                . '<span style="display:inline-block;width:48px;height:38px;line-height:38px;border-radius:999px;background:#ffffff;'
-                . 'text-align:center;font-size:0;margin-right:14px;vertical-align:middle;">'
+                // la flèche en points du site, en image (mail-img/fleche.png) : la même dans toutes les messageries.
+                // Centrée par des marges fixes (10 px en haut, auto sur les côtés), pas par la hauteur de ligne :
+                // Mail sur Mac ignorait line-height et la flèche remontait en haut de la pastille.
+                . '<span style="display:inline-block;width:48px;height:38px;border-radius:999px;background:#ffffff;'
+                . 'font-size:0;line-height:0;margin-right:14px;vertical-align:middle;">'
                 . '<img src="cid:finalyn-fleche@finalyn.ch" width="18" height="18" alt="" '
-                . 'style="display:inline-block;width:18px;height:18px;border:0;vertical-align:middle;"></span>'
+                . 'style="display:block;width:18px;height:18px;border:0;margin:10px auto 0 auto;"></span>'
                 . '<span style="vertical-align:middle;color:#ffffff;">' . $lab . '</span></a>';
         } else {
             $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#f4f4f5;color:#0b0b0c;padding:14px 24px;">' . $lab . '</a>';
