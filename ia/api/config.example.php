@@ -46,4 +46,10 @@ return [
     'smtp_user'   => '',
     'smtp_pass'   => '',
     'smtp_secure' => 'ssl', // 'ssl' (port 465) ou 'tls' (port 587)
+
+    // --- Google Meet (optionnel) ---
+    // Le plus simple : saisir l'ID client et le code secret dans l'administration (Calendrier > Google Meet),
+    // qui explique aussi comment créer l'application Google. Ou bien les mettre ici :
+    // 'google_client_id'     => '1234567890-xxxx.apps.googleusercontent.com',
+    // 'google_client_secret' => 'GOCSPX-...',
 ];

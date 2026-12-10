@@ -3,6 +3,7 @@ require __DIR__ . '/boot.php';
 require_once __DIR__ . '/../api/mail.php';
 require_once __DIR__ . '/../api/agendas.php';
 require_once __DIR__ . '/../api/abonnement.php';
+require_once __DIR__ . '/../api/google.php';
 
 // ---------- Actions ----------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -61,13 +62,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($a === 'cancel_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='cancelled' WHERE id=?")->execute([(int)$_POST['id']]);
-        if ($row) finalyn_booking_notify('cancel_admin', $row);
+        if ($row) {
+            finalyn_booking_notify('cancel_admin', $row);
+            try { finalyn_meet_supprimer($row); } catch (Throwable $e) { error_log('finalyn admin (meet): ' . $e->getMessage()); }
+        }
         admin_flash_set('Rendez-vous annulé. Le client a reçu un e-mail pour en reprendre un.');
     } elseif ($a === 'done_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='done' WHERE id=?")->execute([(int)$_POST['id']]);
-        if ($row) finalyn_booking_notify('done', $row);
-        admin_flash_set('Rendez-vous marqué comme fait. Le client a reçu l\'e-mail de remerciement.');
+        if ($row && !empty($_POST['envoyer'])) {
+            $signe = (string)($_POST['signe'] ?? '');
+            $ok = finalyn_booking_notify('done', $row, [
+                'note'  => (string)($_POST['note'] ?? ''),
+                'signe' => isset(finalyn_personnes()[$signe]) ? $signe : '',
+                'suite' => !empty($_POST['suite']),
+            ]);
+            admin_flash_set($ok ? 'Rendez-vous marqué comme fait. ' . $row['firstname'] . ' a reçu l\'e-mail de remerciement.'
+                                : 'Rendez-vous marqué comme fait, mais l\'e-mail de remerciement n\'est pas parti : vérifiez l\'envoi des e-mails (config.php).', !$ok);
+        } else {
+            admin_flash_set('Rendez-vous marqué comme fait, sans e-mail.');
+        }
+    } elseif ($a === 'send_meet' && !empty($_POST['id'])) {
+        // Envoyer (ou renvoyer) au client le lien de la visio : celui du rendez-vous, un nouveau Meet, ou un lien colle
+        $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
+        if (!$row || $row['status'] === 'cancelled') { admin_flash_set('Rendez-vous introuvable ou annulé.', true); admin_redirect($back); }
+        $lien = trim((string)($_POST['lien'] ?? ''));
+        $nouveau = !empty($_POST['nouveau']) || ($lien === '' && !empty($row['meet']));
+        if (!$nouveau && $lien !== '' && $lien !== (string)$row['meet']) {
+            $propre = finalyn_meet_lien_ok($lien);
+            if ($propre === '') { admin_flash_set('Ce lien n\'est pas valable : collez l\'adresse complète, qui commence par https://.', true); admin_redirect($back); }
+            if (!empty($row['meet_event'])) finalyn_meet_supprimer($row); // le Meet cree avant ne sert plus
+            $pdo->prepare('UPDATE bookings SET meet = ?, meet_event = NULL, meet_compte = NULL WHERE id = ?')->execute([$propre, (int)$row['id']]);
+            $row['meet'] = $propre; $row['meet_event'] = null; $row['meet_compte'] = null;
+        } else {
+            [$m2, $err] = finalyn_meet_assurer($row, $nouveau);
+            if (!$m2) {
+                admin_flash_set('Pas de lien Meet : ' . $err . ' Reliez un compte Google (section « Google Meet » plus bas), ou collez un lien dans la fenêtre.', true);
+                admin_redirect($back);
+            }
+        }
+        $ok = finalyn_booking_notify('meet', $row);
+        if ($ok) {
+            $pdo->prepare('UPDATE bookings SET meet_envoye = ? WHERE id = ?')->execute([gmdate('Y-m-d H:i:s'), (int)$row['id']]);
+            $copie = !empty($_POST['equipe']) && finalyn_meet_copie_equipe($row);
+            admin_flash_set('Lien de visio envoyé à ' . $row['firstname'] . ' ' . $row['lastname'] . ' (' . $row['email'] . ')' . ($copie ? ', copie à l\'équipe' : '') . '.');
+        } else {
+            admin_flash_set('Le lien est prêt (' . finalyn_meet_court($row['meet']) . ') mais l\'e-mail n\'est pas parti : vérifiez l\'envoi des e-mails (config.php).', true);
+        }
+    } elseif (in_array($a, ['google_client_save', 'google_deconnecter', 'google_defaut', 'google_essai'], true)) {
+        $back .= '#google';
+        $slug = (string)($_POST['slug'] ?? '');
+        $prenom = finalyn_personnes()[$slug] ?? $slug;
+        if ($a === 'google_client_save') {
+            $id = trim((string)($_POST['google_id'] ?? ''));
+            if ($id !== '' && !preg_match('/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/', $id)) {
+                admin_flash_set('L\'ID client ressemble à 1234…apps.googleusercontent.com : copiez-le en entier depuis Google Cloud.', true);
+            } else {
+                finalyn_google_client_save($id, (string)($_POST['google_secret'] ?? ''));
+                admin_flash_set(finalyn_google_client() ? 'Application Google enregistrée. Cliquez maintenant sur « Connecter Google » à côté de votre prénom.' : 'Application Google retirée.');
+            }
+        } elseif ($a === 'google_deconnecter') {
+            finalyn_google_deconnecter($slug);
+            admin_flash_set('Compte Google de ' . $prenom . ' délié. Ses prochains rendez-vous passent par le compte par défaut, s\'il y en a un.');
+        } elseif ($a === 'google_defaut' && isset(finalyn_google_comptes()[$slug])) {
+            finalyn_reglage_set('google_defaut', $slug);
+            admin_flash_set('Le compte Google de ' . $prenom . ' crée maintenant les Meet du lien commun.');
+        } elseif ($a === 'google_essai') {
+            // un evenement d'essai demain, sans invites, retire aussitot
+            $demain = (new DateTime('tomorrow', new DateTimeZone(FINALYN_GOOGLE_TZ)))->format('Y-m-d');
+            [$r, $err] = finalyn_meet_creer(['id' => 0, 'firstname' => 'Essai', 'lastname' => 'Finalyn', 'email' => 'essai@finalyn.ch',
+                'company' => '', 'slot_date' => $demain, 'slot_time' => '07:00', 'duree' => 15, 'avec' => $slug], true);
+            if ($r) {
+                finalyn_meet_supprimer(['meet_event' => $r['event'], 'meet_compte' => $r['compte']]);
+                admin_flash_set('Ça marche : Google a créé un lien Meet (' . finalyn_meet_court($r['meet']) . ') avec le compte de ' . (finalyn_personnes()[$r['compte']] ?? $r['compte']) . '. L\'essai a été retiré de l\'agenda.');
+            } else {
+                admin_flash_set('L\'essai n\'a pas marché : ' . $err, true);
+            }
+        }
     } elseif ($a === 'block_date' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_POST['date'] ?? '')) {
         $pdo->prepare('INSERT OR IGNORE INTO blocked_dates (slot_date, created_at) VALUES (?,?)')->execute([$_POST['date'], gmdate('Y-m-d H:i:s')]);
         admin_flash_set('Jour bloqué.');
@@ -121,6 +192,27 @@ $blk->execute([$like]); $blocked = array_flip($blk->fetchAll(PDO::FETCH_COLUMN))
 // Reservations a venir (table sous le calendrier)
 $bk = $pdo->prepare("SELECT * FROM bookings WHERE status='confirmed' AND slot_date >= ? ORDER BY slot_date, slot_time");
 $bk->execute([$todayStr]); $upcoming = $bk->fetchAll(PDO::FETCH_ASSOC);
+// Passes des 30 derniers jours, pas encore marques comme faits : pour envoyer le merci apres coup
+$bk = $pdo->prepare("SELECT * FROM bookings WHERE status='confirmed' AND slot_date < ? AND slot_date >= ? ORDER BY slot_date DESC, slot_time DESC");
+$bk->execute([$todayStr, gmdate('Y-m-d', strtotime('-30 days'))]); $aClore = $bk->fetchAll(PDO::FETCH_ASSOC);
+$gPret = finalyn_google_client() && finalyn_google_defaut() !== '';
+
+/** « lun. 14 déc. à 10:00 · 30 min · avec Jack · claire@… » */
+function resa_resume($b, $personnes, $avail) {
+    return fr_jour_court($b['slot_date']) . ' à ' . $b['slot_time'] . ' · ' . finalyn_duree_txt((int)$b['duree'] ?: (int)$avail['duration'])
+        . (!empty($b['avec']) ? ' · avec ' . ($personnes[$b['avec']] ?? ucfirst($b['avec'])) : ' · premier appel') . ' · ' . $b['email'];
+}
+/** Etat de la visio sous le creneau : le lien et s'il a ete envoye. */
+function meet_etat($b) {
+    if (empty($b['meet'])) return '<span class="sous meet-etat">Pas encore de lien de visio</span>';
+    return '<span class="sous meet-etat"><a href="' . h($b['meet']) . '" target="_blank" rel="noopener">' . h(finalyn_meet_court($b['meet'])) . '</a>'
+        . (!empty($b['meet_envoye']) ? ' · envoyé le ' . h(heure_suisse($b['meet_envoye'])) : ' · pas encore envoyé') . '</span>';
+}
+/** « 10.12 à 13:28 », heure suisse, depuis une date UTC de la base. */
+function heure_suisse($utc) {
+    try { return (new DateTime($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Zurich'))->format('d.m à H:i'); }
+    catch (Throwable $e) { return (string)$utc; }
+}
 
 $bs = $pdo->prepare("SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ? ORDER BY slot_date, slot_time");
 $bs->execute([$todayStr]); $blockedSlots = $bs->fetchAll(PDO::FETCH_ASSOC);
@@ -165,14 +257,16 @@ flash_render();
       <thead><tr><th>Créneau</th><th>Personne</th><th class="cache-mobile">Contact</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($upcoming as $b): ?>
-        <tr>
-          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h(finalyn_duree_txt((int)$b['duree'] ?: $avail['duration'])) . ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></td>
+        <tr id="rdv-<?= (int)$b['id'] ?>">
+          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h(finalyn_duree_txt((int)$b['duree'] ?: $avail['duration'])) . ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span>
+            <?= meet_etat($b) ?></td>
           <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?><?= ($b['lang'] ?? '') === 'en' ? ' · en anglais' : '' ?></span></td>
           <td class="cache-mobile"><a href="mailto:<?= h($b['email']) ?>"><?= h($b['email']) ?></a>
             <?php if (trim((string)$b['message']) !== ''): ?><span class="sous" title="<?= h($b['message']) ?>">« <?= h(mb_strimwidth((string)$b['message'], 0, 70, '…')) ?> »</span><?php endif; ?></td>
           <td>
             <div class="adm-actions">
-              <form method="post" onsubmit="return confirm('Marquer ce rendez-vous comme fait ? <?= h(addslashes($b['firstname'])) ?> recevra l\'e-mail de remerciement.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="done_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn ghost" type="submit">Fait</button></form>
+              <button class="btn" type="button" data-ouvrir="meet-<?= (int)$b['id'] ?>"><?= !empty($b['meet_envoye']) ? 'Renvoyer le Meet' : 'Envoyer le Meet' ?></button>
+              <button class="btn ghost" type="button" data-ouvrir="fait-<?= (int)$b['id'] ?>">Fait</button>
               <form method="post" onsubmit="return confirm('Annuler ce rendez-vous ? <?= h(addslashes($b['firstname'])) ?> recevra un e-mail pour en reprendre un.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="cancel_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn danger" type="submit">Annuler</button></form>
             </div>
           </td>
@@ -182,7 +276,91 @@ flash_render();
     </table>
   </div>
   <?php endif; ?>
+  <?php if ($aClore): ?>
+    <h3 class="adm-sous-titre">Passés, à clore</h3>
+    <p class="field-help">Rendez-vous des 30 derniers jours pas encore marqués comme faits. « Fait » envoie l'e-mail de remerciement, ou rien si vous décochez l'envoi (client absent, par exemple).</p>
+    <div class="adm-table-wrap" style="margin-top:12px">
+      <table class="adm-table">
+        <tbody>
+        <?php foreach ($aClore as $b): ?>
+          <tr id="rdv-<?= (int)$b['id'] ?>">
+            <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></td>
+            <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?></span></td>
+            <td><div class="adm-actions"><button class="btn ghost" type="button" data-ouvrir="fait-<?= (int)$b['id'] ?>">Fait</button></div></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  <?php endif; ?>
 </div>
+
+<?php foreach ($upcoming as $b): ?>
+  <dialog class="adm-dialog" id="meet-<?= (int)$b['id'] ?>" aria-labelledby="meet-<?= (int)$b['id'] ?>-titre">
+    <form method="post" class="adm-form" autocomplete="off">
+      <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="send_meet"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
+      <div>
+        <h3 class="adm-dialog-titre" id="meet-<?= (int)$b['id'] ?>-titre">Lien de visio pour <?= h($b['firstname'] . ' ' . $b['lastname']) ?></h3>
+        <p class="field-help"><?= h(resa_resume($b, $personnes, $avail)) ?></p>
+      </div>
+      <div>
+        <label for="meet-<?= (int)$b['id'] ?>-lien">Lien de la visio</label>
+        <input type="text" inputmode="url" id="meet-<?= (int)$b['id'] ?>-lien" name="lien" value="<?= h($b['meet'] ?? '') ?>" spellcheck="false"
+               placeholder="Vide : un lien Google Meet est créé tout seul">
+        <p class="field-help"><?= !empty($b['meet']) ? 'Le lien actuel. Collez-en un autre (Zoom, Teams…) pour le remplacer.' : 'Laissez vide pour créer un Google Meet' . ($gPret ? ' (compte Google de ' . h($personnes[finalyn_google_compte_pour((string)($b['avec'] ?? ''))] ?? '') . ')' : '') . ', ou collez un lien Zoom, Teams…' ?></p>
+      </div>
+      <?php if (!empty($b['meet'])): ?>
+        <label class="adm-check"><input type="checkbox" name="nouveau" value="1"> Créer un nouveau lien Google Meet à la place</label>
+      <?php endif; ?>
+      <label class="adm-check"><input type="checkbox" name="equipe" value="1" checked> Envoyer aussi une copie à l'équipe</label>
+      <p class="field-help" style="margin-top:-8px"><?= h(implode(', ', finalyn_equipe_emails())) ?></p>
+      <div class="adm-actions">
+        <button class="btn dark" type="submit"><?= !empty($b['meet_envoye']) ? 'Renvoyer' : 'Envoyer' ?> à <?= h($b['firstname']) ?></button>
+        <button class="btn" type="submit" formaction="apercu.php" formtarget="_blank" name="apercu" value="meet">Aperçu</button>
+        <button class="btn" type="button" data-fermer>Fermer</button>
+      </div>
+    </form>
+  </dialog>
+<?php endforeach; ?>
+
+<?php foreach (array_merge($upcoming, $aClore) as $b):
+  $signeDefaut = isset($personnes[(string)$b['avec']]) ? (string)$b['avec'] : (string)(array_key_first($personnes) ?? ''); ?>
+  <dialog class="adm-dialog" id="fait-<?= (int)$b['id'] ?>" aria-labelledby="fait-<?= (int)$b['id'] ?>-titre">
+    <form method="post" class="adm-form" autocomplete="off">
+      <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="done_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
+      <div>
+        <h3 class="adm-dialog-titre" id="fait-<?= (int)$b['id'] ?>-titre">Rendez-vous fait avec <?= h($b['firstname'] . ' ' . $b['lastname']) ?></h3>
+        <p class="field-help"><?= h(resa_resume($b, $personnes, $avail)) ?></p>
+      </div>
+      <label class="adm-check"><input type="checkbox" name="envoyer" value="1" checked data-bascule="fait-<?= (int)$b['id'] ?>-mail"> Envoyer l'e-mail de remerciement à <?= h($b['firstname']) ?></label>
+      <div class="adm-dialog-mail" id="fait-<?= (int)$b['id'] ?>-mail">
+        <?php if ($personnes): ?>
+        <div>
+          <label for="fait-<?= (int)$b['id'] ?>-signe">Signé par</label>
+          <select id="fait-<?= (int)$b['id'] ?>-signe" name="signe">
+            <?php foreach ($personnes as $slug => $prenom): $fi = finalyn_equipe_fiche($slug); ?>
+              <option value="<?= h($slug) ?>" <?= $slug === $signeDefaut ? 'selected' : '' ?>><?= h($fi['nom'] ?? $prenom) ?></option>
+            <?php endforeach; ?>
+            <option value="">L'équipe Finalyn, sans signature</option>
+          </select>
+        </div>
+        <?php endif; ?>
+        <div>
+          <label for="fait-<?= (int)$b['id'] ?>-note">Un mot personnel (facultatif)</label>
+          <textarea id="fait-<?= (int)$b['id'] ?>-note" name="note" rows="4" maxlength="2000" style="min-height:0"
+                    placeholder="Par exemple : comme convenu, je vous envoie notre proposition d'ici vendredi."></textarea>
+          <p class="field-help">Ajouté tel quel au milieu de l'e-mail, après le remerciement.</p>
+        </div>
+        <label class="adm-check"><input type="checkbox" name="suite" value="1" checked> Proposer un prochain rendez-vous (lien de la personne qui signe, 30 min ou 1 h)</label>
+      </div>
+      <div class="adm-actions">
+        <button class="btn dark" type="submit">Marquer comme fait</button>
+        <button class="btn" type="submit" formaction="apercu.php" formtarget="_blank" name="apercu" value="done">Aperçu de l'e-mail</button>
+        <button class="btn" type="button" data-fermer>Fermer</button>
+      </div>
+    </form>
+  </dialog>
+<?php endforeach; ?>
 
 <div class="adm-block card" id="liens">
   <h2>Liens de rendez-vous</h2>
@@ -200,6 +378,85 @@ flash_render();
     <?php endforeach; ?>
   </div>
   <p class="field-help" style="margin-top:12px">Pour un client anglophone, ajoutez /en après finalyn.ch : finalyn.ch/en/rdv<?= $personnes ? ' ou finalyn.ch/en/rdv/' . h(array_key_first($personnes)) : '' ?>.</p>
+</div>
+
+<?php
+$gClient = finalyn_google_client();
+$gComptes = finalyn_google_comptes();
+$gDefaut = finalyn_google_defaut();
+$gAdmin = json_decode((string)finalyn_reglage('google_client'), true) ?: [];
+?>
+<div class="adm-block card" id="google">
+  <h2>Google Meet</h2>
+  <p class="field-help">Chaque rendez-vous reçoit son propre lien Google Meet, créé tout seul à la réservation. Le lien part dans l'e-mail du client et dans celui de l'équipe, et s'ajoute au calendrier « Rendez-vous Finalyn ». Le Meet est créé dans le Google Agenda de la personne du rendez-vous, qui en est l'hôte. Le client et l'équipe y sont invités : ils entrent sans attendre d'être admis. Les rendez-vous du lien commun passent par le compte par défaut.</p>
+  <?php if ($gClient): ?>
+    <?php if (!$personnes): ?>
+      <p class="adm-empty" style="margin-top:14px">Ajoutez d'abord les personnes dans « Agendas reliés » : chacune pourra ensuite relier son compte Google.</p>
+    <?php else: ?>
+    <div class="google-comptes">
+      <?php foreach ($personnes as $slug => $prenom): $c = $gComptes[$slug] ?? null; ?>
+        <div class="google-compte">
+          <span class="lien-rdv-qui"><?= h($prenom) ?>
+            <?php if (!$c): ?>
+              <span>Pas relié<?= $gDefaut !== '' ? ' : ses Meet passent par le compte de ' . h($personnes[$gDefaut] ?? $gDefaut) : '' ?></span>
+            <?php elseif (!empty($c['erreur'])): ?>
+              <span class="google-err"><?= h($c['erreur']) ?></span>
+            <?php else: ?>
+              <span class="google-ok">Relié<?= $c['email'] !== '' ? ' · ' . h($c['email']) : '' ?><?= $slug === $gDefaut ? ' · compte par défaut' : '' ?></span>
+            <?php endif; ?>
+          </span>
+          <div class="adm-actions">
+            <?php if (!$c || !empty($c['erreur'])): ?>
+              <a class="btn dark" href="google.php?connecter=<?= h(rawurlencode($slug)) ?>&amp;csrf=<?= h($csrf) ?>"><?= $c ? 'Reconnecter Google' : 'Connecter Google' ?></a>
+            <?php endif; ?>
+            <?php if ($c && empty($c['erreur'])): ?>
+              <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="google_essai"><input type="hidden" name="slug" value="<?= h($slug) ?>"><button class="btn" type="submit">Essayer</button></form>
+              <?php if ($slug !== $gDefaut): ?>
+                <form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="google_defaut"><input type="hidden" name="slug" value="<?= h($slug) ?>"><button class="btn" type="submit">Par défaut</button></form>
+              <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($c): ?>
+              <form method="post" onsubmit="return confirm('Délier le compte Google de <?= h(addslashes($prenom)) ?> ? Les liens Meet déjà envoyés restent valables.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="google_deconnecter"><input type="hidden" name="slug" value="<?= h($slug) ?>"><button class="btn danger" type="submit">Délier</button></form>
+            <?php endif; ?>
+          </div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  <?php else: ?>
+    <p class="agenda-etat err">Pas encore configuré : les rendez-vous sont pris sans lien Meet. Il faut d'abord créer l'application Google, une seule fois (environ 10 minutes).</p>
+  <?php endif; ?>
+
+  <details class="agenda-aide"<?= $gClient ? '' : ' open' ?>>
+    <summary><?= $gClient ? 'Application Google (ID client, code secret)' : 'Créer l\'application Google, étape par étape' ?></summary>
+    <ol class="google-etapes">
+      <li>Ouvrez <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> avec votre compte Google et créez un projet, par exemple « Finalyn site ».</li>
+      <li>Menu « API et services », « Bibliothèque » : cherchez <strong>Google Calendar API</strong> et cliquez sur « Activer ».</li>
+      <li>Menu « Google Auth Platform » (ou « Écran de consentement OAuth ») : nom de l'application « Finalyn », votre e-mail, audience <strong>Externe</strong>. Ensuite, dans « Audience », cliquez sur <strong>Publier l'application</strong> : sans cela, Google coupe l'accès au bout de 7 jours.</li>
+      <li>« Clients » (ou « Identifiants »), « Créer un client OAuth », type <strong>Application Web</strong>. Dans « URI de redirection autorisés », ajoutez exactement :
+        <div class="lien-partage"><code id="google-retour"><?= h(finalyn_google_retour()) ?></code><button class="btn" type="button" data-copier="google-retour">Copier</button></div></li>
+      <li>Copiez l'<strong>ID client</strong> et le <strong>code secret</strong> ci-dessous, enregistrez, puis cliquez sur « Connecter Google » à côté de votre prénom.</li>
+    </ol>
+    <p class="field-help">En vous connectant, Google affiche « Google n'a pas validé cette application » : c'est normal, c'est votre propre application. Cliquez sur « Paramètres avancés », puis sur « Accéder à Finalyn ». Avec Google Workspace, choisissez l'audience « Interne » : ni avertissement, ni publication. Avec un Gmail personnel, chaque personne qui relie son compte doit l'accepter une fois.</p>
+    <?php if (($gClient['source'] ?? '') === 'config'): ?>
+      <p class="field-help" style="margin-top:12px">L'application est réglée dans le fichier config.php du serveur.</p>
+    <?php else: ?>
+      <form method="post" class="adm-form" style="margin-top:16px" autocomplete="off">
+        <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="google_client_save">
+        <div>
+          <label for="google-id">ID client</label>
+          <input type="text" id="google-id" name="google_id" value="<?= h($gAdmin['id'] ?? '') ?>" spellcheck="false" placeholder="1234567890-abc…apps.googleusercontent.com">
+        </div>
+        <div>
+          <label for="google-secret">Code secret du client</label>
+          <input type="text" id="google-secret" name="google_secret" value="" spellcheck="false" autocomplete="off"
+                 placeholder="<?= !empty($gAdmin['secret']) ? 'Enregistré (laisser vide pour le garder)' : 'GOCSPX-…' ?>">
+          <p class="field-help">Il reste sur le serveur et n'est plus jamais affiché.</p>
+        </div>
+        <div><button class="btn dark" type="submit">Enregistrer</button></div>
+      </form>
+    <?php endif; ?>
+  </details>
 </div>
 
 <div class="adm-block card">
@@ -398,5 +655,11 @@ $fluxWebcal = 'webcal://' . substr($fluxHttps, strlen('https://'));
 <?php
 $scripts = '<script>document.querySelectorAll("[data-copier]").forEach(function(b){b.addEventListener("click",function(){'
 . 'var t=document.getElementById(b.dataset.copier).textContent;'
-. 'navigator.clipboard.writeText(t).then(function(){b.textContent="Copié";setTimeout(function(){b.textContent="Copier"},1600);});});});</script>';
+. 'navigator.clipboard.writeText(t).then(function(){b.textContent="Copié";setTimeout(function(){b.textContent="Copier"},1600);});});});'
+// fenetres « Envoyer le Meet » et « Fait » : ouvrir, fermer (bouton, Echap, clic a cote), cacher l'e-mail si on ne l'envoie pas
+. 'document.querySelectorAll("[data-ouvrir]").forEach(function(b){b.addEventListener("click",function(){var d=document.getElementById(b.dataset.ouvrir);if(d&&d.showModal)d.showModal();});});'
+. 'document.querySelectorAll("dialog.adm-dialog").forEach(function(d){d.addEventListener("click",function(e){if(e.target===d)d.close();});'
+. 'd.querySelectorAll("[data-fermer]").forEach(function(b){b.addEventListener("click",function(){d.close();});});});'
+. 'document.querySelectorAll("[data-bascule]").forEach(function(c){var z=document.getElementById(c.dataset.bascule);var f=function(){z.hidden=!c.checked;'
+. 'var a=c.form.querySelector("[name=apercu]");if(a)a.disabled=!c.checked;};c.addEventListener("change",f);f();});</script>';
 admin_footer($scripts);

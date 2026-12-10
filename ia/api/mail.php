@@ -12,14 +12,18 @@ function finalyn_contact_email() {
     return (is_string($e) && filter_var($e, FILTER_VALIDATE_EMAIL)) ? $e : 'contact@finalyn.com';
 }
 
-/** Images du gabarit, jointes en ligne (cid:) : le logo et le bandeau des Alpes. */
+/** Images du gabarit, jointes en ligne (cid:) : le logo, le bandeau des Alpes et la photo de qui signe. */
 function finalyn_mail_images($html) {
     $dir = __DIR__ . '/mail-img/';
     $out = [];
-    foreach ([
+    $liste = [
         'finalyn-logo@finalyn.ch'  => ['logo-finalyn.png', 'image/png'],
         'finalyn-alpes@finalyn.ch' => ['alpes-eiger.jpg', 'image/jpeg'],
-    ] as $cid => $f) {
+    ];
+    if (preg_match_all('/cid:(personne-[a-z0-9-]{1,60})@finalyn\.ch/', $html, $m)) {
+        foreach (array_unique($m[1]) as $p) $liste[$p . '@finalyn.ch'] = [$p . '.png', 'image/png'];
+    }
+    foreach ($liste as $cid => $f) {
         if (strpos($html, 'cid:' . $cid) === false || !is_readable($dir . $f[0])) continue;
         $out[] = ['cid' => $cid, 'name' => $f[0], 'type' => $f[1], 'data' => file_get_contents($dir . $f[0])];
     }
@@ -216,7 +220,8 @@ function finalyn_email_details($lignes) {
  * $titre : texte, ou [ligne grise, ligne noire] comme les titres du site.
  * $corpsHtml : contenu deja echappe (finalyn_email_p, finalyn_email_details).
  * $boutons : [ ['label'=>..,'url'=>..,'primary'=>bool], ... ]
- * $opts : 'lang' => 'fr'|'en', 'preheader' => apercu affiche dans la boite de reception.
+ * $opts : 'lang' => 'fr'|'en', 'preheader' => apercu affiche dans la boite de reception,
+ *         'signature' => bloc de qui signe, sous les boutons (finalyn_email_signature).
  */
 function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
     $en = (($opts['lang'] ?? 'fr') === 'en');
@@ -274,6 +279,7 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
         . 'font-weight:500;letter-spacing:-0.03em;color:#0b0b0c;">' . $h1 . '</h1></td></tr>'
         . '<tr><td style="padding:18px 36px 0;font-family:' . $police . ';font-size:15px;line-height:1.65;color:#3f3f46;">' . $corpsHtml . '</td></tr>'
         . ($btns !== '' ? '<tr><td style="padding:14px 36px 0;">' . $btns . '</td></tr>' : '')
+        . (!empty($opts['signature']) ? '<tr><td style="padding:' . ($btns !== '' ? '14px' : '22px') . ' 36px 0;">' . $opts['signature'] . '</td></tr>' : '')
         . '<tr><td style="padding:24px 0 0;line-height:0;font-size:0;">'
         . '<img src="cid:finalyn-alpes@finalyn.ch" width="560" alt="" style="display:block;border:0;outline:none;width:100%;max-width:560px;'
         . 'height:auto;border-radius:0 0 28px 28px;">'
@@ -302,17 +308,55 @@ function finalyn_date_longue($date, $lang = 'fr') {
     return $jours[(int)date('N', $ts)] . ' ' . (int)date('j', $ts) . ' ' . $mois[(int)date('n', $ts)] . ' ' . date('Y', $ts);
 }
 
+/** Qui peut signer un e-mail : nom complet, role, photo (mail-img/personne-<mot>.png). null si inconnu. */
+function finalyn_equipe_fiche($slug) {
+    $slug = (string)$slug;
+    if (!preg_match('/^[a-z0-9-]{1,60}$/', $slug)) return null;
+    $fiches = [
+        'jack'  => ['nom' => 'Jack Guisolan', 'fr' => 'Fondateur, consultant IA', 'en' => 'Founder, AI consultant'],
+        'tania' => ['nom' => 'Tania Monla', 'fr' => 'Business Developer', 'en' => 'Business Developer'],
+    ];
+    require_once __DIR__ . '/agendas.php';
+    $prenom = finalyn_personnes()[$slug] ?? '';
+    $f = $fiches[$slug] ?? ($prenom !== '' ? ['nom' => $prenom, 'fr' => '', 'en' => ''] : null);
+    if (!$f) return null;
+    $f['photo'] = is_readable(__DIR__ . '/mail-img/personne-' . $slug . '.png') ? 'personne-' . $slug : '';
+    return $f;
+}
+
+/** Signature d'une personne : [bloc HTML pour l'option 'signature' de finalyn_email_html, version texte]. */
+function finalyn_email_signature($slug, $lang = 'fr') {
+    $f = finalyn_equipe_fiche($slug);
+    if (!$f) return ['', ''];
+    $en = $lang === 'en';
+    $police = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+    $role = (string)$f[$en ? 'en' : 'fr'];
+    $sous = ($role !== '' ? $role . ' · ' : '') . 'Finalyn';
+    $salut = $en ? 'Speak soon,' : 'À bientôt,';
+    $html = '<p style="margin:0 0 12px;font-family:' . $police . ';font-size:15px;line-height:1.65;color:#3f3f46;">' . $salut . '</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+        . ($f['photo'] !== '' ? '<td style="padding:0 14px 0 0;vertical-align:middle;"><img src="cid:' . $f['photo'] . '@finalyn.ch" width="48" height="48" alt="' . htmlspecialchars($f['nom']) . '" style="display:block;width:48px;height:48px;border:0;border-radius:999px;"></td>' : '')
+        . '<td style="vertical-align:middle;font-family:' . $police . ';">'
+        . '<div style="font-size:15px;line-height:1.35;font-weight:600;color:#0b0b0c;">' . htmlspecialchars($f['nom']) . '</div>'
+        . '<div style="font-size:13px;line-height:1.45;color:#96969d;">' . htmlspecialchars($sous) . '</div>'
+        . '</td></tr></table>';
+    return [$html, $salut . "\n" . $f['nom'] . "\n" . $sous];
+}
+
 /**
- * E-mail dedie selon l'action sur une reservation (HTML + texte), en francais ou en anglais
+ * E-mail au client selon l'action sur une reservation (HTML + texte), en francais ou en anglais
  * selon la langue de la reservation.
- * $type : 'cancel_admin' (on annule), 'client_cancel' (le client annule), 'done' (audit fait).
+ * $type : 'cancel_admin' (on annule), 'client_cancel' (le client annule), 'done' (rendez-vous fait : merci),
+ *         'meet' (le lien de la visio).
  * $b : ligne bookings (tableau associatif).
+ * $opts : 'signe' => mot du lien de qui signe (done, meet ; par defaut la personne du rendez-vous),
+ *         'note' => mot personnel ajoute au milieu (done), 'suite' => proposer un prochain rendez-vous (done, oui par defaut).
+ * Retourne ['sujet', 'texte', 'html', 'ics'], ou null.
  */
-function finalyn_booking_notify($type, $b) {
-    if (!is_array($b) || empty($b['email']) || !filter_var($b['email'], FILTER_VALIDATE_EMAIL)) return false;
-    $cfg   = finalyn_config();
-    $from  = $cfg['from_email'] ?? 'noreply@finalyn.com';
-    $reply = finalyn_contact_email() ?: $from;
+function finalyn_booking_mail($type, $b, $opts = []) {
+    if (!is_array($b) || empty($b['email']) || !filter_var($b['email'], FILTER_VALIDATE_EMAIL)) return null;
+    $ics   = null;
+    $sigHtml = '';
     $en    = (($b['lang'] ?? '') === 'en');
     $lang  = $en ? 'en' : 'fr';
 
@@ -367,35 +411,172 @@ function finalyn_booking_notify($type, $b) {
                 . finalyn_email_p('Pas de souci : dès que vous le souhaitez, reprenez le créneau qui vous arrange. On espère vous revoir très vite !', true);
         }
     } elseif ($type === 'done') {
+        // Signe par une personne : son lien de rendez-vous (finalyn.ch/rdv/jack) sert au prochain rendez-vous,
+        // 30 min ou 1 h. Jamais le lien commun, qui est celui du premier appel.
+        $signe = (string)($opts['signe'] ?? $avec);
+        [$sigHtml, $sigTxt] = finalyn_email_signature($signe, $lang);
+        require_once __DIR__ . '/agendas.php';
+        $personnes = finalyn_personnes();
+        $suiteAvec = isset($personnes[$signe]) ? $signe : (isset($personnes[$avec]) ? $avec : '');
+        $suite = ($opts['suite'] ?? true) && $suiteAvec !== '';
+        $btns = $suite ? [['label' => $en ? 'Book a follow-up call' : 'Prendre un prochain rendez-vous', 'url' => finalyn_personne_lien($suiteAvec, $lang), 'primary' => true]] : [];
+        $avecQui = $suiteAvec === $signe ? ($en ? 'me' : 'moi') : $personnes[$suiteAvec] ?? '';
+
+        $note = trim(str_replace("\r", '', mb_substr((string)($opts['note'] ?? ''), 0, 2000)));
+        $noteHtml = '';
+        foreach ($note !== '' ? preg_split("/\n\s*\n/", $note) : [] as $bloc) {
+            if (trim($bloc) !== '') $noteHtml .= finalyn_email_p(nl2br(htmlspecialchars(trim($bloc)), false));
+        }
+        $noteTxt = $note !== '' ? $note . "\n\n" : '';
+        // premier appel (lien commun) : on reprend le nom de l'entreprise
+        $societe = trim((string)($b['company'] ?? ''));
+        $premier = $avec === '' && $societe !== '';
+
         if ($en) {
-            // lien d'une personne : un rendez-vous, pas l'audit du premier appel
-            $subj = $avec !== '' ? 'Thank you for our conversation · Finalyn' : 'Thank you for your audit · Finalyn';
-            $titre = $avec !== '' ? ['Thank you', 'for our conversation.'] : ['Thank you', 'for your audit.'];
-            $text = 'Hello ' . $first . ",\n\nThank you for this conversation, it was a pleasure.\n\n"
-                . "If a question comes up or you would like to move forward, just write to us, we are here to help.\n\n"
-                . 'And to explore another topic, book a new slot whenever you like: ' . $rebook . $sign;
-            $par = finalyn_email_p('Hello ' . $f . ',')
-                . finalyn_email_p('Thank you for this conversation, it was a pleasure.')
-                . finalyn_email_p('If a question comes up or you would like to move forward, just reply to this e-mail, we are here to help. And to explore another topic:', true);
+            $subj = 'Thank you for our conversation · Finalyn';
+            $titre = ['Thank you', 'for our conversation.'];
+            $merci = $premier ? 'Thank you for taking the time to tell us about ' . $societe . ', it was a pleasure talking with you.'
+                              : 'Thank you for your time, it was a pleasure talking with you.';
+            $question = 'Any question? Just reply to this e-mail, it comes straight to us.';
+            $suiteTxt = 'And whenever you would like to talk again, book a time with ' . $avecQui . ', 30 minutes or an hour:';
         } else {
-            $subj = $avec !== '' ? 'Merci pour cet échange · Finalyn' : 'Merci pour votre audit · Finalyn';
-            $titre = $avec !== '' ? ['Merci pour', 'cet échange.'] : ['Merci pour', 'votre audit.'];
-            $text = 'Bonjour ' . $first . ",\n\nMerci pour cet échange, c'était un plaisir.\n\n"
-                . "Si une question vous vient ou si vous souhaitez avancer, écrivez-nous simplement, on reste à votre disposition.\n\n"
-                . 'Et pour approfondir un autre sujet, reprenez un créneau quand vous voulez : ' . $rebook . $sign;
+            $subj = 'Merci pour notre échange · Finalyn';
+            $titre = ['Merci pour', 'notre échange.'];
+            $merci = $premier ? 'Merci d\'avoir pris le temps de nous présenter ' . $societe . ', c\'était un plaisir d\'échanger avec vous.'
+                              : 'Merci pour ce moment, c\'était un plaisir d\'échanger avec vous.';
+            $question = 'Une question vous vient ? Répondez simplement à cet e-mail, il nous arrive directement.';
+            $suiteTxt = 'Et pour la suite, réservez un moment avec ' . $avecQui . ' quand vous le souhaitez, 30 minutes ou une heure :';
+        }
+        $text = ($en ? 'Hello ' : 'Bonjour ') . $first . ",\n\n" . $merci . "\n\n" . $noteTxt . $question
+            . ($suite ? "\n\n" . $suiteTxt . ' ' . finalyn_personne_lien($suiteAvec, $lang) : '')
+            . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+        $par = finalyn_email_p(($en ? 'Hello ' : 'Bonjour ') . $f . ',')
+            . finalyn_email_p(htmlspecialchars($merci))
+            . $noteHtml
+            . finalyn_email_p(htmlspecialchars($question), !$suite)
+            . ($suite ? finalyn_email_p(htmlspecialchars($suiteTxt), true) : '');
+    } elseif ($type === 'meet') {
+        $lien = (string)($b['meet'] ?? '');
+        if ($lien === '') return null;
+        require_once __DIR__ . '/agendas.php';
+        $avecNom = finalyn_personnes()[$avec] ?? '';
+        $min = (int)($b['duree'] ?? 0);
+        if ($min < 1) $min = function_exists('finalyn_avail') ? max(5, (int)(finalyn_avail()['duration'] ?? 30)) : 30;
+        $date = (string)($b['slot_date'] ?? '');
+        $time = (string)($b['slot_time'] ?? '');
+        // l'invitation jointe garde l'identifiant de la premiere : elle met a jour le rendez-vous deja dans l'agenda
+        $ics = finalyn_build_ics($first, (string)($b['lastname'] ?? ''), $b['email'], $date, $time, $min, finalyn_contact_email(), $lang, $avecNom, $lien) ?: null;
+        $icsUrl = !empty($b['token']) && !empty($b['id']) ? 'https://finalyn.ch/ia/api/ics.php?id=' . (int)$b['id'] . '&t=' . $b['token'] : '';
+        [$sigHtml, $sigTxt] = finalyn_email_signature((string)($opts['signe'] ?? $avec), $lang);
+        $lienHtml = '<a href="' . htmlspecialchars($lien) . '" style="color:#0b0b0c;text-decoration:underline;">' . htmlspecialchars(finalyn_meet_court($lien)) . '</a>';
+        $jour = finalyn_date_longue($date, $lang);
+        if ($en) {
+            $subj = 'Your video call link · Finalyn';
+            $titre = ['The link', 'to your call.'];
+            $text = 'Hello ' . $first . ",\n\nHere is the link to join our video call on " . $quand . " (Swiss time).\n\n"
+                . 'Join the call: ' . $lien . "\n"
+                . 'Duration: ' . finalyn_duree_txt($min) . "\n" . ($avecNom !== '' ? 'With: ' . $avecNom . "\n" : '')
+                . "\nWhen it is time, just click the link: it works from a computer or a phone, nothing to install. The attached invitation also updates the call in your calendar."
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+            $par = finalyn_email_p('Hello ' . $f . ',')
+                . finalyn_email_p('Here is the link to join our video call.')
+                . finalyn_email_details(array_merge([
+                    ['Date', htmlspecialchars($jour)],
+                    ['Time', htmlspecialchars($time) . ' <span style="color:#96969d;font-weight:400;">(Swiss time), ' . htmlspecialchars(finalyn_duree_txt($min)) . '</span>'],
+                ], $avecNom !== '' ? [['With', htmlspecialchars($avecNom)]] : [], [['Video call', $lienHtml]]))
+                . finalyn_email_p('When it is time, just click “Join the call”: it works from a computer or a phone, nothing to install. The attached invitation also updates the call in your calendar.', true);
+            $btns = [['label' => 'Join the call', 'url' => $lien, 'primary' => true]];
+            if ($icsUrl !== '') $btns[] = ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => false];
+        } else {
+            $subj = 'Le lien de votre rendez-vous · Finalyn';
+            $titre = ['Le lien de', 'votre rendez-vous.'];
+            $text = 'Bonjour ' . $first . ",\n\nVoici le lien pour nous retrouver en visioconférence le " . $quand . " (heure suisse).\n\n"
+                . 'Rejoindre la visio : ' . $lien . "\n"
+                . 'Durée : ' . finalyn_duree_txt($min) . "\n" . ($avecNom !== '' ? 'Avec : ' . $avecNom . "\n" : '')
+                . "\nÀ l'heure du rendez-vous, cliquez simplement sur le lien : cela marche depuis un ordinateur ou un téléphone, sans rien installer. L'invitation jointe met aussi à jour le rendez-vous dans votre agenda."
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
             $par = finalyn_email_p('Bonjour ' . $f . ',')
-                . finalyn_email_p('Merci pour cet échange, c\'était un plaisir.')
-                . finalyn_email_p('Si une question vous vient ou si vous souhaitez avancer, répondez simplement à cet e-mail, on reste à votre disposition. Et pour approfondir un autre sujet :', true);
+                . finalyn_email_p('Voici le lien pour nous retrouver en visioconférence.')
+                . finalyn_email_details(array_merge([
+                    ['Date', htmlspecialchars($jour)],
+                    ['Heure', htmlspecialchars($time) . ' <span style="color:#96969d;font-weight:400;">(heure suisse), ' . htmlspecialchars(finalyn_duree_txt($min)) . '</span>'],
+                ], $avecNom !== '' ? [['Avec', htmlspecialchars($avecNom)]] : [], [['Visio', $lienHtml]]))
+                . finalyn_email_p('À l\'heure du rendez-vous, cliquez sur « Rejoindre la visio » : cela marche depuis un ordinateur ou un téléphone, sans rien installer. L\'invitation jointe met aussi à jour le rendez-vous dans votre agenda.', true);
+            $btns = [['label' => 'Rejoindre la visio', 'url' => $lien, 'primary' => true]];
+            if ($icsUrl !== '') $btns[] = ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => false];
         }
     } else {
-        return false;
+        return null;
     }
-    $htmlMail = finalyn_email_html($titre, $par, $btns, ['lang' => $lang, 'preheader' => $quand]);
-    return finalyn_send_mail($b['email'], $subj, $text, $from, $reply, null, $htmlMail);
+    return [
+        'sujet' => $subj,
+        'texte' => $text,
+        'html'  => finalyn_email_html($titre, $par, $btns, ['lang' => $lang, 'preheader' => $quand, 'signature' => $sigHtml]),
+        'ics'   => $ics,
+    ];
 }
 
-/** Genere l'invitation .ics (METHOD:REQUEST) pour un rendez-vous. Compatible Apple, Outlook, Google, etc. */
-function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr', $avecNom = '') {
+/** Envoie au client l'e-mail d'une action sur sa reservation (voir finalyn_booking_mail). */
+function finalyn_booking_notify($type, $b, $opts = []) {
+    $m = finalyn_booking_mail($type, $b, $opts);
+    if (!$m) return false;
+    $cfg  = finalyn_config();
+    $from = $cfg['from_email'] ?? 'noreply@finalyn.com';
+    return finalyn_send_mail($b['email'], $m['sujet'], $m['texte'], $from, finalyn_contact_email() ?: $from, $m['ics'], $m['html']);
+}
+
+/** Lien court pour l'affichage : meet.google.com/abc-defg-hij */
+function finalyn_meet_court($lien) {
+    return preg_replace('#^https?://#i', '', rtrim((string)$lien, '/'));
+}
+
+/**
+ * Copie a l'equipe du lien de visio envoye a un client (un seul e-mail a toutes les adresses de
+ * « Qui reçoit les reservations », Reply-To = client).
+ */
+function finalyn_meet_copie_equipe($b) {
+    if (empty($b['meet']) || !function_exists('finalyn_equipe_emails')) return false;
+    $equipe = finalyn_equipe_emails();
+    if (!$equipe) return false;
+    require_once __DIR__ . '/agendas.php';
+    $cfg = finalyn_config();
+    $from = $cfg['from_email'] ?? 'noreply@finalyn.com';
+    $h = function ($s) { return htmlspecialchars((string)$s); };
+    $nom = trim($b['firstname'] . ' ' . $b['lastname']);
+    $societe = trim((string)($b['company'] ?? ''));
+    $avecNom = finalyn_personnes()[(string)($b['avec'] ?? '')] ?? '';
+    $min = (int)($b['duree'] ?? 0);
+    if ($min < 1) $min = function_exists('finalyn_avail') ? max(5, (int)(finalyn_avail()['duration'] ?? 30)) : 30;
+    $quand = finalyn_date_longue($b['slot_date'], 'fr') . ' à ' . $b['slot_time'];
+    $texte = 'Le lien de la visio vient d\'être envoyé à ' . $nom . ($societe !== '' ? ' (' . $societe . ')' : '') . ".\n\n"
+        . 'Créneau : ' . $quand . ' (heure suisse), ' . finalyn_duree_txt($min) . "\n"
+        . ($avecNom !== '' ? 'Avec    : ' . $avecNom . "\n" : '')
+        . 'Visio   : ' . $b['meet'] . "\n\nAdministration : https://finalyn.ch/admin\n";
+    $par = finalyn_email_p('Le lien de la visio vient d\'être envoyé à ' . $h($b['firstname']) . '. Le voici aussi pour vous.')
+        . finalyn_email_details(array_merge([
+            ['Créneau', $h($quand) . ' <span style="color:#96969d;font-weight:400;">(heure suisse), ' . $h(finalyn_duree_txt($min)) . '</span>'],
+        ], $avecNom !== '' ? [['Avec', $h($avecNom)]] : [], [
+            ['Entreprise', $h($societe)],
+            ['Visio', '<a href="' . $h($b['meet']) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h(finalyn_meet_court($b['meet'])) . '</a>'],
+        ]));
+    $html = finalyn_email_html([$nom, 'a reçu le lien de la visio.'], $par, [
+        ['label' => 'Rejoindre la visio', 'url' => $b['meet'], 'primary' => true],
+        ['label' => 'Ouvrir l\'administration', 'url' => 'https://finalyn.ch/admin', 'primary' => false],
+    ], ['preheader' => ($societe !== '' ? $societe . ' · ' : '') . $quand]);
+    return finalyn_send_mail($equipe, 'Lien de visio envoyé à ' . $nom . ($societe !== '' ? ' (' . $societe . ')' : ''), $texte, $from, $b['email'], null, $html);
+}
+
+/** Identifiant de l'invitation du client : le meme dans l'e-mail, le lien « Ajouter au calendrier » et chez Google. */
+function finalyn_ics_uid($date, $time, $email) {
+    return 'audit-' . $date . '-' . str_replace(':', '', (string)$time) . '-' . substr(md5((string)$email), 0, 8) . '@finalyn.com';
+}
+
+/**
+ * Genere l'invitation .ics (METHOD:REQUEST) pour un rendez-vous. Compatible Apple, Outlook, Google, etc.
+ * $meet : lien de la visio. Avec un lien, l'invitation porte un numero de version plus grand : renvoyee,
+ * elle met a jour le rendez-vous deja enregistre dans l'agenda du client (meme identifiant).
+ */
+function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr', $avecNom = '', $meet = '') {
     try {
         $tz = new DateTimeZone('Europe/Zurich'); $utc = new DateTimeZone('UTC');
         $start = new DateTime($date . ' ' . $time . ':00', $tz);
@@ -407,25 +588,32 @@ function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duratio
     } catch (Throwable $e) { return ''; }
     $esc = function ($s) { return str_replace([',', ';', "\n"], ['\\,', '\\;', '\\n'], $s); };
     $min = max(15, (int)$duration);
+    $meet = (string)$meet;
     if ($lang === 'en') {
         $sum  = 'Finalyn call (video) - ' . $firstname . ' ' . $lastname;
-        $desc = $min . '-minute video call with ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. The joining link will be sent to you before the call.';
-        $lieu = 'Video call';
+        $desc = $min . '-minute video call with ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. '
+            . ($meet !== '' ? 'Join the call: ' . $meet : 'The joining link will be sent to you before the call.');
+        $lieu = $meet !== '' ? $meet : 'Video call';
     } else {
         $sum  = 'Rendez-vous Finalyn (visio) - ' . $firstname . ' ' . $lastname;
-        $desc = 'Rendez-vous de ' . $min . ' min en visioconférence avec ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. Le lien de connexion vous sera envoyé avant le rendez-vous.';
-        $lieu = 'Visioconférence';
+        $desc = 'Rendez-vous de ' . $min . ' min en visioconférence avec ' . ($avecNom !== '' ? $avecNom . ' (Finalyn)' : 'Finalyn') . '. '
+            . ($meet !== '' ? 'Rejoindre la visio : ' . $meet : 'Le lien de connexion vous sera envoyé avant le rendez-vous.');
+        $lieu = $meet !== '' ? $meet : 'Visioconférence';
     }
-    $uid = 'audit-' . $date . '-' . str_replace(':', '', $time) . '-' . substr(md5($email), 0, 8) . '@finalyn.com';
+    $uid = finalyn_ics_uid($date, $time, $email);
     $org = filter_var($organizer, FILTER_VALIDATE_EMAIL) ? "ORGANIZER;CN=Finalyn:mailto:" . $organizer . "\r\n" : '';
+    // version : 0 sans lien ; avec un lien, les minutes depuis 2026 (toujours plus grand que l'envoi precedent)
+    $seq = $meet !== '' ? max(1, intdiv(time() - 1767225600, 60)) : 0;
     return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Finalyn//Audit//FR\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\n"
         . "UID:" . $uid . "\r\n"
+        . "SEQUENCE:" . $seq . "\r\n"
         . "DTSTAMP:" . $stampStr . "\r\n"
         . "DTSTART:" . $startStr . "\r\n"
         . "DTEND:" . $endStr . "\r\n"
         . "SUMMARY:" . $esc($sum) . "\r\n"
         . "DESCRIPTION:" . $esc($desc) . "\r\n"
         . "LOCATION:" . $esc($lieu) . "\r\n"
+        . ($meet !== '' ? "URL:" . $meet . "\r\n" : '')
         . $org
         . "ATTENDEE;CN=" . $esc($firstname . ' ' . $lastname) . ";RSVP=TRUE:mailto:" . $email . "\r\n"
         . "STATUS:CONFIRMED\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";

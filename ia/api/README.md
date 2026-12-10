@@ -70,6 +70,22 @@ Modules :
   tout le monde ; celle d'une personne bloque cette personne et le lien commun.
 - **Agendas reliés** : relus au plus toutes les minutes (`FINALYN_AGENDA_TTL` dans `agendas.php`),
   le reste du délai vient du service d'agenda lui-même (Google, iCloud...).
+- **Google Meet** (`google.php`, admin Calendrier > « Google Meet ») : chaque réservation reçoit son
+  propre lien Meet. Le site crée l'événement dans le Google Agenda de la personne du rendez-vous
+  (API Google Calendar, `conferenceData`), qui en est l'hôte ; lien commun ou personne sans compte :
+  le compte par défaut. Le client et l'équipe sont invités sans e-mail de Google (`sendUpdates=none`) :
+  ce sont les e-mails du site qui portent le lien (client, équipe, invitation .ics, calendrier
+  « Rendez-vous Finalyn »). Sans compte relié, ou si Google ne répond pas, la réservation passe quand
+  même et le lien s'envoie depuis l'admin (« Envoyer le Meet » / « Renvoyer le Meet », avec copie à
+  l'équipe ; on peut aussi y coller un lien Zoom ou Teams). Annuler retire l'événement Google.
+  Secrets : ID client et code secret de l'application Google (`google_client_id` /
+  `google_client_secret` dans `config.php`, sinon saisis dans l'admin) et jeton de chaque compte,
+  en base. Adresse de retour à déclarer chez Google : `https://finalyn.ch/ia/admin/google.php`.
+- **Fait et remerciement** : « Fait » ouvre une fenêtre : envoyer ou non l'e-mail de remerciement,
+  qui le signe (photo et rôle, `mail-img/personne-<prénom>.png`), un mot personnel, et le bouton
+  « Prendre un prochain rendez-vous » vers le lien de la personne qui signe (jamais le lien commun,
+  qui est celui du premier appel). « Aperçu » montre l'e-mail sans l'envoyer. Les rendez-vous passés
+  des 30 derniers jours restent à clore sous la liste.
 - **Conversations** : chaque échange du chat est journalisé (`api/chat.php` -> base) et consultable.
 - **Stats** : pages vues (traceur `api/track.php` déclenché par `assets/consent.js`,
   uniquement si le visiteur accepte la mesure d'audience), top pages et top articles de blog.

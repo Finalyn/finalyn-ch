@@ -93,6 +93,7 @@ function finalyn_flux_ics($dureeMin) {
               . ($societe !== '' ? 'Entreprise : ' . $societe . "\n" : '')
               . 'E-mail : ' . $b['email'] . "\n"
               . 'Langue : ' . (($b['lang'] ?? '') === 'en' ? 'anglais' : 'français') . "\n"
+              . 'Visio : ' . (!empty($b['meet']) ? $b['meet'] : 'pas encore de lien') . "\n"
               . (trim((string)$b['message']) !== '' ? 'Message : ' . trim($b['message']) . "\n" : '')
               . ($b['status'] === 'done' ? "Statut : fait\n" : '')
               . "\nAdministration : https://finalyn.ch/admin";
@@ -101,12 +102,13 @@ function finalyn_flux_ics($dureeMin) {
         $l[] = 'DTSTAMP:' . $maintenant;
         $l[] = 'DTSTART:' . $debut->format('Ymd\THis\Z');
         $l[] = 'DTEND:' . $fin->format('Ymd\THis\Z');
-        // lien commun : le premier appel (audit) ; lien d'une personne : un rendez-vous avec elle
-        $quoi = $avecNom !== '' ? 'Rendez-vous avec ' . $avecNom : 'Audit Finalyn';
+        // lien commun : le premier appel ; lien d'une personne : un rendez-vous avec elle
+        $quoi = $avecNom !== '' ? 'Rendez-vous avec ' . $avecNom : 'Premier appel Finalyn';
         $l[] = 'SUMMARY:' . finalyn_flux_texte($quoi . ' : ' . $nom . ($societe !== '' ? ', ' . $societe : ''));
         $l[] = 'DESCRIPTION:' . finalyn_flux_texte($desc);
-        $l[] = 'LOCATION:' . finalyn_flux_texte('Visio');
-        $l[] = 'URL:https://finalyn.ch/ia/admin/calendar.php';
+        // le lien de la visio en lieu : l'agenda le rend cliquable
+        $l[] = 'LOCATION:' . finalyn_flux_texte(!empty($b['meet']) ? $b['meet'] : 'Visio');
+        $l[] = 'URL:' . (!empty($b['meet']) ? $b['meet'] : 'https://finalyn.ch/ia/admin/calendar.php');
         $l[] = 'STATUS:CONFIRMED';
         $l[] = 'TRANSP:OPAQUE';
         $l[] = 'BEGIN:VALARM';

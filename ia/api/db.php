@@ -113,6 +113,11 @@ function finalyn_db() {
     if (!in_array('duree', $bcols, true)) {
         $pdo->exec("ALTER TABLE bookings ADD COLUMN duree INTEGER");
     }
+    // Migration : visio. meet = lien (Google Meet cree tout seul, ou colle dans l'admin), meet_event et
+    // meet_compte = l'evenement Google et le compte qui l'a cree, meet_envoye = dernier envoi du lien au client (UTC)
+    foreach (['meet' => 'TEXT', 'meet_event' => 'TEXT', 'meet_compte' => 'TEXT', 'meet_envoye' => 'TEXT'] as $col => $type) {
+        if (!in_array($col, $bcols, true)) $pdo->exec("ALTER TABLE bookings ADD COLUMN $col $type");
+    }
 
     return $pdo;
 }

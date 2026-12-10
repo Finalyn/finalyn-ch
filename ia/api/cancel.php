@@ -5,6 +5,7 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/settings.php';
 require __DIR__ . '/mail.php';
 require_once __DIR__ . '/agendas.php';
+require_once __DIR__ . '/google.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $t  = isset($_GET['t']) ? preg_replace('/[^a-f0-9]/', '', (string)$_GET['t']) : '';
@@ -26,6 +27,8 @@ if ($id > 0 && $t !== '') {
         } else {
             $pdo->prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?")->execute([$id]);
             $state = 'ok';
+            // l'evenement Google du Meet n'a plus lieu d'etre (au mieux)
+            try { finalyn_meet_supprimer($row); } catch (Throwable $e) { error_log('finalyn cancel (meet): ' . $e->getMessage()); }
             // E-mail au client (on espere le revoir)
             finalyn_booking_notify('client_cancel', $row);
             // Notification a l'equipe (un seul e-mail a toutes les adresses, Reply-To = client)

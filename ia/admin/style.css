@@ -290,3 +290,29 @@ button.btn:hover, .btn:hover { background: #e7e7ea; }
   .adm-table .cache-mobile { display: none; }
   .adm-table th, .adm-table td { padding: 12px 10px; }
 }
+
+/* ---- Fenêtres « Envoyer le Meet » et « Fait » ---- */
+.adm-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 0; border: 0; border-radius: var(--radius);
+  background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.25); overflow: auto; }
+.adm-dialog::backdrop { background: rgba(11,11,12,.45); }
+.adm-dialog > form { padding: 26px 28px 24px; max-width: none; }
+.adm-dialog-titre { margin: 0 0 4px; font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
+.adm-dialog-mail { display: grid; gap: 16px; }
+.adm-dialog-mail[hidden] { display: none; }
+.adm-dialog .adm-actions { margin-top: 4px; }
+.adm-check { display: flex !important; align-items: flex-start; gap: 10px; font-weight: 400 !important; margin: 0 !important; color: var(--ink) !important; cursor: pointer; line-height: 1.45; }
+.adm-check input { accent-color: var(--ink); width: 17px; height: 17px; margin: 1px 0 0; flex-shrink: 0; }
+.adm-table .meet-etat a { color: var(--muted); }
+.adm-sous-titre { margin: 26px 0 4px; font-size: 17px; }
+@media (max-width: 860px) { .adm-dialog > form { padding: 22px 18px 20px; } .adm-dialog .adm-actions .btn { flex: 1 1 auto; justify-content: center; } }
+
+/* ---- Google Meet ---- */
+.google-comptes { display: grid; gap: 10px; margin-top: 16px; }
+.google-compte { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+.google-compte:first-child { border-top: 0; padding-top: 0; }
+.google-ok { color: var(--ok) !important; }
+.google-err { color: var(--danger) !important; }
+.google-etapes { margin: 12px 0 10px 20px; padding: 0; display: grid; gap: 10px; line-height: 1.55; color: var(--text); }
+.google-etapes .lien-partage { max-width: 560px; }
+.adm-dialog .btn:not(.dark) { background: var(--soft); }
+.adm-dialog .btn:not(.dark):hover { background: #e7e7ea; }

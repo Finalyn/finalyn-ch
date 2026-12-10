@@ -22,10 +22,10 @@ $organizer = finalyn_contact_email();
 $duration = (int)($row['duree'] ?? 0) > 0 ? (int)$row['duree'] : max(15, (int)(finalyn_avail()['duration'] ?? 30));
 
 $ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer,
-    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '');
+    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '', (string)($row['meet'] ?? ''));
 if ($ics === '') { http_response_code(500); header('Content-Type: text/plain; charset=utf-8'); exit('Erreur de generation.'); }
 
 header('Content-Type: text/calendar; charset=utf-8; method=REQUEST');
-header('Content-Disposition: attachment; filename="audit-finalyn.ics"');
+header('Content-Disposition: attachment; filename="rendez-vous-finalyn.ics"');
 header('Cache-Control: no-store');
 echo $ics;

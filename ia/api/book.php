@@ -1,5 +1,5 @@
 <?php
-/** Enregistre une reservation d'audit (calendrier maison) + notifie par e-mail. */
+/** Enregistre une reservation (calendrier maison), cree son lien Google Meet si un compte Google est relie, et notifie par e-mail. */
 require __DIR__ . '/guard.php';
 require __DIR__ . '/config_load.php';
 require __DIR__ . '/db.php';
@@ -20,6 +20,7 @@ function finalyn_field($body, $key, $max = 120) {
 
 require __DIR__ . '/mail.php';
 require_once __DIR__ . '/agendas.php';
+require_once __DIR__ . '/google.php';
 
 $firstname = finalyn_field($body, 'firstname', 80);
 $lastname  = finalyn_field($body, 'lastname', 80);
@@ -54,7 +55,7 @@ $ts = strtotime($date . ' ' . $time . ':00');
 if ($ts === false) finalyn_die(400, finalyn_t('Creneau invalide.', 'Invalid slot.'));
 if ($ts < time() + 12 * 3600) finalyn_die(400, finalyn_t("Les rendez-vous se reservent au moins une demi-journee a l'avance (12 h). Merci de choisir un creneau un peu plus tard.", 'Calls must be booked at least half a day (12 hours) in advance. Please choose a later slot.'));
 $weekday = (int)date('N', strtotime($date)); // 1=lundi .. 7=dimanche
-if ($weekday >= 6) finalyn_die(400, finalyn_t('Les audits ont lieu du lundi au vendredi.', 'Audits take place Monday to Friday.'));
+if ($weekday >= 6) finalyn_die(400, finalyn_t('Les rendez-vous ont lieu du lundi au vendredi.', 'Calls take place Monday to Friday.'));
 
 $pdo = finalyn_db();
 
@@ -90,6 +91,20 @@ $ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $mes
 $bookingId = (int)$pdo->lastInsertId();
 $cancelUrl = 'https://finalyn.ch/ia/api/cancel.php?id=' . $bookingId . '&t=' . $token;
 
+// ----- Lien Google Meet, cree dans l'agenda Google de la personne du rendez-vous (au mieux : sans compte Google
+// relie, ou si Google ne repond pas, le rendez-vous est quand meme pris et le lien s'envoie plus tard depuis l'admin)
+$meet = '';
+$resa = ['id' => $bookingId, 'firstname' => $firstname, 'lastname' => $lastname, 'email' => $email, 'company' => $company,
+         'slot_date' => $date, 'slot_time' => $time, 'message' => $message, 'avec' => $avec, 'duree' => $duree, 'lang' => $lang];
+try {
+    [$meet, $meetErr] = finalyn_meet_assurer($resa);
+    $meet = (string)$meet;
+    if ($meet === '' && $meetErr !== 'Aucun compte Google relié.') error_log('finalyn book (meet): ' . $meetErr);
+} catch (Throwable $e) {
+    error_log('finalyn book (meet): ' . $e->getMessage());
+}
+if ($meet !== '') $pdo->prepare('UPDATE bookings SET meet_envoye = ? WHERE id = ?')->execute([gmdate('Y-m-d H:i:s'), $bookingId]);
+
 // ----- E-mails + invitation agenda (best effort, ne bloquent jamais la reservation) -----
 $cfg       = finalyn_config();
 $equipe    = finalyn_equipe_emails(); // notify_email et Tania, ou la liste reglee dans l'admin
@@ -104,7 +119,7 @@ $jourFr = finalyn_date_longue($date, 'fr');
 $quandFr = $jourFr . ' à ' . $time;
 
 // Invitation .ics jointe + lien "Ajouter au calendrier" universel (sert le .ics : l'appareil choisit l'agenda ou met le defaut)
-$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang, $avecNom) ?: null;
+$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang, $avecNom, $meet) ?: null;
 $icsUrl = 'https://finalyn.ch/ia/api/ics.php?id=' . $bookingId . '&t=' . $token;
 
 // 1) Notification a l'equipe, un seul e-mail a toutes les adresses (Reply-To = client) - HTML + texte
@@ -115,7 +130,8 @@ if ($equipe) {
         . 'E-mail     : ' . $email . "\n"
         . 'Entreprise : ' . $company . "\n"
         . 'Créneau    : ' . $quandFr . " (heure suisse)\n"
-        . 'Durée      : ' . finalyn_duree_txt($duree) . "\n";
+        . 'Durée      : ' . finalyn_duree_txt($duree) . "\n"
+        . 'Visio      : ' . ($meet !== '' ? $meet : 'pas encore de lien (à envoyer depuis l\'administration)') . "\n";
     if ($lang === 'en') { $tBody .= "Langue     : anglais (réservé depuis la version anglaise du site)\n"; }
     if ($message !== '') { $tBody .= "\nMessage    : " . $message . "\n"; }
     $tBody .= "\nAjouter au calendrier : " . $icsUrl . "\nAdministration : https://finalyn.ch/admin\n";
@@ -123,6 +139,8 @@ if ($equipe) {
     $lignes = [
         ['Créneau', $h($quandFr) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
         ['Durée', $h(finalyn_duree_txt($duree))],
+        ['Visio', $meet !== '' ? '<a href="' . $h($meet) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h(finalyn_meet_court($meet)) . '</a>'
+                               : '<span style="font-weight:400;">Pas encore de lien : envoyez-le depuis l\'administration.</span>'],
         ['Entreprise', $h($company)],
         ['E-mail', '<a href="mailto:' . $h($email) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h($email) . '</a>'],
     ];
@@ -132,7 +150,11 @@ if ($equipe) {
 
     $tPar = finalyn_email_p('Un nouveau rendez-vous vient d\'être pris sur ' . $fort('finalyn.ch') . '. Répondez à cet e-mail pour écrire directement à ' . $h($firstname) . '.')
         . finalyn_email_details($lignes);
-    $tBtns = [
+    $tBtns = $meet !== '' ? [
+        ['label' => 'Rejoindre la visio', 'url' => $meet, 'primary' => true],
+        ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => false],
+        ['label' => 'Ouvrir l\'administration', 'url' => 'https://finalyn.ch/admin', 'primary' => false],
+    ] : [
         ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
         ['label' => 'Ouvrir l\'administration', 'url' => 'https://finalyn.ch/admin', 'primary' => false],
     ];
@@ -153,7 +175,7 @@ if ($lang === 'en') {
         . ($avecNom !== '' ? "With: " . $avecNom . "\n" : '') . "\n"
         . "To add it to your calendar, use the link below: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.\n"
         . "Add to calendar: " . $icsUrl
-        . "\n\nWe will send you the joining link shortly before the call.\n"
+        . ($meet !== '' ? "\n\nJoin the call: " . $meet . "\n" : "\n\nWe will send you the joining link shortly before the call.\n")
         . "Need to cancel or reschedule? One click here: " . $cancelUrl . "\n\n"
         . "Speak soon,\n"
         . "The Finalyn team\n"
@@ -164,8 +186,9 @@ if ($lang === 'en') {
             ['Date', $h($jourEn)],
             ['Time', $h($time) . ' <span style="color:#96969d;font-weight:400;">(Swiss time)</span>'],
             ['Format', 'Video call, ' . finalyn_duree_txt($duration)],
-        ], $avecNom !== '' ? [['With', $h($avecNom)]] : []))
-        . finalyn_email_p('Add it to your calendar: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice. We will send you the joining link shortly before the call.', true);
+        ], $avecNom !== '' ? [['With', $h($avecNom)]] : [], $meet !== '' ? [['Video call', '<a href="' . $h($meet) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h(finalyn_meet_court($meet)) . '</a>']] : []))
+        . finalyn_email_p('Add it to your calendar: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.'
+            . ($meet !== '' ? ' When it is time, just click the video call link, nothing to install.' : ' We will send you the joining link shortly before the call.'), true);
     $cBtns = [
         ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => true],
         ['label' => 'Cancel or reschedule', 'url' => $cancelUrl, 'primary' => false],
@@ -182,7 +205,7 @@ if ($lang === 'en') {
         . ($avecNom !== '' ? "Avec : " . $avecNom . "\n" : '') . "\n"
         . "Pour l'ajouter à votre agenda, cliquez sur le lien ci-dessous : votre application (Apple, Outlook, Google...) vous proposera de l'enregistrer dans le calendrier de votre choix.\n"
         . "Ajouter au calendrier : " . $icsUrl
-        . "\n\nNous vous enverrons le lien de connexion peu avant le rendez-vous.\n"
+        . ($meet !== '' ? "\n\nRejoindre la visio : " . $meet . "\n" : "\n\nNous vous enverrons le lien de connexion peu avant le rendez-vous.\n")
         . "Besoin d'annuler ou de décaler ? C'est ici, en un clic : " . $cancelUrl . "\n\n"
         . "À très bientôt,\n"
         . "L'équipe Finalyn\n"
@@ -193,8 +216,9 @@ if ($lang === 'en') {
             ['Date', $h($jourFr)],
             ['Heure', $h($time) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
             ['Format', 'Visioconférence, ' . finalyn_duree_txt($duration)],
-        ], $avecNom !== '' ? [['Avec', $h($avecNom)]] : []))
-        . finalyn_email_p('Ajoutez-le à votre agenda : votre application (Apple, Outlook, Google...) vous proposera de l\'enregistrer dans le calendrier de votre choix. Nous vous enverrons le lien de connexion peu avant le rendez-vous.', true);
+        ], $avecNom !== '' ? [['Avec', $h($avecNom)]] : [], $meet !== '' ? [['Visio', '<a href="' . $h($meet) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h(finalyn_meet_court($meet)) . '</a>']] : []))
+        . finalyn_email_p('Ajoutez-le à votre agenda : votre application (Apple, Outlook, Google...) vous proposera de l\'enregistrer dans le calendrier de votre choix.'
+            . ($meet !== '' ? ' À l\'heure du rendez-vous, cliquez simplement sur le lien de la visio, sans rien installer.' : ' Nous vous enverrons le lien de connexion peu avant le rendez-vous.'), true);
     $cBtns = [
         ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
         ['label' => 'Annuler ou décaler', 'url' => $cancelUrl, 'primary' => false],
