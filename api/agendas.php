@@ -107,12 +107,13 @@ function finalyn_duree_txt($min) {
  * Plages [debut, fin] (timestamps) des reservations qui occupent la personne ('' = toute l'equipe),
  * entre les jours $depuis et $jusqua (YYYY-MM-DD, $jusqua facultatif). Une reservation sans duree
  * enregistree (avant le 10 dec. 2026) dure $dureeDefaut minutes.
+ * $sauf : id d'un rendez-vous a ne pas compter (celui qu'on deplace : son creneau actuel se libere).
  */
-function finalyn_reservations_plages($personne, $depuis, $jusqua, $dureeDefaut) {
+function finalyn_reservations_plages($personne, $depuis, $jusqua, $dureeDefaut, $sauf = 0) {
     [$sql, $par] = finalyn_reservations_de($personne);
     $q = finalyn_db()->prepare("SELECT slot_date, slot_time, duree FROM bookings WHERE status != 'cancelled' AND slot_date >= ?"
-        . ($jusqua ? ' AND slot_date <= ?' : '') . $sql);
-    $q->execute(array_merge([$depuis], $jusqua ? [$jusqua] : [], $par));
+        . ($jusqua ? ' AND slot_date <= ?' : '') . ((int)$sauf > 0 ? ' AND id != ?' : '') . $sql);
+    $q->execute(array_merge([$depuis], $jusqua ? [$jusqua] : [], (int)$sauf > 0 ? [(int)$sauf] : [], $par));
     $out = [];
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
         $c = finalyn_creneau_ts($r['slot_date'], $r['slot_time'], (int)$r['duree'] > 0 ? (int)$r['duree'] : $dureeDefaut);
@@ -470,8 +471,11 @@ function finalyn_ics_occurrences(DateTimeImmutable $debut, $rrule, $fin, $dureeS
  * Ignore les evenements annules, ceux marques « disponible » (TRANSP:TRANSPARENT, ou FREE chez
  * Outlook), les invitations refusees ou pas encore acceptees par la personne, et les jours de
  * teletravail du Finalyn Hub (CATEGORIES:teletravail).
+ * $connus : nos propres rendez-vous, par identifiant d'agenda (voir finalyn_resas_connues). Leur copie
+ * dans un agenda est ignoree quand elle est perimee (rendez-vous annule, ou deplace depuis) : l'ancien
+ * creneau se libere tout de suite, sans attendre que l'agenda soit relu.
  */
-function finalyn_ics_occupe($ics, $de, $a) {
+function finalyn_ics_occupe($ics, $de, $a, array $connus = []) {
     $evs = finalyn_ics_evenements($ics);
     $exceptions = []; // UID => [timestamps d'occurrences remplacees]
     foreach ($evs as $ev) {
@@ -513,6 +517,13 @@ function finalyn_ics_occupe($ics, $de, $a) {
 
         $rr = finalyn_ics_prop($ev, 'RRULE');
         $uid = finalyn_ics_prop($ev, 'UID');
+        if ($uid && $connus) {
+            $cle = strtolower(trim($uid[1]));
+            if (array_key_exists($cle, $connus)) {
+                // un de nos rendez-vous : compte depuis la base, a son heure actuelle ; une copie perimee ne bloque rien
+                if ($connus[$cle] === null || $connus[$cle] !== $d0->getTimestamp()) continue;
+            }
+        }
         $estException = (bool)finalyn_ics_prop($ev, 'RECURRENCE-ID');
         if ($rr && !$estException) {
             $exclus = $uid ? ($exceptions[$uid[1]] ?? []) : [];
@@ -546,18 +557,24 @@ function finalyn_ics_occupe($ics, $de, $a) {
 /**
  * Plages occupees des agendas relies, et l'etat de chacun (pour l'admin). Avec $personne (mot du
  * lien, ex. 'jack'), seulement les agendas de cette personne ; sinon ceux de toute l'equipe.
+ * $sauf : id du rendez-vous qu'on deplace (sa copie dans les agendas ne compte pas).
  * Renvoie ['plages' => [[debut, fin], ...], 'etats' => [rang => [...]]] (meme ordre que finalyn_agendas()).
  */
-function finalyn_agendas_occupe($de, $a, $forcer = false, $personne = '') {
+function finalyn_agendas_occupe($de, $a, $forcer = false, $personne = '', $sauf = 0) {
     $plages = [];
     $etats = [];
+    $connus = null;
     foreach (finalyn_agendas() as $i => $ag) {
         if ($personne !== '' && finalyn_personne_slug($ag['nom']) !== $personne) continue;
         if ($ag['url'] === '') { $etats[$i] = ['nom' => $ag['nom'], 'relie' => false]; continue; }
         $l = finalyn_agenda_lire($ag['url'], $forcer);
         $p = [];
         if ($l['ics'] !== null) {
-            try { $p = finalyn_ics_occupe($l['ics'], $de, $a); }
+            if ($connus === null) {
+                try { $connus = finalyn_resas_connues($de, $sauf); }
+                catch (Throwable $e) { $connus = []; error_log('finalyn agenda (rendez-vous): ' . $e->getMessage()); }
+            }
+            try { $p = finalyn_ics_occupe($l['ics'], $de, $a, $connus); }
             catch (Throwable $e) { $l['ok'] = false; $l['erreur'] = 'Agenda illisible.'; error_log('finalyn agenda: ' . $e->getMessage()); }
         }
         $plages = array_merge($plages, $p);
@@ -566,6 +583,28 @@ function finalyn_agendas_occupe($de, $a, $forcer = false, $personne = '') {
     }
     usort($plages, function ($x, $y) { return $x[0] <=> $y[0]; });
     return ['plages' => $plages, 'etats' => $etats];
+}
+
+/**
+ * Nos rendez-vous tels qu'ils peuvent apparaitre dans un agenda relie : evenement Google du Meet,
+ * invitation ajoutee a la main, abonnement aux rendez-vous. Cle = identifiant d'agenda (minuscules),
+ * valeur = debut actuel (timestamp), ou null si le rendez-vous est annule, ou si c'est $sauf (celui qu'on
+ * deplace : sa copie ne bloque pas les creneaux voisins).
+ */
+function finalyn_resas_connues($depuis, $sauf = 0) {
+    require_once __DIR__ . '/mail.php';
+    $q = finalyn_db()->prepare('SELECT id, email, slot_date, slot_time, status, ics_uid, meet_event FROM bookings WHERE slot_date >= ?');
+    $q->execute([gmdate('Y-m-d', (int)$depuis - 86400)]);
+    $out = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $b) {
+        $c = finalyn_creneau_ts($b['slot_date'], $b['slot_time'], 1);
+        $v = ($b['status'] === 'cancelled' || !$c || (int)$b['id'] === (int)$sauf) ? null : $c[0];
+        $out[strtolower(finalyn_resa_uid($b))] = $v;
+        $out['rdv-' . (int)$b['id'] . '@finalyn.ch'] = $v;
+        // evenement cree par Google sans notre identifiant (voir finalyn_meet_creer)
+        if (!empty($b['meet_event'])) $out[strtolower($b['meet_event']) . '@google.com'] = $v;
+    }
+    return $out;
 }
 
 /** Debut et fin (timestamps) d'un creneau « YYYY-MM-DD » + « HH:MM », a l'heure de Zurich. */

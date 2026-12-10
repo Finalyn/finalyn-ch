@@ -67,6 +67,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try { finalyn_meet_supprimer($row); } catch (Throwable $e) { error_log('finalyn admin (meet): ' . $e->getMessage()); }
         }
         admin_flash_set('Rendez-vous annulé. Le client a reçu un e-mail pour en reprendre un.');
+    } elseif ($a === 'move_booking' && !empty($_POST['id'])) {
+        // Deplacer un rendez-vous : meme lien Meet, meme evenement (Google, agenda du client), l'ancien creneau se libere
+        require_once __DIR__ . '/../api/deplacement.php';
+        $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
+        if (!$row || $row['status'] !== 'confirmed') { admin_flash_set('Rendez-vous introuvable, annulé ou déjà fait.', true); admin_redirect($back); }
+        $date = trim((string)($_POST['date'] ?? ''));
+        $time = substr(trim((string)($_POST['time'] ?? '')), 0, 5);
+        if ($date === $row['slot_date'] && $time === $row['slot_time']) { admin_flash_set('C\'est déjà l\'heure de ce rendez-vous : rien n\'a changé.', true); admin_redirect($back); }
+        $avecR = finalyn_personne_demandee((string)($row['avec'] ?? ''));
+        if ($avecR === null) $avecR = '';
+        $dureeR = finalyn_resa_duree($row);
+        // l'equipe peut deplacer sur n'importe quelle heure a venir, sauf sur un autre rendez-vous
+        $refus = finalyn_creneau_refus($date, $time, $dureeR, $avecR, (int)$row['id'], false);
+        if ($refus) { admin_flash_set($refus[0] === 409 ? 'Ce créneau touche un autre rendez-vous : choisissez une autre heure.' : $refus[1], true); admin_redirect($back); }
+        // ce que le site aurait refuse (agenda occupe, jour ou creneau bloque) : on le signale sans bloquer
+        $ferme = finalyn_creneau_refus($date, $time, $dureeR, $avecR, (int)$row['id'], true);
+        appliquer_langue($pdo, $row);
+        $prevenir = !empty($_POST['envoyer']);
+        $signe = (string)($_POST['signe'] ?? '');
+        [$row, $avert] = finalyn_resa_deplacer($row, $date, $time, 'equipe', [
+            'prevenir' => $prevenir,
+            'note'     => (string)($_POST['note'] ?? ''),
+            'signe'    => isset(finalyn_personnes()[$signe]) ? $signe : '',
+            'copie'    => !empty($_POST['equipe']),
+        ]);
+        admin_flash_set('Rendez-vous déplacé au ' . fr_jour_court($date) . ' à ' . $time . '.'
+            . ($prevenir ? ' ' . $row['firstname'] . ' a reçu un e-mail avec la nouvelle heure et l\'invitation pour son agenda.' : ' Sans e-mail au client.')
+            . ($ferme && $ferme[0] === 409 ? ' À noter : ce créneau était fermé sur le site (agenda occupé, jour ou créneau bloqué).' : '')
+            . ($avert ? ' Attention : ' . $avert . ' L\'événement Google garde l\'ancienne heure, déplacez-le à la main.' : ''), (bool)$avert);
     } elseif ($a === 'done_booking' && !empty($_POST['id'])) {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='done' WHERE id=?")->execute([(int)$_POST['id']]);
@@ -285,6 +314,7 @@ flash_render();
           <td>
             <div class="adm-actions">
               <button class="btn" type="button" data-ouvrir="meet-<?= (int)$b['id'] ?>"><?= !empty($b['meet_envoye']) ? 'Renvoyer le Meet' : 'Envoyer le Meet' ?></button>
+              <button class="btn" type="button" data-ouvrir="deplacer-<?= (int)$b['id'] ?>">Déplacer</button>
               <button class="btn ghost" type="button" data-ouvrir="fait-<?= (int)$b['id'] ?>">Fait</button>
               <form method="post" onsubmit="return confirm('Annuler ce rendez-vous ? <?= h(addslashes($b['firstname'])) ?> recevra un e-mail pour en reprendre un.');"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="cancel_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>"><button class="btn danger" type="submit">Annuler</button></form>
             </div>
@@ -343,8 +373,60 @@ flash_render();
   </dialog>
 <?php endforeach; ?>
 
-<?php foreach (array_merge($upcoming, $aClore) as $b):
+<?php foreach ($upcoming as $b):
+  $bid = (int)$b['id'];
   $signeDefaut = isset($personnes[(string)$b['avec']]) ? (string)$b['avec'] : (string)(array_key_first($personnes) ?? ''); ?>
+  <dialog class="adm-dialog" id="deplacer-<?= $bid ?>" aria-labelledby="deplacer-<?= $bid ?>-titre">
+    <form method="post" class="adm-form" autocomplete="off">
+      <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="move_booking"><input type="hidden" name="id" value="<?= $bid ?>">
+      <div>
+        <h3 class="adm-dialog-titre" id="deplacer-<?= $bid ?>-titre">Déplacer le rendez-vous de <?= h($b['firstname'] . ' ' . $b['lastname']) ?></h3>
+        <p class="field-help"><?= h(resa_resume($b, $personnes, $avail)) ?></p>
+      </div>
+      <div class="adm-row2">
+        <div>
+          <label for="deplacer-<?= $bid ?>-date">Nouveau jour</label>
+          <input type="date" id="deplacer-<?= $bid ?>-date" name="date" value="<?= h($b['slot_date']) ?>" min="<?= h($todayStr) ?>" required>
+        </div>
+        <div>
+          <label for="deplacer-<?= $bid ?>-heure">Nouvelle heure</label>
+          <input type="time" id="deplacer-<?= $bid ?>-heure" name="time" value="<?= h($b['slot_time']) ?>" step="300" required>
+        </div>
+      </div>
+      <p class="field-help" style="margin-top:-8px">Heure suisse. N'importe quelle heure à venir, sauf sur un autre rendez-vous. Le lien de la visio ne change pas, l'événement Google se déplace, et l'ancien créneau se libère sur le site.</p>
+      <label class="adm-check"><input type="checkbox" name="envoyer" value="1" checked data-bascule="deplacer-<?= $bid ?>-mail"> Prévenir <?= h($b['firstname']) ?> par e-mail (nouvelle heure et invitation pour son agenda)</label>
+      <div class="adm-dialog-mail" id="deplacer-<?= $bid ?>-mail">
+        <?= choix_langue('deplacer-' . $bid . '-lang', $b) ?>
+        <?php if ($personnes): ?>
+        <div>
+          <label for="deplacer-<?= $bid ?>-signe">Signé par</label>
+          <select id="deplacer-<?= $bid ?>-signe" name="signe">
+            <?php foreach ($personnes as $slug => $prenom): $fi = finalyn_equipe_fiche($slug); ?>
+              <option value="<?= h($slug) ?>" <?= $slug === $signeDefaut ? 'selected' : '' ?>><?= h($fi['nom'] ?? $prenom) ?></option>
+            <?php endforeach; ?>
+            <option value="">L'équipe Finalyn, sans signature</option>
+          </select>
+        </div>
+        <?php endif; ?>
+        <div>
+          <label for="deplacer-<?= $bid ?>-note">Un mot personnel (facultatif)</label>
+          <textarea id="deplacer-<?= $bid ?>-note" name="note" rows="3" maxlength="2000" style="min-height:0"
+                    placeholder="Par exemple : un imprévu de mon côté, merci de votre compréhension."></textarea>
+          <p class="field-help">Ajouté tel quel dans l'e-mail, après l'annonce de la nouvelle heure.</p>
+        </div>
+      </div>
+      <label class="adm-check"><input type="checkbox" name="equipe" value="1" checked> Prévenir aussi l'équipe (avec l'invitation mise à jour)</label>
+      <div class="adm-actions">
+        <button class="btn dark" type="submit">Déplacer</button>
+        <button class="btn" type="submit" formaction="apercu.php" formtarget="_blank" name="apercu" value="deplace">Aperçu de l'e-mail</button>
+        <button class="btn" type="button" data-fermer>Fermer</button>
+      </div>
+    </form>
+  </dialog>
+<?php endforeach; ?>
+
+<?php foreach (array_merge($upcoming, $aClore) as $b):
+  $signeDefaut =isset($personnes[(string)$b['avec']]) ? (string)$b['avec'] : (string)(array_key_first($personnes) ?? ''); ?>
   <dialog class="adm-dialog" id="fait-<?= (int)$b['id'] ?>" aria-labelledby="fait-<?= (int)$b['id'] ?>-titre">
     <form method="post" class="adm-form" autocomplete="off">
       <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="m" value="<?= h($m) ?>"><input type="hidden" name="action" value="done_booking"><input type="hidden" name="id" value="<?= (int)$b['id'] ?>">

@@ -23,6 +23,19 @@ $duree = $avec !== '' ? FINALYN_DUREES_PERSO[0] : $dureeDefaut;
 $demandee = (int)($_GET['duree'] ?? 0);
 if ($avec !== '' && in_array($demandee, FINALYN_DUREES_PERSO, true)) $duree = $demandee;
 
+// Deplacement (&sauf=<id>&t=<jeton>, voir deplacer.php) : le rendez-vous qu'on deplace ne compte pas
+// (son creneau se libere) et garde sa duree
+$sauf = 0;
+if ((int)($_GET['sauf'] ?? 0) > 0 && is_string($_GET['t'] ?? null)) {
+    $q = finalyn_db()->prepare("SELECT id, token, duree FROM bookings WHERE id = ? AND status = 'confirmed'");
+    $q->execute([(int)$_GET['sauf']]);
+    $r = $q->fetch(PDO::FETCH_ASSOC);
+    if ($r && !empty($r['token']) && hash_equals((string)$r['token'], preg_replace('/[^a-f0-9]/', '', $_GET['t']))) {
+        $sauf = (int)$r['id'];
+        $duree = (int)$r['duree'] > 0 ? (int)$r['duree'] : $dureeDefaut;
+    }
+}
+
 $today = gmdate('Y-m-d');
 $blocked = [];
 $taken = []; // { 'YYYY-MM-DD' : ['HH:MM', ...] } heures indisponibles pour cette duree
@@ -33,7 +46,7 @@ try {
     $stmt->execute([$today]);
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $d) { $blocked[$d] = true; }
     // rendez-vous deja pris (lien d'une personne : les siens et ceux de toute l'equipe) et creneaux bloques a la main
-    $plages = array_merge(finalyn_reservations_plages($avec, $today, null, $dureeDefaut), finalyn_bloques_plages($today, null, $dureeDefaut));
+    $plages = array_merge(finalyn_reservations_plages($avec, $today, null, $dureeDefaut, $sauf), finalyn_bloques_plages($today, null, $dureeDefaut));
 } catch (Throwable $e) {
     error_log('finalyn availability: ' . $e->getMessage());
 }
@@ -44,7 +57,7 @@ $limite = $jour->modify('+190 days'); // le calendrier public va jusqu'a six moi
 
 // Agendas relies (admin > Calendrier > Agendas relies) : toute l'equipe, ou la personne du lien
 try {
-    $plages = array_merge($plages, finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp(), false, $avec)['plages']);
+    $plages = array_merge($plages, finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp(), false, $avec, $sauf)['plages']);
 } catch (Throwable $e) {
     error_log('finalyn availability (agendas): ' . $e->getMessage());
 }
@@ -74,6 +87,6 @@ echo json_encode([
     'days'     => $avail['days'],
     'slots'    => $avail['slots'],
     'duration' => $duree,
-    'durees'   => $avec !== '' ? FINALYN_DUREES_PERSO : [$dureeDefaut],
+    'durees'   => $sauf ? [$duree] : ($avec !== '' ? FINALYN_DUREES_PERSO : [$dureeDefaut]),
     'avec'     => $avec !== '' ? ['id' => $avec, 'nom' => finalyn_personnes()[$avec]] : null,
 ], JSON_UNESCAPED_UNICODE);

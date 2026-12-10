@@ -661,6 +661,8 @@ html.rdv-ouvert { overflow: hidden; }
 .rdv-retour svg { width: 14px; height: 14px; }
 .rdv-retour:hover { background: rgba(11, 11, 12, .11); }
 .rdv-recap { margin: 18px 52px 24px 0; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
+/* déplacer un rendez-vous : l'ancien créneau, sous le nouveau */
+.rdv-avant { margin: -14px 0 22px; font-size: 15px; line-height: 1.45; color: var(--muted); }
 .rdv-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .rdv-champ { display: grid; gap: 7px; margin-bottom: 15px; }
 .rdv-champ span { font-size: 13.5px; font-weight: 500; color: var(--text); }

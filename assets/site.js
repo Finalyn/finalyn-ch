@@ -78,6 +78,12 @@
     fait: "It's booked.", faitTexte: function (p, q) { return p + ', your call is confirmed for ' + q + ' (Zurich time).'; },
     faitNote: 'A confirmation e-mail is on its way. The video call link will follow shortly before.',
     ajouter: 'Add to my calendar',
+    depTitre: 'Move your call.',
+    depTexte: function (q) { return 'It is planned for ' + q + '. Pick a new time: the old one is freed as soon as you confirm.'; },
+    depAvant: function (q) { return 'Instead of ' + q + '.'; },
+    depConfirmer: 'Move to this time', depFait: "It's moved.",
+    depFaitTexte: function (p, q) { return (p ? p + ', your' : 'Your') + ' call is moved to ' + q + ' (Zurich time).'; },
+    depFaitNote: 'An e-mail with the new time is on its way, with the invitation to update your calendar.',
     echec: 'The booking did not go through. Please try again, or write to contact@finalyn.com.',
     reseau: 'No connection right now. Please try again in a moment.', a: ' at '
   } : {
@@ -94,6 +100,12 @@
     fait: "C'est réservé.", faitTexte: function (p, q) { return p + ', votre rendez-vous est confirmé pour le ' + q + ' (heure de Zurich).'; },
     faitNote: 'Un e-mail de confirmation vient de partir. Le lien de la visio suit peu avant le rendez-vous.',
     ajouter: 'Ajouter à mon agenda',
+    depTitre: 'Déplacez votre rendez-vous.',
+    depTexte: function (q) { return 'Il est prévu le ' + q + '. Choisissez un nouveau créneau : l\'ancien se libère dès que vous confirmez.'; },
+    depAvant: function (q) { return 'Au lieu du ' + q + '.'; },
+    depConfirmer: 'Déplacer à ce créneau', depFait: "C'est déplacé.",
+    depFaitTexte: function (p, q) { return (p ? p + ', votre' : 'Votre') + ' rendez-vous est déplacé au ' + q + ' (heure de Zurich).'; },
+    depFaitNote: 'Un e-mail avec la nouvelle heure vient de partir, avec l\'invitation pour mettre votre agenda à jour.',
     echec: "La réservation n'a pas abouti. Réessayez, ou écrivez-nous à contact@finalyn.com.",
     reseau: 'Connexion impossible pour le moment. Réessayez dans un instant.', a: ' à '
   };
@@ -105,6 +117,11 @@
   var avec = '';
   try { avec = (new URLSearchParams(location.search).get('avec') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60); } catch (e) {}
   var avecNom = avec ? majuscule(avec.replace(/-/g, ' ')) : '';   // remplacé par le prénom exact dès la réponse du serveur
+  var avecPage = avec;
+  // Déplacer un rendez-vous : la page « Gérer mon rendez-vous » (api/gerer.php) mène ici avec ?deplacer=<id>&t=<jeton>.
+  // La fenêtre garde la personne et la durée du rendez-vous, son créneau actuel ne compte pas (api/availability.php
+  // avec &sauf=), et le nouveau créneau s'enregistre par api/deplacer.php, sans redemander les coordonnées.
+  var deplacement = null, erreurDeplacement = '';
   var PHOTOS = { jack: 'assets/equipe/jack-guisolan.webp', tania: 'assets/equipe/tania-monla.jpg' };
   // Sur le lien d'une personne, ce n'est plus le premier appel : le client choisit 30 min ou 1 h (book.php accepte ces deux)
   var DUREES = [30, 60], duree = 30;
@@ -121,6 +138,7 @@
     (enfants || []).forEach(function (c) { if (c) n.appendChild(c); });
     return n;
   }
+  function dateDe(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function longue(d) { return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(d); }
@@ -139,7 +157,8 @@
   }
   function heuresLibres(d) {
     var prises = dispo.taken[ymd(d)] || [];
-    return dispo.slots.filter(function (h) { return prises.indexOf(h) === -1 && instantZurich(d, h) > Date.now() + DELAI; });
+    var actuelle = deplacement && deplacement.date === ymd(d) ? deplacement.time : '';
+    return dispo.slots.filter(function (h) { return prises.indexOf(h) === -1 && h !== actuelle && instantZurich(d, h) > Date.now() + DELAI; });
   }
   function jourOuvert(d) {
     var iso = d.getDay() === 0 ? 7 : d.getDay();
@@ -153,7 +172,10 @@
     var url = API + 'availability.php';
     var opts = { headers: { Accept: 'application/json' }, cache: 'no-store' };
     var pour = duree;
-    charge = fetch(url + (avec ? '?avec=' + encodeURIComponent(avec) + '&duree=' + duree : ''), opts)
+    var q = [];
+    if (avec) q.push('avec=' + encodeURIComponent(avec), 'duree=' + duree);
+    if (deplacement) q.push('sauf=' + deplacement.id, 't=' + deplacement.t);
+    charge = fetch(url + (q.length ? '?' + q.join('&') : ''), opts)
       .then(function (r) {
         if (r.status === 404 && avec) {   // personne de ce nom : on propose le calendrier de toute l'équipe
           avec = ''; avecNom = ''; enTete();
@@ -192,12 +214,17 @@
     v.innerHTML = '';
     photos.forEach(function (src) { v.appendChild(el('img', { src: racine + src, alt: '', width: 38, height: 38 })); });
     v.style.display = photos.length ? '' : 'none';
+    var dep = deplacement && !deplacement.fini ? deplacement : null;
     boite.querySelector('.rdv-sur').textContent = avec ? T.surAvec(avecNom) : T.sur;
-    boite.querySelector('.rdv-titre').textContent = avec ? T.titreAvec : T.titre;
-    boite.querySelector('.rdv-texte').style.display = avec ? 'none' : '';      // « Sans engagement » : seulement le premier appel
-    boite.querySelector('.rdv-details li').style.display = avec ? 'none' : ''; // la durée : le choix 30 min / 1 h la montre
+    boite.querySelector('.rdv-titre').textContent = dep ? T.depTitre : avec ? T.titreAvec : T.titre;
+    var texte = boite.querySelector('.rdv-texte');
+    texte.textContent = dep ? T.depTexte(longue(dateDe(dep.date)) + T.a + dep.time) : T.texte;
+    texte.style.display = avec && !dep ? 'none' : '';      // « Sans engagement » : seulement le premier appel
+    var dureeLi = boite.querySelector('.rdv-details li');
+    dureeLi.lastChild.textContent = dep ? dureeTxt(duree) : T.duree;
+    dureeLi.style.display = avec && !dep ? 'none' : '';    // la durée : le choix 30 min / 1 h la montre
     var choixDuree = boite.querySelector('.rdv-durees');
-    choixDuree.hidden = !avec;
+    choixDuree.hidden = !avec || !!dep;                    // un rendez-vous déplacé garde sa durée
     choixDuree.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', +b.getAttribute('data-duree') === duree ? 'true' : 'false'); });
   }
 
@@ -248,6 +275,7 @@
     var formulaire = el('form', { 'class': 'rdv-etape rdv-form', hidden: '' }, [
       el('button', { type: 'button', 'class': 'rdv-retour', html: ICONES.gauche + '<span></span>' }),
       el('p', { 'class': 'rdv-recap' }),
+      el('p', { 'class': 'rdv-avant', hidden: '' }),
       el('div', { 'class': 'rdv-duo' }, [champ('firstname', T.prenom, 'text', 'given-name'), champ('lastname', T.nom, 'text', 'family-name')]),
       champ('email', T.email, 'email', 'email'),
       champ('company', T.societe, 'text', 'organization'),
@@ -347,11 +375,21 @@
 
   function choisirHeure(h) {
     heureChoisie = h;
-    boite.querySelector('.rdv-recap').textContent = majuscule(longue(jourChoisi)) + ' · ' + h + ' · ' + (avec ? dureeTxt(duree) : T.duree);
+    var dep = deplacement && !deplacement.fini ? deplacement : null;
+    boite.querySelector('.rdv-recap').textContent = majuscule(longue(jourChoisi)) + ' · ' + h + ' · ' + (avec || dep ? dureeTxt(duree) : T.duree);
+    var avant = boite.querySelector('.rdv-avant');
+    avant.hidden = !dep;
+    if (dep) avant.textContent = T.depAvant(longue(dateDe(dep.date)) + T.a + dep.time);
+    // déplacer : les coordonnées sont déjà connues, on ne les redemande pas
+    var f = boite.querySelector('.rdv-form');
+    f.querySelectorAll('.rdv-duo, .rdv-form > .rdv-champ, .rdv-note').forEach(function (n) { n.style.display = dep ? 'none' : ''; });
+    f.querySelectorAll('input').forEach(function (i) { i.disabled = !!dep; });
+    var valider = f.querySelector('.rdv-valider');
+    valider.textContent = dep ? T.depConfirmer : T.confirmer;
     boite.querySelector('.rdv-erreur').hidden = true;
     etape('form');
-    var prenom = boite.querySelector('input[name="firstname"]');
-    setTimeout(function () { prenom.focus(); }, 60);
+    var cible = dep ? valider : f.querySelector('input[name="firstname"]');
+    setTimeout(function () { cible.focus(); }, 60);
   }
 
   function envoyer(e) {
@@ -360,21 +398,28 @@
     var v = function (n) { return f.querySelector('[name="' + n + '"]').value.trim(); };
     var bouton = f.querySelector('.rdv-valider');
     var erreur = f.querySelector('.rdv-erreur');
+    var dep = deplacement && !deplacement.fini ? deplacement : null;
+    var etiquette = dep ? T.depConfirmer : T.confirmer;
     erreur.hidden = true;
     bouton.disabled = true; bouton.textContent = T.envoi;
-    fetch(API + 'book.php', {
+    fetch(API + (dep ? 'deplacer.php' : 'book.php'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email'), company: v('company'),
+      body: JSON.stringify(dep ? { id: dep.id, t: dep.t, date: ymd(jourChoisi), time: heureChoisie } : {
+        firstname: v('firstname'), lastname: v('lastname'), email: v('email'), company: v('company'),
         date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr', avec: avec, duree: avec ? duree : undefined })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, statut: r.status, d: d }; });
     }).then(function (r) {
-      bouton.disabled = false; bouton.textContent = T.confirmer;
+      bouton.disabled = false; bouton.textContent = etiquette;
       if (r.ok && r.d && r.d.ok) {
         // l'heure est prise : on la retire pour la suite
         (dispo.taken[ymd(jourChoisi)] = dispo.taken[ymd(jourChoisi)] || []).push(heureChoisie);
-        boite.querySelector('.rdv-fait-texte').textContent = T.faitTexte(v('firstname'), longue(jourChoisi) + T.a + heureChoisie);
+        var quand = longue(jourChoisi) + T.a + heureChoisie;
+        boite.querySelector('.rdv-fait .rdv-etape-titre').textContent = dep ? T.depFait : T.fait;
+        boite.querySelector('.rdv-fait-texte').textContent = dep ? T.depFaitTexte(dep.prenom, quand) : T.faitTexte(v('firstname'), quand);
+        boite.querySelector('.rdv-fait-note').textContent = dep ? T.depFaitNote : T.faitNote;
+        if (dep) dep.fini = true;   // à la fermeture, la fenêtre redevient celle d'une nouvelle réservation
         var ajouter = boite.querySelector('.rdv-ajouter');
         var lienIcs = r.d.ics && /^https:\/\/finalyn\.ch\//.test(r.d.ics) ? r.d.ics : '';
         ajouter.href = lienIcs || '#';
@@ -391,7 +436,7 @@
         erreur.hidden = false;
       }
     }).catch(function () {
-      bouton.disabled = false; bouton.textContent = T.confirmer;
+      bouton.disabled = false; bouton.textContent = etiquette;
       erreur.textContent = T.reseau;
       erreur.hidden = false;
     });
@@ -405,8 +450,10 @@
     var auj = new Date();
     vue = new Date(auj.getFullYear(), auj.getMonth(), 1);
     boite.querySelector('.rdv-creneaux').classList.remove('est-ouvert');
-    boite.querySelector('.rdv-creneaux-titre').textContent = T.aide;
+    boite.querySelector('.rdv-creneaux-titre').textContent = erreurDeplacement || T.aide;
+    erreurDeplacement = '';
     boite.querySelector('.rdv-heures').innerHTML = '';
+    enTete();
     etape('choix');
     dessinerMois();
     document.documentElement.classList.add('rdv-ouvert');
@@ -424,6 +471,12 @@
   function fermer() { if (boite && boite.open) boite.close(); }
   function apresFermeture() {
     document.documentElement.classList.remove('rdv-ouvert');
+    if (deplacement && deplacement.fini) {   // rendez-vous déplacé : retour à la prise de rendez-vous de la page
+      deplacement = null;
+      avec = avecPage; avecNom = avec ? majuscule(avec.replace(/-/g, ' ')) : ''; duree = DUREES[0];
+      charge = null;
+      enTete();
+    }
     if (location.hash === '#rdv') history.replaceState(null, '', location.pathname + location.search);
     if (dernierFocus && dernierFocus.focus) dernierFocus.focus();
   }
@@ -501,5 +554,30 @@
   });
   function depuisAdresse() { if (location.hash === '#rdv') ouvrir(); }
   window.addEventListener('hashchange', depuisAdresse);
-  depuisAdresse();
+
+  var depId = '', depT = '';
+  try {
+    var sp = new URLSearchParams(location.search);
+    depId = (sp.get('deplacer') || '').replace(/\D/g, '').slice(0, 12);
+    depT = (sp.get('t') || '').toLowerCase().replace(/[^a-f0-9]/g, '').slice(0, 64);
+  } catch (e) {}
+  if (depId && depT) {
+    // le jeton ne reste pas dans l'adresse (historique, partage)
+    try { history.replaceState(null, '', location.pathname + '#rdv'); } catch (e) {}
+    fetch(API + 'deplacer.php?id=' + depId + '&t=' + depT, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) {
+        if (r.ok && r.d && r.d.ok) {
+          deplacement = { id: +depId, t: depT, date: r.d.date, time: r.d.time, prenom: r.d.firstname || '' };
+          avec = r.d.avec || ''; avecNom = r.d.avec_nom || ''; duree = +r.d.duree || DUREES[0];
+          charge = null;
+        } else {
+          erreurDeplacement = (r.d && r.d.error) || T.echec;
+        }
+        ouvrir();
+      })
+      .catch(function () { erreurDeplacement = T.reseau; ouvrir(); });
+  } else {
+    depuisAdresse();
+  }
 })();

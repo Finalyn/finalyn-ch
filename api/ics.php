@@ -18,11 +18,7 @@ if (!$row || empty($row['token']) || !hash_equals((string)$row['token'], $t)) {
     http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); exit('Rendez-vous introuvable.');
 }
 
-$organizer = finalyn_contact_email();
-$duration = (int)($row['duree'] ?? 0) > 0 ? (int)$row['duree'] : max(15, (int)(finalyn_avail()['duration'] ?? 30));
-
-$ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer,
-    ($row['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '', (string)($row['meet'] ?? ''));
+$ics = finalyn_resa_ics($row);
 if ($ics === '') { http_response_code(500); header('Content-Type: text/plain; charset=utf-8'); exit('Erreur de generation.'); }
 
 header('Content-Type: text/calendar; charset=utf-8; method=REQUEST');

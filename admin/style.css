@@ -135,7 +135,7 @@ button.btn:hover, .btn:hover { background: #e7e7ea; }
 /* ---- Formulaires ---- */
 .adm-form { display: grid; gap: 16px; max-width: 680px; }
 .adm-form label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
-.adm-form input[type=text], .adm-form input[type=email], .adm-form input[type=number], .adm-form input[type=date], .adm-form textarea, .adm-form select,
+.adm-form input[type=text], .adm-form input[type=email], .adm-form input[type=number], .adm-form input[type=date], .adm-form input[type=time], .adm-form textarea, .adm-form select,
 .adm-inline-form input[type=date], .adm-inline-form input[type=text], .adm-inline-form select {
   width: 100%; min-height: 46px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; font-size: 15px; font-family: inherit;
   background: var(--soft); color: var(--ink); }

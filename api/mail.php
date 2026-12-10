@@ -469,7 +469,7 @@ function finalyn_booking_mail($type, $b, $opts = []) {
         $date = (string)($b['slot_date'] ?? '');
         $time = (string)($b['slot_time'] ?? '');
         // l'invitation jointe garde l'identifiant de la premiere : elle met a jour le rendez-vous deja dans l'agenda
-        $ics = finalyn_build_ics($first, (string)($b['lastname'] ?? ''), $b['email'], $date, $time, $min, finalyn_contact_email(), $lang, $avecNom, $lien) ?: null;
+        $ics = finalyn_build_ics($first, (string)($b['lastname'] ?? ''), $b['email'], $date, $time, $min, finalyn_contact_email(), $lang, $avecNom, $lien, finalyn_resa_uid($b)) ?: null;
         $icsUrl = !empty($b['token']) && !empty($b['id']) ? 'https://finalyn.ch/api/ics.php?id=' . (int)$b['id'] . '&t=' . $b['token'] : '';
         [$sigHtml, $sigTxt] = finalyn_email_signature((string)($opts['signe'] ?? $avec), $lang);
         $lienHtml = '<a href="' . htmlspecialchars($lien) . '" style="color:#0b0b0c;text-decoration:underline;">' . htmlspecialchars(finalyn_meet_court($lien)) . '</a>';
@@ -509,6 +509,90 @@ function finalyn_booking_mail($type, $b, $opts = []) {
             $btns = [['label' => 'Rejoindre la visio', 'url' => $lien, 'primary' => true]];
             if ($icsUrl !== '') $btns[] = ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => false];
         }
+    } elseif ($type === 'deplace') {
+        // Rendez-vous deplace, par le client ('par' => 'client') ou par nous ('par' => 'equipe').
+        // L'invitation jointe garde l'identifiant du rendez-vous : elle le deplace dans l'agenda du client.
+        require_once __DIR__ . '/agendas.php';
+        $parNous = ($opts['par'] ?? 'client') === 'equipe';
+        $avecNom = finalyn_personnes()[$avec] ?? '';
+        $min = (int)($b['duree'] ?? 0);
+        if ($min < 1) $min = function_exists('finalyn_avail') ? max(15, (int)(finalyn_avail()['duration'] ?? 30)) : 30;
+        $date = (string)($b['slot_date'] ?? '');
+        $time = (string)($b['slot_time'] ?? '');
+        $avant = (array)($opts['avant'] ?? []);
+        $quandAvant = !empty($avant['date']) ? trim(finalyn_date_longue($avant['date'], $lang) . ($en ? ' at ' : ' à ') . ($avant['time'] ?? '')) : '';
+        $ics = finalyn_resa_ics($b) ?: null;
+        $icsUrl = finalyn_resa_lien($b, 'ics');
+        $gerer = finalyn_resa_lien($b, 'gerer');
+        $lien = (string)($b['meet'] ?? '');
+        $sigTxt = '';
+        if ($parNous) {
+            [$sigHtml, $sigTxt] = finalyn_email_signature((string)($opts['signe'] ?? $avec), $lang);
+        }
+        $note = trim(str_replace("\r", '', mb_substr((string)($opts['note'] ?? ''), 0, 2000)));
+        $noteHtml = '';
+        foreach ($note !== '' && $parNous ? preg_split("/\n\s*\n/", $note) : [] as $bloc) {
+            if (trim($bloc) !== '') $noteHtml .= finalyn_email_p(nl2br(htmlspecialchars(trim($bloc)), false));
+        }
+        $noteTxt = $noteHtml !== '' ? $note . "\n\n" : '';
+        $fort = function ($s) { return '<strong style="color:#0b0b0c;font-weight:600;">' . htmlspecialchars($s) . '</strong>'; };
+        $gris = function ($s) { return ' <span style="color:#96969d;font-weight:400;">' . $s . '</span>'; };
+        $jour = finalyn_date_longue($date, $lang);
+        $lienHtml = $lien !== '' ? '<a href="' . htmlspecialchars($lien) . '" style="color:#0b0b0c;text-decoration:underline;">' . htmlspecialchars(finalyn_meet_court($lien)) . '</a>' : '';
+        if ($en) {
+            $subj = $parNous ? 'Your call has been moved · Finalyn' : 'Your call is moved · Finalyn';
+            $titre = $parNous ? ['Your call', 'has been moved.'] : ['Your call', 'is moved.'];
+            $intro = $parNous
+                ? 'We have had to move our call' . ($quandAvant !== '' ? ' planned for ' . $quandAvant : '') . '. It now takes place on ' . $quand . ' (Swiss time).'
+                : 'All set: your call' . ($quandAvant !== '' ? ' of ' . $quandAvant : '') . ' is moved to ' . $quand . ' (Swiss time).';
+            $introHtml = $parNous
+                ? 'We have had to move our call' . ($quandAvant !== '' ? ' planned for ' . htmlspecialchars($quandAvant) : '') . '. It now takes place on ' . $fort($quand) . ' (Swiss time).'
+                : 'All set: your call' . ($quandAvant !== '' ? ' of ' . htmlspecialchars($quandAvant) : '') . ' is moved to ' . $fort($quand) . ' (Swiss time).';
+            $fin = 'The attached invitation moves the call in your calendar. '
+                . ($parNous ? 'If this new time does not suit you, pick another one or cancel with the link below. Our apologies for the change.'
+                            : 'Need to change it again? Use the link below.');
+            $details = array_merge([
+                ['Date', htmlspecialchars($jour)],
+                ['Time', htmlspecialchars($time) . $gris('(Swiss time), ' . htmlspecialchars(finalyn_duree_txt($min)))],
+            ], $avecNom !== '' ? [['With', htmlspecialchars($avecNom)]] : [], $lienHtml !== '' ? [['Video call', $lienHtml]] : []);
+            $text = 'Hello ' . $first . ",\n\n" . $intro . "\n\n" . $noteTxt
+                . 'Duration: ' . finalyn_duree_txt($min) . "\n" . ($avecNom !== '' ? 'With: ' . $avecNom . "\n" : '')
+                . ($lien !== '' ? 'Join the call: ' . $lien . "\n" : '')
+                . "\n" . $fin . "\n" . 'Reschedule or cancel: ' . $gerer
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+            $btns = $lien !== '' ? [['label' => 'Join the call', 'url' => $lien, 'primary' => true], ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => false]]
+                                 : [['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => true]];
+            $btns[] = ['label' => 'Reschedule or cancel', 'url' => $gerer, 'primary' => false];
+        } else {
+            $subj = $parNous ? 'Votre rendez-vous a été déplacé · Finalyn' : 'Votre rendez-vous est déplacé · Finalyn';
+            $titre = $parNous ? ['Votre rendez-vous', 'a été déplacé.'] : ['Votre rendez-vous', 'est déplacé.'];
+            $intro = $parNous
+                ? 'Nous avons dû déplacer notre rendez-vous' . ($quandAvant !== '' ? ' prévu le ' . $quandAvant : '') . '. Il aura lieu le ' . $quand . ' (heure suisse).'
+                : 'C\'est noté : votre rendez-vous' . ($quandAvant !== '' ? ' du ' . $quandAvant : '') . ' est déplacé au ' . $quand . ' (heure suisse).';
+            $introHtml = $parNous
+                ? 'Nous avons dû déplacer notre rendez-vous' . ($quandAvant !== '' ? ' prévu le ' . htmlspecialchars($quandAvant) : '') . '. Il aura lieu le ' . $fort($quand) . ' (heure suisse).'
+                : 'C\'est noté : votre rendez-vous' . ($quandAvant !== '' ? ' du ' . htmlspecialchars($quandAvant) : '') . ' est déplacé au ' . $fort($quand) . ' (heure suisse).';
+            $fin = 'L\'invitation jointe déplace le rendez-vous dans votre agenda. '
+                . ($parNous ? 'Si ce nouveau créneau ne vous convient pas, choisissez-en un autre ou annulez avec le lien ci-dessous. Toutes nos excuses pour ce changement.'
+                            : 'Besoin de le changer encore ? Utilisez le lien ci-dessous.');
+            $details = array_merge([
+                ['Date', htmlspecialchars($jour)],
+                ['Heure', htmlspecialchars($time) . $gris('(heure suisse), ' . htmlspecialchars(finalyn_duree_txt($min)))],
+            ], $avecNom !== '' ? [['Avec', htmlspecialchars($avecNom)]] : [], $lienHtml !== '' ? [['Visio', $lienHtml]] : []);
+            $text = 'Bonjour ' . $first . ",\n\n" . $intro . "\n\n" . $noteTxt
+                . 'Durée : ' . finalyn_duree_txt($min) . "\n" . ($avecNom !== '' ? 'Avec : ' . $avecNom . "\n" : '')
+                . ($lien !== '' ? 'Rejoindre la visio : ' . $lien . "\n" : '')
+                . "\n" . $fin . "\n" . 'Déplacer ou annuler : ' . $gerer
+                . ($sigTxt !== '' ? "\n\n" . $sigTxt : $sign);
+            $btns = $lien !== '' ? [['label' => 'Rejoindre la visio', 'url' => $lien, 'primary' => true], ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => false]]
+                                 : [['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true]];
+            $btns[] = ['label' => 'Déplacer ou annuler', 'url' => $gerer, 'primary' => false];
+        }
+        $par = finalyn_email_p(($en ? 'Hello ' : 'Bonjour ') . $f . ',')
+            . finalyn_email_p($introHtml)
+            . $noteHtml
+            . finalyn_email_details($details)
+            . finalyn_email_p(htmlspecialchars($fin), true);
     } else {
         return null;
     }
@@ -576,11 +660,42 @@ function finalyn_ics_uid($date, $time, $email) {
 }
 
 /**
- * Genere l'invitation .ics (METHOD:REQUEST) pour un rendez-vous. Compatible Apple, Outlook, Google, etc.
- * $meet : lien de la visio. Avec un lien, l'invitation porte un numero de version plus grand : renvoyee,
- * elle met a jour le rendez-vous deja enregistre dans l'agenda du client (meme identifiant).
+ * Identifiant fixe d'un rendez-vous dans les agendas : celui enregistre (garde au premier deplacement),
+ * sinon celui calcule sur le creneau d'origine. Un rendez-vous deplace garde ainsi le meme evenement.
  */
-function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr', $avecNom = '', $meet = '') {
+function finalyn_resa_uid(array $b) {
+    $uid = (string)($b['ics_uid'] ?? '');
+    if ($uid !== '') return $uid;
+    return finalyn_ics_uid((string)($b['slot_date'] ?? ''), (string)($b['slot_time'] ?? ''), (string)($b['email'] ?? ''));
+}
+
+/**
+ * Liens prives d'un rendez-vous (acces par jeton) : 'gerer' (page du client pour deplacer ou annuler),
+ * 'ics' (invitation a ajouter a l'agenda). '' sans jeton.
+ */
+function finalyn_resa_lien(array $b, $quoi) {
+    if (empty($b['id']) || empty($b['token'])) return '';
+    $q = '?id=' . (int)$b['id'] . '&t=' . rawurlencode((string)$b['token']);
+    return $quoi === 'ics' ? 'https://finalyn.ch/api/ics.php' . $q : 'https://finalyn.ch/api/gerer.php' . $q;
+}
+
+/** L'invitation .ics d'un rendez-vous enregistre (son identifiant fixe, sa duree, sa langue, son lien de visio). */
+function finalyn_resa_ics(array $b) {
+    require_once __DIR__ . '/agendas.php';
+    $min = (int)($b['duree'] ?? 0);
+    if ($min < 1) $min = function_exists('finalyn_avail') ? max(15, (int)(finalyn_avail()['duration'] ?? 30)) : 30;
+    return finalyn_build_ics((string)$b['firstname'], (string)$b['lastname'], (string)$b['email'], (string)$b['slot_date'], (string)$b['slot_time'],
+        $min, finalyn_contact_email(), ($b['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($b['avec'] ?? '')] ?? '',
+        (string)($b['meet'] ?? ''), finalyn_resa_uid($b));
+}
+
+/**
+ * Genere l'invitation .ics (METHOD:REQUEST) pour un rendez-vous. Compatible Apple, Outlook, Google, etc.
+ * $meet : lien de la visio. $uid : identifiant fixe du rendez-vous (finalyn_resa_uid), sinon celui du creneau.
+ * Chaque invitation porte un numero de version plus grand que la precedente : renvoyee (lien de visio,
+ * deplacement), elle met a jour le rendez-vous deja enregistre dans l'agenda du client (meme identifiant).
+ */
+function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang = 'fr', $avecNom = '', $meet = '', $uid = '') {
     try {
         $tz = new DateTimeZone('Europe/Zurich'); $utc = new DateTimeZone('UTC');
         $start = new DateTime($date . ' ' . $time . ':00', $tz);
@@ -604,10 +719,11 @@ function finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duratio
             . ($meet !== '' ? 'Rejoindre la visio : ' . $meet : 'Le lien de connexion vous sera envoyé avant le rendez-vous.');
         $lieu = $meet !== '' ? $meet : 'Visioconférence';
     }
-    $uid = finalyn_ics_uid($date, $time, $email);
+    if ((string)$uid === '') $uid = finalyn_ics_uid($date, $time, $email);
     $org = filter_var($organizer, FILTER_VALIDATE_EMAIL) ? "ORGANIZER;CN=Finalyn:mailto:" . $organizer . "\r\n" : '';
-    // version : 0 sans lien ; avec un lien, les minutes depuis 2026 (toujours plus grand que l'envoi precedent)
-    $seq = $meet !== '' ? max(1, intdiv(time() - 1767225600, 60)) : 0;
+    // version : les secondes depuis 2026, toujours plus grand que l'envoi precedent (meme deux changements dans la
+    // meme minute ; et plus grand que les anciennes versions, comptees en minutes)
+    $seq = max(1, time() - 1767225600);
     return "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Finalyn//Audit//FR\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\n"
         . "UID:" . $uid . "\r\n"
         . "SEQUENCE:" . $seq . "\r\n"

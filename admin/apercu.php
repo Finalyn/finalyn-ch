@@ -29,6 +29,18 @@ if (($_POST['apercu'] ?? '') === 'meet') {
         $exemple = true;
     }
     $m = finalyn_booking_mail('meet', $b);
+} elseif (($_POST['apercu'] ?? '') === 'deplace') {
+    // la nouvelle heure saisie dans la fenetre « Déplacer » (rien n'est enregistre)
+    $avant = ['date' => $b['slot_date'], 'time' => $b['slot_time']];
+    $b['ics_uid'] = finalyn_resa_uid($b);
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['date'] ?? ''))) $b['slot_date'] = $_POST['date'];
+    if (preg_match('/^\d{2}:\d{2}/', (string)($_POST['time'] ?? ''))) $b['slot_time'] = substr($_POST['time'], 0, 5);
+    $signe = (string)($_POST['signe'] ?? '');
+    $m = finalyn_booking_mail('deplace', $b, [
+        'avant' => $avant, 'par' => 'equipe',
+        'note'  => (string)($_POST['note'] ?? ''),
+        'signe' => isset(finalyn_personnes()[$signe]) ? $signe : '',
+    ]);
 } else {
     $signe = (string)($_POST['signe'] ?? '');
     $m = finalyn_booking_mail('done', $b, [

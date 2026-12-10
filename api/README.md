@@ -58,7 +58,7 @@ réservations, 30 dernières conversations, stats site & blog.
 Modules :
 - **Réservations** : le calendrier du site enregistre les RDV (via `api/book.php`) et envoie
   **deux e-mails** : une notification à `notify_email` (vous) et une **confirmation au client**.
-  L'expéditeur est `from_email` (doit appartenir à votre domaine). L'admin peut annuler/marquer
+  L'expéditeur est `from_email` (doit appartenir à votre domaine). L'admin peut annuler, déplacer, marquer
   fait + bloquer des jours/créneaux.
   Les jours bloqués/complets sont grisés sur le calendrier public (via `api/availability.php`).
 - **Liens de rendez-vous** : `finalyn.ch/rdv` est le lien commun (une heure n'est proposée que si
@@ -68,6 +68,20 @@ Modules :
   rendez-vous, et `book.php` enregistre `avec` dans la réservation. Sur ce lien, le client choisit 30 min ou 1 h
   (`&duree=60`, colonne `duree`) ; les chevauchements se calculent sur les vraies heures de début et de fin. Une réservation commune bloque
   tout le monde ; celle d'une personne bloque cette personne et le lien commun.
+- **Déplacer ou annuler** (depuis le 10 déc. 2026) : le lien « Déplacer ou annuler » des e-mails ouvre
+  `api/gerer.php` (l'ancienne adresse `api/cancel.php` y mène aussi). Ouvrir la page ne change rien :
+  l'annulation se fait au clic sur le bouton (POST), pour que les messageries qui ouvrent les liens toutes
+  seules n'annulent plus rien. « Déplacer le rendez-vous » ouvre le calendrier du site en mode déplacer
+  (`/?deplacer=<id>&t=<jeton>`, lu par `assets/site.js`) : `availability.php?sauf=<id>&t=<jeton>` libère le
+  créneau actuel, `deplacer.php` enregistre le nouveau, avec les mêmes règles qu'une réservation.
+  L'équipe déplace depuis l'admin (bouton « Déplacer » : n'importe quelle heure à venir, sauf sur un
+  autre rendez-vous). Dans les deux cas (`deplacement.php`) : même lien Meet, l'événement Google est
+  déplacé (PATCH, sans e-mail de Google), le client reçoit l'e-mail « déplacé » avec l'invitation, et
+  l'équipe une copie. Le rendez-vous garde son identifiant d'agenda (colonne `ics_uid`, l'UID d'origine) :
+  l'invitation remplace l'ancienne dans l'agenda du client au lieu d'en ajouter une. Les copies de nos
+  rendez-vous dans les agendas reliés (même UID, ou `rdv-<id>@finalyn.ch`, ou `<événement>@google.com`)
+  ne bloquent rien quand elles sont périmées (annulé, ou déplacé depuis) : l'ancien créneau se libère
+  tout de suite, sans attendre la relecture de l'agenda.
 - **Agendas reliés** : relus au plus toutes les minutes (`FINALYN_AGENDA_TTL` dans `agendas.php`),
   le reste du délai vient du service d'agenda lui-même (Google, iCloud...).
 - **Google Meet** (`google.php`, admin Calendrier > « Google Meet ») : chaque réservation reçoit son

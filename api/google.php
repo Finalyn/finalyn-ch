@@ -313,7 +313,7 @@ function finalyn_meet_creer(array $b, $essai = false) {
         'guestsCanInviteOthers' => false,
         'guestsCanModify'       => false,
         // meme identifiant que l'invitation du site : un client sous Google Agenda ne voit pas le rendez-vous en double
-        'iCalUID'               => finalyn_ics_uid($b['slot_date'], $b['slot_time'], $b['email']),
+        'iCalUID'               => finalyn_resa_uid($b),
         'conferenceData'        => ['createRequest' => [
             'requestId' => 'finalyn-' . (int)($b['id'] ?? 0) . '-' . bin2hex(random_bytes(6)),
             'conferenceSolutionKey' => ['type' => 'hangoutsMeet'],
@@ -367,6 +367,30 @@ function finalyn_meet_supprimer(array $b) {
     $url = finalyn_google_urls()['api'] . '/calendar/v3/calendars/primary/events/' . rawurlencode((string)$b['meet_event']) . '?sendUpdates=none';
     [$http] = finalyn_google_http('DELETE', $url, null, $jeton);
     return $http === 204 || $http === 200 || $http === 404 || $http === 410;
+}
+
+/**
+ * Met l'evenement Google d'un rendez-vous deplace a sa nouvelle heure ($b = la ligne deja mise a jour).
+ * Le lien Meet reste le meme. Google n'ecrit a personne (sendUpdates=none) : c'est notre e-mail qui previent.
+ * Retourne [true, null], [false, message], ou [null, null] s'il n'y a pas d'evenement Google.
+ */
+function finalyn_meet_deplacer(array $b) {
+    if (empty($b['meet_event']) || empty($b['meet_compte'])) return [null, null];
+    [$jeton, $err] = finalyn_google_jeton((string)$b['meet_compte']);
+    if (!$jeton) return [false, $err];
+    try {
+        $tz = new DateTimeZone(FINALYN_GOOGLE_TZ);
+        $debut = new DateTime($b['slot_date'] . ' ' . $b['slot_time'] . ':00', $tz);
+        $fin = (clone $debut)->modify('+' . finalyn_resa_duree($b) . ' minutes');
+    } catch (Throwable $e) { return [false, 'Créneau invalide.']; }
+    $url = finalyn_google_urls()['api'] . '/calendar/v3/calendars/primary/events/' . rawurlencode((string)$b['meet_event']) . '?sendUpdates=none';
+    [$http, $j] = finalyn_google_http('PATCH', $url, [
+        'start' => ['dateTime' => $debut->format('Y-m-d\TH:i:s'), 'timeZone' => FINALYN_GOOGLE_TZ],
+        'end'   => ['dateTime' => $fin->format('Y-m-d\TH:i:s'), 'timeZone' => FINALYN_GOOGLE_TZ],
+    ], $jeton);
+    if ($http === 200) return [true, null];
+    $msg = (string)($j['error']['message'] ?? '');
+    return [false, 'Google n\'a pas déplacé l\'événement' . ($msg !== '' ? ' (' . $msg . ')' : ($http ? ' (code ' . $http . ')' : ', serveur injoignable')) . '.'];
 }
 
 /**

@@ -119,6 +119,12 @@ function finalyn_db() {
     foreach (['meet' => 'TEXT', 'meet_event' => 'TEXT', 'meet_compte' => 'TEXT', 'meet_envoye' => 'TEXT'] as $col => $type) {
         if (!in_array($col, $bcols, true)) $pdo->exec("ALTER TABLE bookings ADD COLUMN $col $type");
     }
+    // Migration : deplacement. ics_uid = identifiant fixe du rendez-vous dans les agendas (garde au premier
+    // deplacement, pour que l'agenda du client deplace l'evenement au lieu d'en ajouter un) ;
+    // deplace_le = dernier deplacement (UTC)
+    foreach (['ics_uid' => 'TEXT', 'deplace_le' => 'TEXT'] as $col => $type) {
+        if (!in_array($col, $bcols, true)) $pdo->exec("ALTER TABLE bookings ADD COLUMN $col $type");
+    }
 
     return $pdo;
 }

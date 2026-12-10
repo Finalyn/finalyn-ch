@@ -47,55 +47,31 @@ if ($firstname === '' || $lastname === '' || $email === '' || $company === '' ||
     finalyn_die(400, finalyn_t('Merci de remplir tous les champs.', 'Please fill in all the fields.'));
 }
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) finalyn_die(400, finalyn_t('Adresse e-mail invalide.', 'Invalid e-mail address.'));
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) finalyn_die(400, finalyn_t('Date invalide.', 'Invalid date.'));
-if (!preg_match('/^\d{2}:\d{2}$/', $time)) finalyn_die(400, finalyn_t('Heure invalide.', 'Invalid time.'));
 
-// Date dans le futur et jour ouvre (lundi-vendredi)
-$ts = strtotime($date . ' ' . $time . ':00');
-if ($ts === false) finalyn_die(400, finalyn_t('Creneau invalide.', 'Invalid slot.'));
-if ($ts < time() + 12 * 3600) finalyn_die(400, finalyn_t("Les rendez-vous se reservent au moins une demi-journee a l'avance (12 h). Merci de choisir un creneau un peu plus tard.", 'Calls must be booked at least half a day (12 hours) in advance. Please choose a later slot.'));
-$weekday = (int)date('N', strtotime($date)); // 1=lundi .. 7=dimanche
-if ($weekday >= 6) finalyn_die(400, finalyn_t('Les rendez-vous ont lieu du lundi au vendredi.', 'Calls take place Monday to Friday.'));
+// Au moins 12 h a l'avance, du lundi au vendredi, jour non bloque, et le rendez-vous [debut, fin[ ne touche
+// ni un autre rendez-vous (lien d'une personne : les siens et ceux de toute l'equipe ; lien commun : tous),
+// ni un creneau bloque a la main, ni l'agenda d'une personne concernee
+require_once __DIR__ . '/deplacement.php';
+$refus = finalyn_creneau_refus($date, $time, $duree, $avec);
+if ($refus) finalyn_die($refus[0], finalyn_t($refus[1], $refus[2]));
 
 $pdo = finalyn_db();
-
-// Date bloquee par l'admin ?
-$chk = $pdo->prepare('SELECT 1 FROM blocked_dates WHERE slot_date = ?');
-$chk->execute([$date]);
-if ($chk->fetchColumn()) finalyn_die(409, finalyn_t('Ce jour n\'est plus disponible. Merci d\'en choisir un autre.', 'This day is no longer available. Please choose another one.'));
-
-// Le rendez-vous [debut, fin[ touche-t-il un autre rendez-vous (lien d'une personne : les siens et ceux de
-// toute l'equipe ; lien commun : tous), un creneau bloque a la main, ou l'agenda d'une personne concernee ?
-$c = finalyn_creneau_ts($date, $time, $duree);
-if (!$c) finalyn_die(400, finalyn_t('Creneau invalide.', 'Invalid slot.'));
-$veille = gmdate('Y-m-d', strtotime($date . ' -1 day'));
-$lendemain = gmdate('Y-m-d', strtotime($date . ' +1 day'));
-$resa = finalyn_reservations_plages($avec, $veille, $lendemain, $dureeDefaut);
-usort($resa, function ($x, $y) { return $x[0] <=> $y[0]; });
-if (!finalyn_creneau_libre($resa, $c[0], $c[1])) finalyn_die(409, finalyn_t('Ce creneau vient d\'etre reserve. Merci d\'en choisir un autre.', 'This slot has just been booked. Please choose another one.'));
-
-$autres = finalyn_bloques_plages($veille, $lendemain, $dureeDefaut);
-try {
-    $autres = array_merge($autres, finalyn_agendas_occupe($c[0] - 86400, $c[1] + 86400, false, $avec)['plages']);
-} catch (Throwable $e) {
-    error_log('finalyn book (agendas): ' . $e->getMessage());
-}
-usort($autres, function ($x, $y) { return $x[0] <=> $y[0]; });
-if (!finalyn_creneau_libre($autres, $c[0], $c[1])) finalyn_die(409, finalyn_t('Ce creneau n\'est plus disponible. Merci d\'en choisir un autre.', 'This slot is no longer available. Please choose another one.'));
-
 $now = gmdate('Y-m-d H:i:s');
 $token = bin2hex(random_bytes(16));
-$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token, lang, avec, duree)
-                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?, ?, ?)");
-$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang, $avec !== '' ? $avec : null, $duree]);
+$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token, lang, avec, duree, ics_uid)
+                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?, ?, ?, ?)");
+$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang, $avec !== '' ? $avec : null, $duree,
+               finalyn_ics_uid($date, $time, $email)]);
 $bookingId = (int)$pdo->lastInsertId();
-$cancelUrl = 'https://finalyn.ch/api/cancel.php?id=' . $bookingId . '&t=' . $token;
+// page du client pour deplacer ou annuler son rendez-vous
+$cancelUrl = finalyn_resa_lien(['id' => $bookingId, 'token' => $token], 'gerer');
 
 // ----- Lien Google Meet, cree dans l'agenda Google de la personne du rendez-vous (au mieux : sans compte Google
 // relie, ou si Google ne repond pas, le rendez-vous est quand meme pris et le lien s'envoie plus tard depuis l'admin)
 $meet = '';
 $resa = ['id' => $bookingId, 'firstname' => $firstname, 'lastname' => $lastname, 'email' => $email, 'company' => $company,
-         'slot_date' => $date, 'slot_time' => $time, 'message' => $message, 'avec' => $avec, 'duree' => $duree, 'lang' => $lang];
+         'slot_date' => $date, 'slot_time' => $time, 'message' => $message, 'avec' => $avec, 'duree' => $duree, 'lang' => $lang,
+         'ics_uid' => finalyn_ics_uid($date, $time, $email)];
 try {
     [$meet, $meetErr] = finalyn_meet_assurer($resa);
     $meet = (string)$meet;
@@ -119,7 +95,7 @@ $jourFr = finalyn_date_longue($date, 'fr');
 $quandFr = $jourFr . ' à ' . $time;
 
 // Invitation .ics jointe + lien "Ajouter au calendrier" universel (sert le .ics : l'appareil choisit l'agenda ou met le defaut)
-$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang, $avecNom, $meet) ?: null;
+$ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang, $avecNom, $meet, $resa['ics_uid']) ?: null;
 $icsUrl = 'https://finalyn.ch/api/ics.php?id=' . $bookingId . '&t=' . $token;
 
 // 1) Notification a l'equipe, un seul e-mail a toutes les adresses (Reply-To = client) - HTML + texte
@@ -176,7 +152,7 @@ if ($lang === 'en') {
         . "To add it to your calendar, use the link below: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.\n"
         . "Add to calendar: " . $icsUrl
         . ($meet !== '' ? "\n\nJoin the call: " . $meet . "\n" : "\n\nWe will send you the joining link shortly before the call.\n")
-        . "Need to cancel or reschedule? One click here: " . $cancelUrl . "\n\n"
+        . "Need to reschedule or cancel? It's here: " . $cancelUrl . "\n\n"
         . "Speak soon,\n"
         . "The Finalyn team\n"
         . ($contact !== '' ? $contact . ' · ' : '') . "+41 79 639 36 84";
@@ -191,7 +167,7 @@ if ($lang === 'en') {
             . ($meet !== '' ? ' When it is time, just click the video call link, nothing to install.' : ' We will send you the joining link shortly before the call.'), true);
     $cBtns = [
         ['label' => 'Add to calendar', 'url' => $icsUrl, 'primary' => true],
-        ['label' => 'Cancel or reschedule', 'url' => $cancelUrl, 'primary' => false],
+        ['label' => 'Reschedule or cancel', 'url' => $cancelUrl, 'primary' => false],
     ];
     $cTitle   = ['Your call', 'is confirmed.'];
     $cSubject = 'Your call is confirmed · Finalyn';
@@ -206,7 +182,7 @@ if ($lang === 'en') {
         . "Pour l'ajouter à votre agenda, cliquez sur le lien ci-dessous : votre application (Apple, Outlook, Google...) vous proposera de l'enregistrer dans le calendrier de votre choix.\n"
         . "Ajouter au calendrier : " . $icsUrl
         . ($meet !== '' ? "\n\nRejoindre la visio : " . $meet . "\n" : "\n\nNous vous enverrons le lien de connexion peu avant le rendez-vous.\n")
-        . "Besoin d'annuler ou de décaler ? C'est ici, en un clic : " . $cancelUrl . "\n\n"
+        . "Besoin de déplacer ou d'annuler le rendez-vous ? C'est ici : " . $cancelUrl . "\n\n"
         . "À très bientôt,\n"
         . "L'équipe Finalyn\n"
         . ($contact !== '' ? $contact . ' · ' : '') . "+41 79 639 36 84";
@@ -221,7 +197,7 @@ if ($lang === 'en') {
             . ($meet !== '' ? ' À l\'heure du rendez-vous, cliquez simplement sur le lien de la visio, sans rien installer.' : ' Nous vous enverrons le lien de connexion peu avant le rendez-vous.'), true);
     $cBtns = [
         ['label' => 'Ajouter au calendrier', 'url' => $icsUrl, 'primary' => true],
-        ['label' => 'Annuler ou décaler', 'url' => $cancelUrl, 'primary' => false],
+        ['label' => 'Déplacer ou annuler', 'url' => $cancelUrl, 'primary' => false],
     ];
     $cTitle   = ['Votre rendez-vous', 'est confirmé.'];
     $cSubject = 'Votre rendez-vous est confirmé · Finalyn';
