@@ -155,7 +155,7 @@ header('Referrer-Policy: no-referrer');
   .btn-rdv .pastille { position: absolute; left: 5px; top: 5px; bottom: 5px; width: 64px; display: flex; align-items: center;
     justify-content: center; border-radius: 999px; background: #fff; color: var(--ink);
     box-shadow: inset 0 -2px 4px rgba(0,0,0,.12); transition: width .65s var(--ressort); }
-  .btn-rdv svg { width: 22px; height: 22px; }
+  .btn-rdv svg { width: 24px; height: 24px; }   /* la flèche en points du site */
   .btn-rdv:hover .pastille, .btn-rdv:focus-visible .pastille { width: 74px; }
   .btn-annuler { height: 56px; padding: 0 26px; border: 0; border-radius: 999px; background: #f4f4f5; color: var(--ink);
     font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; transition: background .2s; }
@@ -181,7 +181,7 @@ header('Referrer-Policy: no-referrer');
     <?= $infos ?>
     <div class="actions">
       <a class="btn-rdv" href="<?= $h($rdv) ?>">
-        <span class="pastille" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></span>
+        <span class="pastille" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.5"/><circle cx="10" cy="12" r="1.5"/><circle cx="14" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="14" cy="8" r="1.5"/><circle cx="10" cy="4" r="1.5"/><circle cx="14" cy="16" r="1.5"/><circle cx="10" cy="20" r="1.5"/></svg></span>
         <?= $h($bouton) ?>
       </a>
 <?php if ($state === 'gerer'): ?>
