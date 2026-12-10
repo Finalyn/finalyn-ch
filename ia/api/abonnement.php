@@ -79,7 +79,8 @@ function finalyn_flux_ics($dureeMin) {
         try {
             $debut = new DateTime($b['slot_date'] . ' ' . $b['slot_time'] . ':00', $tz);
         } catch (Throwable $e) { continue; }
-        $fin = (clone $debut)->modify('+' . max(5, (int)$dureeMin) . ' minutes');
+        $min = (int)($b['duree'] ?? 0) > 0 ? (int)$b['duree'] : max(5, (int)$dureeMin);
+        $fin = (clone $debut)->modify('+' . $min . ' minutes');
         $debut->setTimezone($utc); $fin->setTimezone($utc);
         $nom = trim($b['firstname'] . ' ' . $b['lastname']);
         $societe = trim((string)$b['company']);
@@ -87,6 +88,7 @@ function finalyn_flux_ics($dureeMin) {
         try { $recu = (new DateTime($b['created_at'], $utc))->setTimezone($tz)->format('d.m.Y à H:i'); } catch (Throwable $e) {}
         $desc = 'Rendez-vous pris sur finalyn.ch' . ($recu ? ' le ' . $recu : '') . ".\n"
               . ($avecNom !== '' ? 'Avec : ' . $avecNom . ' (son lien de rendez-vous)' . "\n" : 'Avec : toute l\'équipe' . "\n")
+              . 'Durée : ' . finalyn_duree_txt($min) . "\n"
               . 'Personne : ' . $nom . "\n"
               . ($societe !== '' ? 'Entreprise : ' . $societe . "\n" : '')
               . 'E-mail : ' . $b['email'] . "\n"
@@ -99,7 +101,9 @@ function finalyn_flux_ics($dureeMin) {
         $l[] = 'DTSTAMP:' . $maintenant;
         $l[] = 'DTSTART:' . $debut->format('Ymd\THis\Z');
         $l[] = 'DTEND:' . $fin->format('Ymd\THis\Z');
-        $l[] = 'SUMMARY:' . finalyn_flux_texte('Audit Finalyn' . ($avecNom !== '' ? ' avec ' . $avecNom : '') . ' : ' . $nom . ($societe !== '' ? ', ' . $societe : ''));
+        // lien commun : le premier appel (audit) ; lien d'une personne : un rendez-vous avec elle
+        $quoi = $avecNom !== '' ? 'Rendez-vous avec ' . $avecNom : 'Audit Finalyn';
+        $l[] = 'SUMMARY:' . finalyn_flux_texte($quoi . ' : ' . $nom . ($societe !== '' ? ', ' . $societe : ''));
         $l[] = 'DESCRIPTION:' . finalyn_flux_texte($desc);
         $l[] = 'LOCATION:' . finalyn_flux_texte('Visio');
         $l[] = 'URL:https://finalyn.ch/ia/admin/calendar.php';
@@ -107,7 +111,7 @@ function finalyn_flux_ics($dureeMin) {
         $l[] = 'TRANSP:OPAQUE';
         $l[] = 'BEGIN:VALARM';
         $l[] = 'ACTION:DISPLAY';
-        $l[] = 'DESCRIPTION:' . finalyn_flux_texte('Audit Finalyn dans 15 minutes');
+        $l[] = 'DESCRIPTION:' . finalyn_flux_texte($quoi . ' dans 15 minutes');
         $l[] = 'TRIGGER:-PT15M';
         $l[] = 'END:VALARM';
         $l[] = 'END:VEVENT';

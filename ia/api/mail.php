@@ -368,8 +368,9 @@ function finalyn_booking_notify($type, $b) {
         }
     } elseif ($type === 'done') {
         if ($en) {
-            $subj = 'Thank you for your audit · Finalyn';
-            $titre = ['Thank you', 'for your audit.'];
+            // lien d'une personne : un rendez-vous, pas l'audit du premier appel
+            $subj = $avec !== '' ? 'Thank you for our conversation · Finalyn' : 'Thank you for your audit · Finalyn';
+            $titre = $avec !== '' ? ['Thank you', 'for our conversation.'] : ['Thank you', 'for your audit.'];
             $text = 'Hello ' . $first . ",\n\nThank you for this conversation, it was a pleasure.\n\n"
                 . "If a question comes up or you would like to move forward, just write to us, we are here to help.\n\n"
                 . 'And to explore another topic, book a new slot whenever you like: ' . $rebook . $sign;
@@ -377,8 +378,8 @@ function finalyn_booking_notify($type, $b) {
                 . finalyn_email_p('Thank you for this conversation, it was a pleasure.')
                 . finalyn_email_p('If a question comes up or you would like to move forward, just reply to this e-mail, we are here to help. And to explore another topic:', true);
         } else {
-            $subj = 'Merci pour votre audit · Finalyn';
-            $titre = ['Merci pour', 'votre audit.'];
+            $subj = $avec !== '' ? 'Merci pour cet échange · Finalyn' : 'Merci pour votre audit · Finalyn';
+            $titre = $avec !== '' ? ['Merci pour', 'cet échange.'] : ['Merci pour', 'votre audit.'];
             $text = 'Bonjour ' . $first . ",\n\nMerci pour cet échange, c'était un plaisir.\n\n"
                 . "Si une question vous vient ou si vous souhaitez avancer, écrivez-nous simplement, on reste à votre disposition.\n\n"
                 . 'Et pour approfondir un autre sujet, reprenez un créneau quand vous voulez : ' . $rebook . $sign;

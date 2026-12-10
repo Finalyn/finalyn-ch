@@ -19,7 +19,7 @@ if (!$row || empty($row['token']) || !hash_equals((string)$row['token'], $t)) {
 }
 
 $organizer = finalyn_contact_email();
-$duration = max(15, (int)(finalyn_avail()['duration'] ?? 30));
+$duration = (int)($row['duree'] ?? 0) > 0 ? (int)$row['duree'] : max(15, (int)(finalyn_avail()['duration'] ?? 30));
 
 $ics = finalyn_build_ics($row['firstname'], $row['lastname'], $row['email'], $row['slot_date'], $row['slot_time'], $duration, $organizer,
     ($row['lang'] ?? '') === 'en' ? 'en' : 'fr', finalyn_personnes()[(string)($row['avec'] ?? '')] ?? '');

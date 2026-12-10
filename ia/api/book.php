@@ -35,7 +35,11 @@ function finalyn_t($fr, $en) { global $lang; return $lang === 'en' ? $en : $fr; 
 $avec = finalyn_personne_demandee(finalyn_field($body, 'avec', 60));
 if ($avec === null) finalyn_die(404, finalyn_t('Ce lien de rendez-vous n\'existe plus. Prenez rendez-vous sur finalyn.ch/rdv.', 'This booking link no longer exists. Please book on finalyn.ch/en/rdv.'));
 $avecNom = $avec !== '' ? finalyn_personnes()[$avec] : '';
-[$sqlAvec, $parAvec] = finalyn_reservations_de($avec);
+// Duree : celle de l'admin sur le lien commun ; 30 min ou 1 h, au choix du client, sur le lien d'une personne
+$dureeDefaut = max(5, (int)(finalyn_avail()['duration'] ?? 30));
+$duree = $avec !== '' ? FINALYN_DUREES_PERSO[0] : $dureeDefaut;
+$demandee = is_numeric($body['duree'] ?? null) ? (int)$body['duree'] : 0;
+if ($avec !== '' && in_array($demandee, FINALYN_DUREES_PERSO, true)) $duree = $demandee;
 
 // Validation
 if ($firstname === '' || $lastname === '' || $email === '' || $company === '' || $date === '' || $time === '') {
@@ -59,33 +63,30 @@ $chk = $pdo->prepare('SELECT 1 FROM blocked_dates WHERE slot_date = ?');
 $chk->execute([$date]);
 if ($chk->fetchColumn()) finalyn_die(409, finalyn_t('Ce jour n\'est plus disponible. Merci d\'en choisir un autre.', 'This day is no longer available. Please choose another one.'));
 
-// Creneau deja pris ? (lien d'une personne : par elle ou par toute l'equipe ; lien commun : par qui que ce soit)
-$dup = $pdo->prepare("SELECT 1 FROM bookings WHERE slot_date = ? AND slot_time = ? AND status != 'cancelled'" . $sqlAvec);
-$dup->execute(array_merge([$date, $time], $parAvec));
-if ($dup->fetchColumn()) finalyn_die(409, finalyn_t('Ce creneau vient d\'etre reserve. Merci d\'en choisir un autre.', 'This slot has just been booked. Please choose another one.'));
+// Le rendez-vous [debut, fin[ touche-t-il un autre rendez-vous (lien d'une personne : les siens et ceux de
+// toute l'equipe ; lien commun : tous), un creneau bloque a la main, ou l'agenda d'une personne concernee ?
+$c = finalyn_creneau_ts($date, $time, $duree);
+if (!$c) finalyn_die(400, finalyn_t('Creneau invalide.', 'Invalid slot.'));
+$veille = gmdate('Y-m-d', strtotime($date . ' -1 day'));
+$lendemain = gmdate('Y-m-d', strtotime($date . ' +1 day'));
+$resa = finalyn_reservations_plages($avec, $veille, $lendemain, $dureeDefaut);
+usort($resa, function ($x, $y) { return $x[0] <=> $y[0]; });
+if (!finalyn_creneau_libre($resa, $c[0], $c[1])) finalyn_die(409, finalyn_t('Ce creneau vient d\'etre reserve. Merci d\'en choisir un autre.', 'This slot has just been booked. Please choose another one.'));
 
-// Creneau bloque a la main dans l'admin, ou occupe dans l'agenda d'une personne de l'equipe ?
-$blk = $pdo->prepare('SELECT 1 FROM blocked_slots WHERE slot_date = ? AND slot_time = ?');
-$blk->execute([$date, $time]);
-$occupe = (bool)$blk->fetchColumn();
-if (!$occupe) {
-    try {
-        $c = finalyn_creneau_ts($date, $time, finalyn_avail()['duration'] ?? 30);
-        if ($c) {
-            $occ = finalyn_agendas_occupe($c[0] - 86400, $c[1] + 86400, false, $avec);
-            $occupe = !finalyn_creneau_libre($occ['plages'], $c[0], $c[1]);
-        }
-    } catch (Throwable $e) {
-        error_log('finalyn book (agendas): ' . $e->getMessage());
-    }
+$autres = finalyn_bloques_plages($veille, $lendemain, $dureeDefaut);
+try {
+    $autres = array_merge($autres, finalyn_agendas_occupe($c[0] - 86400, $c[1] + 86400, false, $avec)['plages']);
+} catch (Throwable $e) {
+    error_log('finalyn book (agendas): ' . $e->getMessage());
 }
-if ($occupe) finalyn_die(409, finalyn_t('Ce creneau n\'est plus disponible. Merci d\'en choisir un autre.', 'This slot is no longer available. Please choose another one.'));
+usort($autres, function ($x, $y) { return $x[0] <=> $y[0]; });
+if (!finalyn_creneau_libre($autres, $c[0], $c[1])) finalyn_die(409, finalyn_t('Ce creneau n\'est plus disponible. Merci d\'en choisir un autre.', 'This slot is no longer available. Please choose another one.'));
 
 $now = gmdate('Y-m-d H:i:s');
 $token = bin2hex(random_bytes(16));
-$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token, lang, avec)
-                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?, ?)");
-$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang, $avec !== '' ? $avec : null]);
+$ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, email, company, slot_date, slot_time, message, status, token, lang, avec, duree)
+                      VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?, ?, ?)");
+$ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang, $avec !== '' ? $avec : null, $duree]);
 $bookingId = (int)$pdo->lastInsertId();
 $cancelUrl = 'https://finalyn.ch/ia/api/cancel.php?id=' . $bookingId . '&t=' . $token;
 
@@ -94,7 +95,7 @@ $cfg       = finalyn_config();
 $equipe    = finalyn_equipe_emails(); // notify_email et Tania, ou la liste reglee dans l'admin
 $from      = $cfg['from_email'] ?? 'noreply@finalyn.com';
 $organizer = finalyn_contact_email() ?: ($equipe[0] ?? '');
-$duration  = max(15, (int)(finalyn_avail()['duration'] ?? 30));
+$duration  = $duree;
 $nom       = $firstname . ' ' . $lastname;
 $h         = function ($s) { return htmlspecialchars((string)$s); };
 $fort      = function ($s) use ($h) { return '<strong style="color:#0b0b0c;font-weight:600;">' . $h($s) . '</strong>'; };
@@ -113,13 +114,15 @@ if ($equipe) {
         . 'Nom        : ' . $nom . "\n"
         . 'E-mail     : ' . $email . "\n"
         . 'Entreprise : ' . $company . "\n"
-        . 'Créneau    : ' . $quandFr . " (heure suisse)\n";
+        . 'Créneau    : ' . $quandFr . " (heure suisse)\n"
+        . 'Durée      : ' . finalyn_duree_txt($duree) . "\n";
     if ($lang === 'en') { $tBody .= "Langue     : anglais (réservé depuis la version anglaise du site)\n"; }
     if ($message !== '') { $tBody .= "\nMessage    : " . $message . "\n"; }
     $tBody .= "\nAjouter au calendrier : " . $icsUrl . "\nAdministration : https://finalyn.ch/admin\n";
 
     $lignes = [
         ['Créneau', $h($quandFr) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
+        ['Durée', $h(finalyn_duree_txt($duree))],
         ['Entreprise', $h($company)],
         ['E-mail', '<a href="mailto:' . $h($email) . '" style="color:#0b0b0c;text-decoration:underline;">' . $h($email) . '</a>'],
     ];
@@ -146,7 +149,7 @@ if ($lang === 'en') {
         . "Your call with Finalyn is confirmed.\n\n"
         . "Date: " . $jourEn . "\n"
         . "Time: " . $time . " (Swiss time)\n"
-        . "Format: video call, " . $duration . " minutes\n"
+        . "Format: video call, " . finalyn_duree_txt($duration) . "\n"
         . ($avecNom !== '' ? "With: " . $avecNom . "\n" : '') . "\n"
         . "To add it to your calendar, use the link below: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice.\n"
         . "Add to calendar: " . $icsUrl
@@ -160,7 +163,7 @@ if ($lang === 'en') {
         . finalyn_email_details(array_merge([
             ['Date', $h($jourEn)],
             ['Time', $h($time) . ' <span style="color:#96969d;font-weight:400;">(Swiss time)</span>'],
-            ['Format', 'Video call, ' . $duration . ' minutes'],
+            ['Format', 'Video call, ' . finalyn_duree_txt($duration)],
         ], $avecNom !== '' ? [['With', $h($avecNom)]] : []))
         . finalyn_email_p('Add it to your calendar: your app (Apple, Outlook, Google...) will offer to save it in the calendar of your choice. We will send you the joining link shortly before the call.', true);
     $cBtns = [
@@ -175,7 +178,7 @@ if ($lang === 'en') {
         . "Votre rendez-vous avec Finalyn est bien confirmé.\n\n"
         . "Date : " . $jourFr . "\n"
         . "Heure : " . $time . " (heure suisse)\n"
-        . "Format : visioconférence, " . $duration . " minutes\n"
+        . "Format : visioconférence, " . finalyn_duree_txt($duration) . "\n"
         . ($avecNom !== '' ? "Avec : " . $avecNom . "\n" : '') . "\n"
         . "Pour l'ajouter à votre agenda, cliquez sur le lien ci-dessous : votre application (Apple, Outlook, Google...) vous proposera de l'enregistrer dans le calendrier de votre choix.\n"
         . "Ajouter au calendrier : " . $icsUrl
@@ -189,7 +192,7 @@ if ($lang === 'en') {
         . finalyn_email_details(array_merge([
             ['Date', $h($jourFr)],
             ['Heure', $h($time) . ' <span style="color:#96969d;font-weight:400;">(heure suisse)</span>'],
-            ['Format', 'Visioconférence, ' . $duration . ' minutes'],
+            ['Format', 'Visioconférence, ' . finalyn_duree_txt($duration)],
         ], $avecNom !== '' ? [['Avec', $h($avecNom)]] : []))
         . finalyn_email_p('Ajoutez-le à votre agenda : votre application (Apple, Outlook, Google...) vous proposera de l\'enregistrer dans le calendrier de votre choix. Nous vous enverrons le lien de connexion peu avant le rendez-vous.', true);
     $cBtns = [

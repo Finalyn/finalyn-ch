@@ -44,7 +44,7 @@ flash_render();
       <ul class="rdv-liste">
         <?php foreach ($upcoming as $b): ?>
           <li>
-            <span class="rdv-date"><b><?= h(fr_jour_court($b['slot_date'])) ?></b><span><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></span>
+            <span class="rdv-date"><b><?= h(fr_jour_court($b['slot_date'])) ?></b><span><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h(finalyn_duree_txt((int)$b['duree'] ?: 30)) . ' · ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></span>
             <span class="rdv-qui"><b><?= h($b['firstname'] . ' ' . $b['lastname']) ?></b><span><?= h($b['company']) ?> · <a href="mailto:<?= h($b['email']) ?>" style="color:inherit"><?= h($b['email']) ?></a></span></span>
             <?php if (($b['lang'] ?? '') === 'en'): ?><span class="badge" title="Réservé depuis la version anglaise du site">Anglais</span><?php else: ?><span></span><?php endif; ?>
           </li>
@@ -112,7 +112,7 @@ flash_render();
       <?php foreach ($recentes as $b): ?>
         <tr class="status-<?= h($b['status']) ?>">
           <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?></span></td>
-          <td><?= h(fr_jour_court($b['slot_date'])) ?> · <?= h($b['slot_time']) ?><?php if (!empty($b['avec'])): ?><span class="sous">avec <?= h($personnes[$b['avec']] ?? ucfirst($b['avec'])) ?></span><?php endif; ?></td>
+          <td><?= h(fr_jour_court($b['slot_date'])) ?> · <?= h($b['slot_time']) ?><?php if (!empty($b['avec'])): ?><span class="sous"><?= h(finalyn_duree_txt((int)$b['duree'] ?: 30)) ?> avec <?= h($personnes[$b['avec']] ?? ucfirst($b['avec'])) ?></span><?php endif; ?></td>
           <td><?= statut_badge($b['status']) ?></td>
           <td class="cache-mobile muted"><?= fr_dt($b['created_at']) ?></td>
         </tr>

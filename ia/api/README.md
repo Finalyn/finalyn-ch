@@ -65,7 +65,8 @@ Modules :
   toutes les personnes reliées sont libres). Chaque prénom saisi dans Calendrier > Agendas reliés a
   aussi son lien, `finalyn.ch/rdv/<prénom>` (ex. `/rdv/jack`) : le `.htaccess` le renvoie vers
   `/?avec=jack#rdv`, `availability.php?avec=jack` ne tient compte que de son agenda et de ses
-  rendez-vous, et `book.php` enregistre `avec` dans la réservation. Une réservation commune bloque
+  rendez-vous, et `book.php` enregistre `avec` dans la réservation. Sur ce lien, le client choisit 30 min ou 1 h
+  (`&duree=60`, colonne `duree`) ; les chevauchements se calculent sur les vraies heures de début et de fin. Une réservation commune bloque
   tout le monde ; celle d'une personne bloque cette personne et le lien commun.
 - **Agendas reliés** : relus au plus toutes les minutes (`FINALYN_AGENDA_TTL` dans `agendas.php`),
   le reste du délai vient du service d'agenda lui-même (Google, iCloud...).

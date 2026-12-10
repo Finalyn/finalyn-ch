@@ -1,8 +1,10 @@
 <?php
 /**
  * Disponibilites du calendrier public : jours ouvres, creneaux, dates bloquees/completes.
- * Sans parametre : le lien commun (finalyn.ch/rdv), toute l'equipe doit etre libre.
- * Avec ?avec=jack : le lien de Jack seul (finalyn.ch/rdv/jack), seuls son agenda et ses rendez-vous comptent.
+ * Sans parametre : le lien commun (finalyn.ch/rdv), toute l'equipe doit etre libre, duree de l'admin.
+ * Avec ?avec=jack : le lien de Jack seul (finalyn.ch/rdv/jack), seuls son agenda et ses rendez-vous
+ * comptent ; &duree=30 ou 60 : la duree choisie par le client (30 min par defaut).
+ * Une heure est prise des que [heure, heure + duree[ touche un rendez-vous, un creneau bloque ou un agenda.
  */
 require __DIR__ . '/guard.php';
 require __DIR__ . '/db.php';
@@ -14,54 +16,49 @@ finalyn_check_origin();
 
 $avec = finalyn_personne_demandee(is_string($_GET['avec'] ?? null) ? $_GET['avec'] : '');
 if ($avec === null) finalyn_die(404, 'Lien de rendez-vous inconnu.');
-[$sqlAvec, $parAvec] = finalyn_reservations_de($avec);
 
 $avail = finalyn_avail();
+$dureeDefaut = max(5, (int)$avail['duration']);
+$duree = $avec !== '' ? FINALYN_DUREES_PERSO[0] : $dureeDefaut;
+$demandee = (int)($_GET['duree'] ?? 0);
+if ($avec !== '' && in_array($demandee, FINALYN_DUREES_PERSO, true)) $duree = $demandee;
+
 $today = gmdate('Y-m-d');
 $blocked = [];
-$taken = []; // { 'YYYY-MM-DD' : ['HH:MM', ...] } creneaux indisponibles (reserves ou bloques)
+$taken = []; // { 'YYYY-MM-DD' : ['HH:MM', ...] } heures indisponibles pour cette duree
+$plages = []; // [debut, fin] : rendez-vous, creneaux bloques, agendas
 
 try {
-    $pdo = finalyn_db();
-    $slotCount = max(1, count($avail['slots']));
-
-    $stmt = $pdo->prepare('SELECT slot_date FROM blocked_dates WHERE slot_date >= ?');
+    $stmt = finalyn_db()->prepare('SELECT slot_date FROM blocked_dates WHERE slot_date >= ?');
     $stmt->execute([$today]);
     foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $d) { $blocked[$d] = true; }
-
-    // Creneaux deja reserves (lien d'une personne : les siens et ceux de toute l'equipe)
-    $stmt = $pdo->prepare("SELECT slot_date, slot_time FROM bookings WHERE status != 'cancelled' AND slot_date >= ?" . $sqlAvec);
-    $stmt->execute(array_merge([$today], $parAvec));
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) { $taken[$r['slot_date']][] = $r['slot_time']; }
-
-    // Creneaux bloques a la main par l'admin
-    $stmt = $pdo->prepare("SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ?");
-    $stmt->execute([$today]);
-    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) { $taken[$r['slot_date']][] = $r['slot_time']; }
-
+    // rendez-vous deja pris (lien d'une personne : les siens et ceux de toute l'equipe) et creneaux bloques a la main
+    $plages = array_merge(finalyn_reservations_plages($avec, $today, null, $dureeDefaut), finalyn_bloques_plages($today, null, $dureeDefaut));
 } catch (Throwable $e) {
     error_log('finalyn availability: ' . $e->getMessage());
 }
 
-// Agendas relies de l'equipe (admin > Calendrier > Agendas relies) : une heure n'est proposee
-// que si les personnes concernees (toutes, ou celle du lien) sont libres sur toute la duree du rendez-vous.
+$tzZ = new DateTimeZone(FINALYN_AGENDA_TZ);
+$jour = new DateTimeImmutable('today', $tzZ);
+$limite = $jour->modify('+190 days'); // le calendrier public va jusqu'a six mois
+
+// Agendas relies (admin > Calendrier > Agendas relies) : toute l'equipe, ou la personne du lien
 try {
-    $tzZ = new DateTimeZone(FINALYN_AGENDA_TZ);
-    $jour = new DateTimeImmutable('today', $tzZ);
-    $limite = $jour->modify('+190 days'); // le calendrier public va jusqu'a six mois
-    $occ = finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp(), false, $avec);
-    if ($occ['plages']) {
-        for (; $jour < $limite; $jour = $jour->modify('+1 day')) {
-            if (!in_array((int)$jour->format('N'), $avail['days'], true)) continue;
-            $ds = $jour->format('Y-m-d');
-            foreach ($avail['slots'] as $h) {
-                $c = finalyn_creneau_ts($ds, $h, $avail['duration']);
-                if ($c && !finalyn_creneau_libre($occ['plages'], $c[0], $c[1])) $taken[$ds][] = $h;
-            }
-        }
-    }
+    $plages = array_merge($plages, finalyn_agendas_occupe($jour->getTimestamp(), $limite->getTimestamp(), false, $avec)['plages']);
 } catch (Throwable $e) {
     error_log('finalyn availability (agendas): ' . $e->getMessage());
+}
+
+if ($plages) {
+    usort($plages, function ($x, $y) { return $x[0] <=> $y[0]; });
+    for (; $jour < $limite; $jour = $jour->modify('+1 day')) {
+        if (!in_array((int)$jour->format('N'), $avail['days'], true)) continue;
+        $ds = $jour->format('Y-m-d');
+        foreach ($avail['slots'] as $h) {
+            $c = finalyn_creneau_ts($ds, $h, $duree);
+            if ($c && !finalyn_creneau_libre($plages, $c[0], $c[1])) $taken[$ds][] = $h;
+        }
+    }
 }
 
 // Un jour dont tous les creneaux sont pris est considere comme complet
@@ -76,6 +73,7 @@ echo json_encode([
     'taken'    => (object)$taken,
     'days'     => $avail['days'],
     'slots'    => $avail['slots'],
-    'duration' => $avail['duration'],
+    'duration' => $duree,
+    'durees'   => $avec !== '' ? FINALYN_DUREES_PERSO : [$dureeDefaut],
     'avec'     => $avec !== '' ? ['id' => $avec, 'nom' => finalyn_personnes()[$avec]] : null,
 ], JSON_UNESCAPED_UNICODE);

@@ -109,6 +109,10 @@ function finalyn_db() {
     if (!in_array('avec', $bcols, true)) {
         $pdo->exec("ALTER TABLE bookings ADD COLUMN avec TEXT");
     }
+    // Migration : duree choisie en minutes (30 ou 60 sur le lien d'une personne) ; vide = duree de l'admin
+    if (!in_array('duree', $bcols, true)) {
+        $pdo->exec("ALTER TABLE bookings ADD COLUMN duree INTEGER");
+    }
 
     return $pdo;
 }

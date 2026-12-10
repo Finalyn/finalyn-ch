@@ -166,7 +166,7 @@ flash_render();
       <tbody>
       <?php foreach ($upcoming as $b): ?>
         <tr>
-          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></td>
+          <td><strong><?= h(fr_jour_court($b['slot_date'])) ?></strong><span class="sous"><?= h($b['slot_time']) ?><?= !empty($b['avec']) ? ' · ' . h(finalyn_duree_txt((int)$b['duree'] ?: $avail['duration'])) . ' · avec ' . h($personnes[$b['avec']] ?? ucfirst($b['avec'])) : '' ?></span></td>
           <td><?= h($b['firstname'] . ' ' . $b['lastname']) ?><span class="sous"><?= h($b['company']) ?><?= ($b['lang'] ?? '') === 'en' ? ' · en anglais' : '' ?></span></td>
           <td class="cache-mobile"><a href="mailto:<?= h($b['email']) ?>"><?= h($b['email']) ?></a>
             <?php if (trim((string)$b['message']) !== ''): ?><span class="sous" title="<?= h($b['message']) ?>">« <?= h(mb_strimwidth((string)$b['message'], 0, 70, '…')) ?> »</span><?php endif; ?></td>
@@ -186,7 +186,7 @@ flash_render();
 
 <div class="adm-block card" id="liens">
   <h2>Liens de rendez-vous</h2>
-  <p class="field-help">Le lien commun ne propose une heure que si toute l'équipe est libre. Le lien d'une personne ne regarde que son agenda et ses rendez-vous : le client prend rendez-vous avec elle seule. Chaque personne ajoutée dans «&nbsp;Agendas reliés&nbsp;» a son lien tout de suite.</p>
+  <p class="field-help">Le lien commun ne propose une heure que si toute l'équipe est libre. Le lien d'une personne ne regarde que son agenda et ses rendez-vous : le client prend rendez-vous avec elle seule, et choisit 30 min ou 1 h. Chaque personne ajoutée dans «&nbsp;Agendas reliés&nbsp;» a son lien tout de suite.</p>
   <div class="liens-rdv">
     <div class="lien-rdv">
       <span class="lien-rdv-qui">Toute l'équipe<span>lien commun</span></span>

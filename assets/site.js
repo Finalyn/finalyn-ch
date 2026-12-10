@@ -65,8 +65,9 @@
   var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var locale = en ? 'en-GB' : 'fr-CH';
   var T = en ? {
-    fermer: 'Close', sur: 'First call with Finalyn', surAvec: function (n) { return 'First call with ' + n; },
-    titre: 'Thirty minutes to know where to start.',
+    fermer: 'Close', sur: 'First call with Finalyn', surAvec: function (n) { return 'Meeting with ' + n; },
+    titre: 'Thirty minutes to know where to start.', titreAvec: 'Let’s find a time that suits you.',
+    durees: 'Length of the meeting',
     duree: '30 min', visio: 'Video call', fuseau: 'Zurich time',
     texte: 'We go over your tasks and your tools. No commitment.',
     jour: 'Choose a day', avant: 'Previous month', apres: 'Next month', semaine: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
@@ -80,8 +81,9 @@
     echec: 'The booking did not go through. Please try again, or write to contact@finalyn.com.',
     reseau: 'No connection right now. Please try again in a moment.', a: ' at '
   } : {
-    fermer: 'Fermer', sur: 'Premier appel avec Finalyn', surAvec: function (n) { return 'Premier appel avec ' + n; },
-    titre: 'Trente minutes pour savoir par où commencer.',
+    fermer: 'Fermer', sur: 'Premier appel avec Finalyn', surAvec: function (n) { return 'Rendez-vous avec ' + n; },
+    titre: 'Trente minutes pour savoir par où commencer.', titreAvec: 'Trouvons un moment qui vous arrange.',
+    durees: 'Durée du rendez-vous',
     duree: '30 min', visio: 'En visio', fuseau: 'Heure de Zurich',
     texte: 'On fait le point sur vos tâches et vos outils. Sans engagement.',
     jour: 'Choisissez un jour', avant: 'Mois précédent', apres: 'Mois suivant', semaine: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
@@ -104,6 +106,9 @@
   try { avec = (new URLSearchParams(location.search).get('avec') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60); } catch (e) {}
   var avecNom = avec ? majuscule(avec.replace(/-/g, ' ')) : '';   // remplacé par le prénom exact dès la réponse du serveur
   var PHOTOS = { jack: 'assets/equipe/jack-guisolan.webp', tania: 'assets/equipe/tania-monla.jpg' };
+  // Sur le lien d'une personne, ce n'est plus le premier appel : le client choisit 30 min ou 1 h (book.php accepte ces deux)
+  var DUREES = [30, 60], duree = 30;
+  function dureeTxt(m) { return m >= 60 ? (m / 60) + ' h' : m + ' min'; }
   var boite, vue, jourChoisi, heureChoisie, dernierFocus;
 
   function el(tag, attrs, enfants) {
@@ -147,7 +152,8 @@
     chargeA = Date.now();
     var url = API + 'availability.php';
     var opts = { headers: { Accept: 'application/json' }, cache: 'no-store' };
-    charge = fetch(url + (avec ? '?avec=' + encodeURIComponent(avec) : ''), opts)
+    var pour = duree;
+    charge = fetch(url + (avec ? '?avec=' + encodeURIComponent(avec) + '&duree=' + duree : ''), opts)
       .then(function (r) {
         if (r.status === 404 && avec) {   // personne de ce nom : on propose le calendrier de toute l'équipe
           avec = ''; avecNom = ''; enTete();
@@ -156,6 +162,7 @@
         return r.json();
       })
       .then(function (d) {
+        if (pour !== duree) return;   // réponse pour l'autre durée, arrivée après un changement : ignorée
         if (avec && d.avec && d.avec.nom) { avecNom = d.avec.nom; enTete(); }
         if (Array.isArray(d.days) && d.days.length) dispo.days = d.days;
         if (Array.isArray(d.slots) && d.slots.length) dispo.slots = d.slots;
@@ -186,10 +193,30 @@
     photos.forEach(function (src) { v.appendChild(el('img', { src: racine + src, alt: '', width: 38, height: 38 })); });
     v.style.display = photos.length ? '' : 'none';
     boite.querySelector('.rdv-sur').textContent = avec ? T.surAvec(avecNom) : T.sur;
+    boite.querySelector('.rdv-titre').textContent = avec ? T.titreAvec : T.titre;
+    boite.querySelector('.rdv-texte').style.display = avec ? 'none' : '';      // « Sans engagement » : seulement le premier appel
+    boite.querySelector('.rdv-details li').style.display = avec ? 'none' : ''; // la durée : le choix 30 min / 1 h la montre
+    var choixDuree = boite.querySelector('.rdv-durees');
+    choixDuree.hidden = !avec;
+    choixDuree.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-checked', +b.getAttribute('data-duree') === duree ? 'true' : 'false'); });
+  }
+
+  // 30 min ou 1 h : les heures libres changent (une heure prend deux demi-heures), on les relit
+  function choisirDuree(m) {
+    if (m === duree) return;
+    duree = m;
+    enTete();
+    charge = null;
+    chargerDispo().then(function () { if (jourChoisi) choisirJour(jourChoisi); else dessinerMois(); });
   }
 
   function construire() {
     var visages = el('span', { 'class': 'team-faces' });
+    var durees = el('div', { 'class': 'rdv-durees', role: 'radiogroup', 'aria-label': T.durees, hidden: '' }, DUREES.map(function (m) {
+      var b = el('button', { type: 'button', role: 'radio', 'class': 'rdv-duree', 'data-duree': m, texte: dureeTxt(m) });
+      b.addEventListener('click', function () { choisirDuree(m); });
+      return b;
+    }));
     var details = el('ul', { 'class': 'rdv-details' }, ['duree', 'visio', 'fuseau'].map(function (k) {
       return el('li', { html: ICONES[k] + '<span></span>' });
     }));
@@ -250,6 +277,7 @@
           visages,
           el('p', { 'class': 'rdv-sur', texte: T.sur }),
           el('h2', { 'class': 'rdv-titre', id: 'rdv-titre', texte: T.titre }),
+          durees,
           details,
           el('p', { 'class': 'rdv-texte', texte: T.texte })
         ]),
@@ -319,7 +347,7 @@
 
   function choisirHeure(h) {
     heureChoisie = h;
-    boite.querySelector('.rdv-recap').textContent = majuscule(longue(jourChoisi)) + ' · ' + h + ' · ' + T.duree;
+    boite.querySelector('.rdv-recap').textContent = majuscule(longue(jourChoisi)) + ' · ' + h + ' · ' + (avec ? dureeTxt(duree) : T.duree);
     boite.querySelector('.rdv-erreur').hidden = true;
     etape('form');
     var prenom = boite.querySelector('input[name="firstname"]');
@@ -338,7 +366,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ firstname: v('firstname'), lastname: v('lastname'), email: v('email'), company: v('company'),
-        date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr', avec: avec })
+        date: ymd(jourChoisi), time: heureChoisie, message: '', lang: en ? 'en' : 'fr', avec: avec, duree: avec ? duree : undefined })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, statut: r.status, d: d }; });
     }).then(function (r) {

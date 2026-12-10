@@ -93,6 +93,46 @@ function finalyn_reservations_de($personne) {
     return [" AND (avec IS NULL OR avec = '' OR avec = ?)", [$personne]];
 }
 
+/** Durees proposees sur le lien d'une personne (minutes). Le lien commun garde la duree reglee dans l'admin. */
+const FINALYN_DUREES_PERSO = [30, 60];
+
+/** « 30 min », « 1 h », « 1 h 30 ». */
+function finalyn_duree_txt($min) {
+    $min = (int)$min;
+    if ($min < 60) return $min . ' min';
+    return intdiv($min, 60) . ' h' . ($min % 60 ? ' ' . sprintf('%02d', $min % 60) : '');
+}
+
+/**
+ * Plages [debut, fin] (timestamps) des reservations qui occupent la personne ('' = toute l'equipe),
+ * entre les jours $depuis et $jusqua (YYYY-MM-DD, $jusqua facultatif). Une reservation sans duree
+ * enregistree (avant le 10 dec. 2026) dure $dureeDefaut minutes.
+ */
+function finalyn_reservations_plages($personne, $depuis, $jusqua, $dureeDefaut) {
+    [$sql, $par] = finalyn_reservations_de($personne);
+    $q = finalyn_db()->prepare("SELECT slot_date, slot_time, duree FROM bookings WHERE status != 'cancelled' AND slot_date >= ?"
+        . ($jusqua ? ' AND slot_date <= ?' : '') . $sql);
+    $q->execute(array_merge([$depuis], $jusqua ? [$jusqua] : [], $par));
+    $out = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $c = finalyn_creneau_ts($r['slot_date'], $r['slot_time'], (int)$r['duree'] > 0 ? (int)$r['duree'] : $dureeDefaut);
+        if ($c) $out[] = $c;
+    }
+    return $out;
+}
+
+/** Plages des creneaux bloques a la main dans l'admin (chacun dure $dureeDefaut minutes). */
+function finalyn_bloques_plages($depuis, $jusqua, $dureeDefaut) {
+    $q = finalyn_db()->prepare('SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ?' . ($jusqua ? ' AND slot_date <= ?' : ''));
+    $q->execute(array_merge([$depuis], $jusqua ? [$jusqua] : []));
+    $out = [];
+    foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $c = finalyn_creneau_ts($r['slot_date'], $r['slot_time'], $dureeDefaut);
+        if ($c) $out[] = $c;
+    }
+    return $out;
+}
+
 /** Verifie et normalise une adresse collee (webcal:// devient https://). Renvoie null si invalide. */
 function finalyn_agenda_url_ok($url) {
     $url = trim((string)$url);
