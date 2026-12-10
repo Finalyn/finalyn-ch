@@ -19,6 +19,7 @@ function finalyn_mail_images($html) {
     $liste = [
         'finalyn-logo@finalyn.ch'  => ['logo-finalyn.png', 'image/png'],
         'finalyn-alpes@finalyn.ch' => ['alpes-eiger.jpg', 'image/jpeg'],
+        'finalyn-fleche@finalyn.ch' => ['fleche.png', 'image/png'],
     ];
     if (preg_match_all('/cid:(personne-[a-z0-9-]{1,60})@finalyn\.ch/', $html, $m)) {
         foreach (array_unique($m[1]) as $p) $liste[$p . '@finalyn.ch'] = [$p . '.png', 'image/png'];
@@ -242,8 +243,11 @@ function finalyn_email_html($titre, $corpsHtml, $boutons = [], $opts = []) {
         if (!empty($b['primary'])) {
             // Pilule noire et sa pastille blanche, comme « Prendre un rendez-vous » sur le site
             $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#0b0b0c;color:#ffffff;padding:5px 24px 5px 5px;">'
+                // la flèche en points du site, en image (mail-img/fleche.png) : la même dans toutes les messageries
                 . '<span style="display:inline-block;width:48px;height:38px;line-height:38px;border-radius:999px;background:#ffffff;'
-                . 'color:#0b0b0c;text-align:center;font-size:17px;font-weight:500;margin-right:14px;vertical-align:middle;">&rarr;</span>'
+                . 'text-align:center;font-size:0;margin-right:14px;vertical-align:middle;">'
+                . '<img src="cid:finalyn-fleche@finalyn.ch" width="18" height="18" alt="" '
+                . 'style="display:inline-block;width:18px;height:18px;border:0;vertical-align:middle;"></span>'
                 . '<span style="vertical-align:middle;color:#ffffff;">' . $lab . '</span></a>';
         } else {
             $btns .= '<a href="' . $url . '" style="' . $commun . 'background:#f4f4f5;color:#0b0b0c;padding:14px 24px;">' . $lab . '</a>';
@@ -466,7 +470,7 @@ function finalyn_booking_mail($type, $b, $opts = []) {
         $time = (string)($b['slot_time'] ?? '');
         // l'invitation jointe garde l'identifiant de la premiere : elle met a jour le rendez-vous deja dans l'agenda
         $ics = finalyn_build_ics($first, (string)($b['lastname'] ?? ''), $b['email'], $date, $time, $min, finalyn_contact_email(), $lang, $avecNom, $lien) ?: null;
-        $icsUrl = !empty($b['token']) && !empty($b['id']) ? 'https://finalyn.ch/ia/api/ics.php?id=' . (int)$b['id'] . '&t=' . $b['token'] : '';
+        $icsUrl = !empty($b['token']) && !empty($b['id']) ? 'https://finalyn.ch/api/ics.php?id=' . (int)$b['id'] . '&t=' . $b['token'] : '';
         [$sigHtml, $sigTxt] = finalyn_email_signature((string)($opts['signe'] ?? $avec), $lang);
         $lienHtml = '<a href="' . htmlspecialchars($lien) . '" style="color:#0b0b0c;text-decoration:underline;">' . htmlspecialchars(finalyn_meet_court($lien)) . '</a>';
         $jour = finalyn_date_longue($date, $lang);

@@ -60,8 +60,8 @@
   // Sans JavaScript, le bouton mène au bas de page (e-mail, téléphone, WhatsApp).
   var script = document.currentScript;
   var racine = script ? script.src.replace(/assets\/site\.js.*$/, '') : '/';
-  // le serveur des rendez-vous est resté à son ancienne place (/ia/api), avec sa base et sa configuration
-  var API = '/ia/api/';
+  // le serveur des rendez-vous (dossier api/ du dépôt finalyn-ch, sous /ia/api jusqu'au 10 déc. 2026)
+  var API = '/api/';
   var en = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   var locale = en ? 'en-GB' : 'fr-CH';
   var T = en ? {

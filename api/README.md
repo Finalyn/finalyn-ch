@@ -51,7 +51,7 @@ bloc `$system` dans le même fichier.
 Tableau de bord relié à la même base SQLite (`api/.data/finalyn.sqlite`) :
 réservations, 30 dernières conversations, stats site & blog.
 
-- **Accès** : `https://finalyn.ch/ia/admin/` puis connexion.
+- **Accès** : `https://finalyn.ch/admin/` puis connexion.
 - **Mot de passe** : champ `admin_password` (ou `admin_password_hash`) dans `api/config.php`.
 - **E-mail des réservations** : champ `notify_email` dans `api/config.php`.
 
@@ -80,7 +80,7 @@ Modules :
   l'équipe ; on peut aussi y coller un lien Zoom ou Teams). Annuler retire l'événement Google.
   Secrets : ID client et code secret de l'application Google (`google_client_id` /
   `google_client_secret` dans `config.php`, sinon saisis dans l'admin) et jeton de chaque compte,
-  en base. Adresse de retour à déclarer chez Google : `https://finalyn.ch/ia/admin/google.php`.
+  en base. Adresse de retour à déclarer chez Google : `https://finalyn.ch/admin/google.php`.
 - **Fait et remerciement** : « Fait » ouvre une fenêtre : envoyer ou non l'e-mail de remerciement,
   qui le signe (photo et rôle, `mail-img/personne-<prénom>.png`), un mot personnel, et le bouton
   « Prendre un prochain rendez-vous » vers le lien de la personne qui signe (jamais le lien commun,

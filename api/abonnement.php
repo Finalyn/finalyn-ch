@@ -35,7 +35,7 @@ function finalyn_flux_nouvelle_cle() {
 
 /** Adresse https:// du calendrier (Google, Outlook) ; webcal:// pour Apple s'obtient en changeant le debut. */
 function finalyn_flux_adresse($cle) {
-    return 'https://finalyn.ch/ia/api/flux.php?k=' . $cle;
+    return 'https://finalyn.ch/api/flux.php?k=' . $cle;
 }
 
 /** Texte iCal : antislash, virgule, point-virgule et retours a la ligne echappes. */
@@ -108,7 +108,7 @@ function finalyn_flux_ics($dureeMin) {
         $l[] = 'DESCRIPTION:' . finalyn_flux_texte($desc);
         // le lien de la visio en lieu : l'agenda le rend cliquable
         $l[] = 'LOCATION:' . finalyn_flux_texte(!empty($b['meet']) ? $b['meet'] : 'Visio');
-        $l[] = 'URL:' . (!empty($b['meet']) ? $b['meet'] : 'https://finalyn.ch/ia/admin/calendar.php');
+        $l[] = 'URL:' . (!empty($b['meet']) ? $b['meet'] : 'https://finalyn.ch/admin/calendar.php');
         $l[] = 'STATUS:CONFIRMED';
         $l[] = 'TRANSP:OPAQUE';
         $l[] = 'BEGIN:VALARM';

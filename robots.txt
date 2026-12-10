@@ -12,7 +12,7 @@ User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
 # back-office et serveur des rendez-vous
-Disallow: /ia/admin/
-Disallow: /ia/api/
+Disallow: /admin/
+Disallow: /api/
 
 Sitemap: https://finalyn.ch/sitemap.xml

@@ -1,6 +1,6 @@
 # ===================================================================
 # finalyn.ch : site de Finalyn (pages statiques)
-# + serveur des rendez-vous en PHP sous /ia/api/ et administration sous /ia/admin/
+# + serveur des rendez-vous en PHP sous /api/ et administration sous /admin/ (sous /ia/ jusqu'au 10 déc. 2026)
 #   (restés à leur place : leur base et leur configuration secrète sont sur le serveur, à côté).
 # Le site est GÉNÉRÉ ailleurs (dossier hero-alpes : outils/generer_pages.py puis outils/publier.py) :
 # ne pas modifier les pages à la main ici. Ce fichier-ci est tenu à la main.
@@ -26,8 +26,8 @@ RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+(.+/)?index\.html[\s?] [NC]
 RewriteRule ^(.+/)?index\.html$ /%1 [R=301,L]
 
-# --- 3) Administration : finalyn.ch/admin mène au back-office ---
-RewriteRule ^admin/?$ /ia/admin/ [R=302,L]
+# --- 3) Jamais servis : dépôt git, base et cache du serveur des rendez-vous (aussi bloqués dans api/.htaccess) ---
+RedirectMatch 404 /\.(git|data|cache)(/.*)?$
 
 # --- 3b) Lien de rendez-vous d'une personne : finalyn.ch/rdv/jack ouvre le calendrier de Jack seul ---
 #     Le mot vient du prénom saisi dans l'admin (Calendrier > Agendas reliés), rien à ajouter ici pour une
@@ -47,9 +47,12 @@ RewriteRule ^(?:ia/)?en/services/formation-ecoles(?:\.html)?$ /en/services/forma
 RewriteRule ^services/automatisation/?$ / [R=301,L]
 
 # --- 5) Ancien site finalyn.ch/ia (jusqu'en décembre 2026) : les mêmes pages, à la racine (301) ---
-#     Sauf le serveur des rendez-vous et l'administration, qui restent sous /ia/.
-RewriteRule ^ia/?$ / [R=301,L]
-RewriteRule ^ia/(?!(?:api|admin)(?:/|$))(.*)$ /$1 [R=301,L]
+#     Depuis le 10 déc. 2026, le serveur des rendez-vous et l'administration aussi : /ia/api -> /api, /ia/admin -> /admin
+#     (liens d'annulation des anciens e-mails, abonnements d'agenda déjà pris). Un envoi de formulaire (POST)
+#     garde sa méthode avec un 308.
+RewriteCond %{REQUEST_METHOD} !^(?:GET|HEAD)$
+RewriteRule ^ia/(api/.*)$ /$1 [R=308,L]
+RewriteRule ^ia(?:/(.*))?$ /$1 [R=301,L]
 
 # --- 6) Anciennes pages du hub et de l'ancien site React -> accueil ---
 RewriteRule ^(?:web|studio|projets)(?:/.*)?$ / [R=301,L]
@@ -62,10 +65,10 @@ RewriteRule ^(?:devis|demande-audit)/?$ / [R=301,L]
 #        La page d'erreur (ErrorDocument, redirection interne) n'est pas concernée.
 RewriteCond %{ENV:REDIRECT_STATUS} ^$
 RewriteCond %{THE_REQUEST} \s/+([^?\s]*?)\.html[?\s]
-RewriteCond %{REQUEST_URI} !^/(?:ia|assets)/
+RewriteCond %{REQUEST_URI} !^/(?:api|admin|assets)/
 RewriteRule ^ /%1 [R=301,NE,L]
 #     b) une barre finale en trop sur une page (finalyn.ch/confidentialite/) est retirée ;
-RewriteCond %{REQUEST_URI} !^/(?:ia|assets)/
+RewriteCond %{REQUEST_URI} !^/(?:api|admin|assets)/
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.+)/$ /$1 [R=301,L]
 #     c) l'adresse propre sert la page .html qui va avec, sans changer l'adresse affichée.

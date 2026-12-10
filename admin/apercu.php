@@ -16,6 +16,8 @@ $q = $pdo->prepare('SELECT * FROM bookings WHERE id = ?');
 $q->execute([(int)($_POST['id'] ?? 0)]);
 $b = $q->fetch(PDO::FETCH_ASSOC);
 if (!$b) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); exit('Rendez-vous introuvable.'); }
+// la langue choisie dans la fenêtre (rien n'est enregistré ici)
+if (in_array($_POST['lang'] ?? '', ['fr', 'en'], true)) $b['lang'] = $_POST['lang'];
 
 $exemple = false;
 if (($_POST['apercu'] ?? '') === 'meet') {

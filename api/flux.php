@@ -1,7 +1,7 @@
 <?php
 /**
  * Calendrier d'abonnement « Rendez-vous Finalyn » (voir abonnement.php), relu par l'agenda de chaque
- * personne de l'equipe. Acces par cle secrete : https://finalyn.ch/ia/api/flux.php?k=<cle>
+ * personne de l'equipe. Acces par cle secrete : https://finalyn.ch/api/flux.php?k=<cle>
  */
 require __DIR__ . '/config_load.php';
 require __DIR__ . '/db.php';

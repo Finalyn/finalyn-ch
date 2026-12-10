@@ -3,7 +3,7 @@
  * Relier le compte Google d'une personne (liens Meet des rendez-vous).
  * 1) calendar.php envoie ici avec ?connecter=<mot du lien> : on part chez Google.
  * 2) Google revient ici avec ?code=...&state=... : on garde le jeton (en base, jamais montre).
- * Adresse a declarer dans Google Cloud : https://finalyn.ch/ia/admin/google.php
+ * Adresse a declarer dans Google Cloud : https://finalyn.ch/admin/google.php
  */
 require __DIR__ . '/boot.php';
 require_once __DIR__ . '/../api/agendas.php';

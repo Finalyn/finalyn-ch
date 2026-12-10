@@ -5,5 +5,5 @@
 </FilesMatch>
 
 # Bloque l'accès direct au cache (agendas reliés, limites) et à la base de données,
-# quel que soit le chemin du dossier (/api/ ou /ia/api/).
+# quel que soit le chemin du dossier (/api/).
 RedirectMatch 404 /\.(cache|data)(/.*)?$

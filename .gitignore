@@ -1,5 +1,12 @@
 # Secrets et données du serveur des rendez-vous (ne jamais committer : ils vivent sur le serveur)
-ia/api/config.php
-ia/api/.data/
-ia/api/.cache/
+api/config.php
+api/.data/
+api/.cache/
+# Ancien emplacement (ia/api, jusqu'au 10 déc. 2026) : vidé par api/demenagement.php, jamais committé
+ia/
+
+# Lanceur local (chemin PHP propre à la machine), aperçus et fichiers système
+start-local.bat
+email-preview.html
 **/.DS_Store
+Thumbs.db

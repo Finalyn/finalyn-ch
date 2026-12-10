@@ -55,7 +55,7 @@ function finalyn_google_urls() {
 /** Adresse de retour a declarer dans Google Cloud (« URI de redirection autorises »). */
 function finalyn_google_retour() {
     $cfg = finalyn_config();
-    return (string)($cfg['google_redirect_uri'] ?? 'https://finalyn.ch/ia/admin/google.php');
+    return (string)($cfg['google_redirect_uri'] ?? 'https://finalyn.ch/admin/google.php');
 }
 
 /** L'application Google : config.php d'abord, sinon ce qui a ete saisi dans l'admin. null si rien. */
@@ -285,15 +285,27 @@ function finalyn_meet_creer(array $b, $essai = false) {
         $invites[] = ['email' => $e];
     }
 
-    $desc = 'Rendez-vous pris sur finalyn.ch.' . "\n"
-        . ($avecNom !== '' ? 'Avec : ' . $avecNom . "\n" : 'Avec : toute l\'équipe' . "\n")
-        . 'Personne : ' . $nom . "\n"
-        . ($societe !== '' ? 'Entreprise : ' . $societe . "\n" : '')
-        . 'E-mail : ' . $b['email'] . "\n"
-        . (trim((string)($b['message'] ?? '')) !== '' ? 'Message : ' . trim($b['message']) . "\n" : '')
-        . "\nAdministration : https://finalyn.ch/admin";
+    // Le client voit aussi l'evenement (il est invite) : dans sa langue, et sans lien vers l'administration
+    $en = (($b['lang'] ?? '') === 'en');
+    $message = trim((string)($b['message'] ?? ''));
+    $desc = $en
+        ? 'Booked on finalyn.ch.' . "\n"
+            . 'With: ' . ($avecNom !== '' ? $avecNom : 'the Finalyn team') . "\n"
+            . 'Name: ' . $nom . "\n"
+            . ($societe !== '' ? 'Company: ' . $societe . "\n" : '')
+            . 'Email: ' . $b['email'] . "\n"
+            . ($message !== '' ? 'Message: ' . $message . "\n" : '')
+        : 'Rendez-vous pris sur finalyn.ch.' . "\n"
+            . 'Avec : ' . ($avecNom !== '' ? $avecNom : 'l\'équipe Finalyn') . "\n"
+            . 'Personne : ' . $nom . "\n"
+            . ($societe !== '' ? 'Entreprise : ' . $societe . "\n" : '')
+            . 'E-mail : ' . $b['email'] . "\n"
+            . ($message !== '' ? 'Message : ' . $message . "\n" : '');
+    $titre = $en
+        ? ($avecNom !== '' ? 'Call with ' . $avecNom : 'Finalyn intro call') . ': '
+        : ($avecNom !== '' ? 'Rendez-vous avec ' . $avecNom : 'Premier appel Finalyn') . ' : ';
     $corps = [
-        'summary'               => ($avecNom !== '' ? 'Rendez-vous avec ' . $avecNom : 'Premier appel Finalyn') . ' : ' . $nom . ($societe !== '' ? ', ' . $societe : ''),
+        'summary'               => $titre . $nom . ($societe !== '' ? ', ' . $societe : ''),
         'description'           => $desc,
         'start'                 => ['dateTime' => $debut->format('Y-m-d\TH:i:s'), 'timeZone' => FINALYN_GOOGLE_TZ],
         'end'                   => ['dateTime' => $fin->format('Y-m-d\TH:i:s'), 'timeZone' => FINALYN_GOOGLE_TZ],

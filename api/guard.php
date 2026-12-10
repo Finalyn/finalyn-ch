@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/demenagement.php';
 /** Garde-fous partages par les endpoints publics (book, track, availability). */
 
 $FINALYN_ALLOWED_HOSTS = ['finalyn.com', 'finalyn.ch', 'localhost', '127.0.0.1'];

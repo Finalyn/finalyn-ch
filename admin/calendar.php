@@ -71,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         $pdo->prepare("UPDATE bookings SET status='done' WHERE id=?")->execute([(int)$_POST['id']]);
         if ($row && !empty($_POST['envoyer'])) {
+            appliquer_langue($pdo, $row);
             $signe = (string)($_POST['signe'] ?? '');
             $ok = finalyn_booking_notify('done', $row, [
                 'note'  => (string)($_POST['note'] ?? ''),
@@ -86,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Envoyer (ou renvoyer) au client le lien de la visio : celui du rendez-vous, un nouveau Meet, ou un lien colle
         $row = $pdo->prepare('SELECT * FROM bookings WHERE id=?'); $row->execute([(int)$_POST['id']]); $row = $row->fetch(PDO::FETCH_ASSOC);
         if (!$row || $row['status'] === 'cancelled') { admin_flash_set('Rendez-vous introuvable ou annulé.', true); admin_redirect($back); }
+        appliquer_langue($pdo, $row);
         $lien = trim((string)($_POST['lien'] ?? ''));
         $nouveau = !empty($_POST['nouveau']) || ($lien === '' && !empty($row['meet']));
         if (!$nouveau && $lien !== '' && $lien !== (string)$row['meet']) {
@@ -213,6 +215,23 @@ function heure_suisse($utc) {
     try { return (new DateTime($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Zurich'))->format('d.m à H:i'); }
     catch (Throwable $e) { return (string)$utc; }
 }
+/** Langue choisie dans la fenêtre : appliquée au rendez-vous et gardée pour ses prochains e-mails. */
+function appliquer_langue($pdo, &$row) {
+    $l = (string)($_POST['lang'] ?? '');
+    if (!$row || !in_array($l, ['fr', 'en'], true) || $l === (($row['lang'] ?? 'fr') === 'en' ? 'en' : 'fr')) return;
+    $pdo->prepare('UPDATE bookings SET lang = ? WHERE id = ?')->execute([$l, (int)$row['id']]);
+    $row['lang'] = $l;
+}
+/** Choix de la langue de l'e-mail dans une fenêtre : par défaut, celle dans laquelle le client a réservé. */
+function choix_langue($id, $b) {
+    $en = (($b['lang'] ?? 'fr') === 'en');
+    return '<div><label for="' . h($id) . '">Langue de l\'e-mail</label>'
+        . '<select id="' . h($id) . '" name="lang">'
+        . '<option value="fr"' . ($en ? '' : ' selected') . '>Français</option>'
+        . '<option value="en"' . ($en ? ' selected' : '') . '>English</option></select>'
+        . '<p class="field-help">Par défaut, la langue dans laquelle ' . h($b['firstname'])
+        . ' a réservé, ou la dernière choisie ici : elle est gardée pour les prochains e-mails de ce rendez-vous.</p></div>';
+}
 
 $bs = $pdo->prepare("SELECT slot_date, slot_time FROM blocked_slots WHERE slot_date >= ? ORDER BY slot_date, slot_time");
 $bs->execute([$todayStr]); $blockedSlots = $bs->fetchAll(PDO::FETCH_ASSOC);
@@ -312,6 +331,7 @@ flash_render();
       <?php if (!empty($b['meet'])): ?>
         <label class="adm-check"><input type="checkbox" name="nouveau" value="1"> Créer un nouveau lien Google Meet à la place</label>
       <?php endif; ?>
+      <?= choix_langue('meet-' . (int)$b['id'] . '-lang', $b) ?>
       <label class="adm-check"><input type="checkbox" name="equipe" value="1" checked> Envoyer aussi une copie à l'équipe</label>
       <p class="field-help" style="margin-top:-8px"><?= h(implode(', ', finalyn_equipe_emails())) ?></p>
       <div class="adm-actions">
@@ -334,6 +354,7 @@ flash_render();
       </div>
       <label class="adm-check"><input type="checkbox" name="envoyer" value="1" checked data-bascule="fait-<?= (int)$b['id'] ?>-mail"> Envoyer l'e-mail de remerciement à <?= h($b['firstname']) ?></label>
       <div class="adm-dialog-mail" id="fait-<?= (int)$b['id'] ?>-mail">
+        <?= choix_langue('fait-' . (int)$b['id'] . '-lang', $b) ?>
         <?php if ($personnes): ?>
         <div>
           <label for="fait-<?= (int)$b['id'] ?>-signe">Signé par</label>

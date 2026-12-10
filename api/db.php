@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/demenagement.php';
 /**
  * Base de donnees SQLite partagee par le proxy chat, les reservations,
  * le traceur de stats et le back-office.

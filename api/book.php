@@ -89,7 +89,7 @@ $ins = $pdo->prepare("INSERT INTO bookings (created_at, firstname, lastname, ema
                       VALUES (?,?,?,?,?,?,?,?, 'confirmed', ?, ?, ?, ?)");
 $ins->execute([$now, $firstname, $lastname, $email, $company, $date, $time, $message, $token, $lang, $avec !== '' ? $avec : null, $duree]);
 $bookingId = (int)$pdo->lastInsertId();
-$cancelUrl = 'https://finalyn.ch/ia/api/cancel.php?id=' . $bookingId . '&t=' . $token;
+$cancelUrl = 'https://finalyn.ch/api/cancel.php?id=' . $bookingId . '&t=' . $token;
 
 // ----- Lien Google Meet, cree dans l'agenda Google de la personne du rendez-vous (au mieux : sans compte Google
 // relie, ou si Google ne repond pas, le rendez-vous est quand meme pris et le lien s'envoie plus tard depuis l'admin)
@@ -120,7 +120,7 @@ $quandFr = $jourFr . ' à ' . $time;
 
 // Invitation .ics jointe + lien "Ajouter au calendrier" universel (sert le .ics : l'appareil choisit l'agenda ou met le defaut)
 $ics    = finalyn_build_ics($firstname, $lastname, $email, $date, $time, $duration, $organizer, $lang, $avecNom, $meet) ?: null;
-$icsUrl = 'https://finalyn.ch/ia/api/ics.php?id=' . $bookingId . '&t=' . $token;
+$icsUrl = 'https://finalyn.ch/api/ics.php?id=' . $bookingId . '&t=' . $token;
 
 // 1) Notification a l'equipe, un seul e-mail a toutes les adresses (Reply-To = client) - HTML + texte
 if ($equipe) {

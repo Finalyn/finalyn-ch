@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/demenagement.php';
 /** Chargement de la configuration (api/config.php) + repli variables d'env. */
 function finalyn_config() {
     static $cfg = null;
